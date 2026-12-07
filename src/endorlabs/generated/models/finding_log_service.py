@@ -54,7 +54,63 @@ class SpecFindingLevel(StrEnum):
     FINDING_LEVEL_LOW = 'FINDING_LEVEL_LOW'
 
 
-class GoogleprotobufAny(BaseModel):
+class SpecMalwareFindingData(BaseModel):
+    """
+    Malware finding details.
+    """
+
+    aliases: list[str] | None = None
+    """
+    Other aliases for this malware.
+    """
+    id: str | None = None
+    """
+    Primary ID for this malware, for example "MAL-2023-462".
+    """
+
+
+class SpecSastFindingData(BaseModel):
+    """
+    SAST finding details.
+    """
+
+    cwe_ids: list[str] | None = None
+    """
+    The CWE IDs of the weakness, for example "CWE-89".
+    """
+    rule_id: str | None = None
+    """
+    The ID of the rule that produced the finding.
+    """
+
+
+class SpecSecretFindingData(BaseModel):
+    """
+    Secret finding details.
+    """
+
+    rule_id: str | None = None
+    """
+    The ID of the secret rule that produced the finding.
+    """
+
+
+class SpecVulnFindingData(BaseModel):
+    """
+    Vulnerability finding details.
+    """
+
+    aliases: list[str] | None = None
+    """
+    Other aliases for this vulnerability.
+    """
+    id: str | None = None
+    """
+    Primary vulnerability ID of the finding, for example a CVE, or GHSA.
+    """
+
+
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -179,6 +235,21 @@ class GoogleprotobufAny(BaseModel):
 
     Schemes other than `http`, `https` (or the empty scheme) might be
     used with implementation specific semantics.
+    """
+
+
+class V1CodeOwnerData(BaseModel):
+    """
+    Code owner information for a file path or pattern.
+    """
+
+    labels: list[str] | None = None
+    """
+    List of labels.
+    """
+    owners: list[str] | None = None
+    """
+    List of code owners.
     """
 
 
@@ -555,7 +626,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -737,6 +808,12 @@ class V1FindingLogSpec(BaseModel):
     True if this finding is for an approximate dependency
     based on the unresolved package dependencies.
     """
+    code_owners: V1CodeOwnerData | None = None
+    """
+    The code owners of the finding at the time of the log event.
+    Set only when the repository has a CODEOWNERS file with a pattern that
+    matches the finding.
+    """
     days_unresolved: str | None = None
     """
     Number of days that this finding remained unresolved.
@@ -782,6 +859,10 @@ class V1FindingLogSpec(BaseModel):
     """
     File paths or URLs where the finding was detected.
     """
+    malware: SpecMalwareFindingData | None = None
+    """
+    Set for malware findings.
+    """
     method: V1SystemEvaluationMethodDefinition
     """
     Method used to compute the finding.
@@ -793,6 +874,14 @@ class V1FindingLogSpec(BaseModel):
     resolved_at: AwareDatetime | None = None
     """
     Time the finding was resolved.
+    """
+    sast: SpecSastFindingData | None = None
+    """
+    Set for SAST and AI SAST findings.
+    """
+    secret: SpecSecretFindingData | None = None
+    """
+    Set for secret findings.
     """
     snooze: V1DismissParams | None = None
     """
@@ -806,6 +895,10 @@ class V1FindingLogSpec(BaseModel):
     target_uuid: str | None = None
     """
     The UUID of the DependencyMetadata object for the dependency.
+    """
+    vuln: SpecVulnFindingData | None = None
+    """
+    Set for vulnerability findings.
     """
 
 

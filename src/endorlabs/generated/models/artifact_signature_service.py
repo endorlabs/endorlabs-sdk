@@ -26,7 +26,7 @@ class CriticalImage(BaseModel):
     docker_manifest_image: str | None = None
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -326,7 +326,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -531,12 +531,6 @@ class ArtifactSignatureServiceCreateArtifactSignatureBody(BaseModel):
     Metadata is generic for any object.
     """
     spec: V1ArtifactSignatureSpec
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='Tenant metadata required for artifact signature requests.'
-    )
-    """
-    Tenant metadata required for artifact signature requests.
-    """
     uuid: str | None = None
     """
     The UUID of an artifact signature object.
@@ -548,17 +542,11 @@ class Object(BaseModel):
     Represents an artifact signature object.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
-    spec: V1ArtifactSignatureSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Tenant metadata required for artifact signature requests.'
-    )
-    """
-    Tenant metadata required for artifact signature requests.
-    """
+    spec: V1ArtifactSignatureSpec
     uuid: str | None = None
     """
     The UUID of an artifact signature object.

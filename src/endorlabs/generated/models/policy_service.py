@@ -139,7 +139,7 @@ class TemplateParameterQueryApiData(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -531,7 +531,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -928,12 +928,6 @@ class PolicyServiceCreatePolicyBody(BaseModel):
     Whether the object should be visible in child namespaces or not.
     """
     spec: V1PolicySpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Policies can be issued per namespace.'
-    )
-    """
-    Policies can be issued per namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the policy.
@@ -945,7 +939,7 @@ class Object(BaseModel):
     Policy represents a policy in the system.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -953,13 +947,7 @@ class Object(BaseModel):
     """
     Whether the object should be visible in child namespaces or not.
     """
-    spec: V1PolicySpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Policies can be issued per namespace.'
-    )
-    """
-    Policies can be issued per namespace.
-    """
+    spec: V1PolicySpec
     uuid: str | None = None
     """
     The UUID of the policy.

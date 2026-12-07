@@ -36,7 +36,7 @@ class SpecImportedRuleSetResult(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -267,7 +267,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -466,13 +466,6 @@ class RuleSetImportServiceCreateRuleSetImportBody(BaseModel):
     Metadata required for the object.
     """
     spec: V1ImportedRuleSetSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='Rule set is associated with a tenant and tenant information must be provided.',
-    )
-    """
-    Rule set is associated with a tenant and tenant information must be provided.
-    """
     uuid: str | None = None
     """
     The UUID of the object.
@@ -484,18 +477,11 @@ class Object(BaseModel):
     ImportedRuleSet represents a request to import a set of rules.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for the object.
     """
     spec: V1ImportedRuleSetSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='Rule set is associated with a tenant and tenant information must be provided.',
-    )
-    """
-    Rule set is associated with a tenant and tenant information must be provided.
-    """
     uuid: str | None = None
     """
     The UUID of the object.

@@ -10,7 +10,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -265,7 +265,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -346,10 +346,6 @@ class AISastCustomerContextServiceCreateAISastCustomerContextBody(BaseModel):
     Propagates system-level context settings to child namespaces when enabled.
     """
     spec: V1AISastCustomerContextSpec
-    tenant_meta: dict[str, Any] | None = None
-    """
-    Tenant related data for the tenant containing the resource.
-    """
     uuid: str | None = None
 
 
@@ -358,16 +354,12 @@ class Object(BaseModel):
     The customer context to update.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     propagate: bool | None = None
     """
     Propagates system-level context settings to child namespaces when enabled.
     """
-    spec: V1AISastCustomerContextSpec | None = None
-    tenant_meta: dict[str, Any] | None = None
-    """
-    Tenant related data for the tenant containing the resource.
-    """
+    spec: V1AISastCustomerContextSpec
     uuid: str | None = None
 
 

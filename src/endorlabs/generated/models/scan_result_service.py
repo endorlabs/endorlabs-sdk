@@ -305,7 +305,7 @@ class SpecSecurityReviewScannerParameters(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -961,7 +961,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -1578,12 +1578,6 @@ class ScanResultServiceCreateScanResultBody(BaseModel):
     """
     Resource kind specific data.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Information about the tenant and namespace that the scan ran in.'
-    )
-    """
-    Information about the tenant and namespace that the scan ran in.
-    """
     uuid: str | None = None
     """
     The UUID of the object.
@@ -1595,23 +1589,17 @@ class Object(BaseModel):
     Contains the results of an endorctl scan.
     """
 
-    context: V1Context | None = None
+    context: V1Context
     """
     Contexts keep objects from different scans separated.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     spec: V1ScanResultSpec | None = None
     """
     Resource kind specific data.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Information about the tenant and namespace that the scan ran in.'
-    )
-    """
-    Information about the tenant and namespace that the scan ran in.
     """
     uuid: str | None = None
     """

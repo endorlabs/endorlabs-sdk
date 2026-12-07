@@ -5,12 +5,12 @@ from __future__ import annotations
 A_P_I_KEY_SPEC_FIELDS = ("permissions", "expiration_time")
 A_P_I_KEY_SPEC_REQUIRED = ("permissions", "expiration_time")
 A_P_I_KEY_META_FIELDS = ()
-A_P_I_KEY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+A_P_I_KEY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 ASYNC_JOB_SPEC_FIELDS = ("sbom", "vex", "sbom_report", "vex_report")
 ASYNC_JOB_SPEC_REQUIRED = ()
 ASYNC_JOB_META_FIELDS = ()
-ASYNC_JOB_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+ASYNC_JOB_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 AUDIT_LOG_SPEC_FIELDS = (
     "operation",
@@ -23,7 +23,7 @@ AUDIT_LOG_SPEC_FIELDS = (
 )
 AUDIT_LOG_SPEC_REQUIRED = ("operation",)
 AUDIT_LOG_META_FIELDS = ()
-AUDIT_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+AUDIT_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 AUTHENTICATION_LOG_SPEC_FIELDS = (
     "success",
@@ -36,7 +36,7 @@ AUTHENTICATION_LOG_SPEC_FIELDS = (
 )
 AUTHENTICATION_LOG_SPEC_REQUIRED = ()
 AUTHENTICATION_LOG_META_FIELDS = ()
-AUTHENTICATION_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+AUTHENTICATION_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 AUTHORIZATION_POLICY_SPEC_FIELDS = (
     "clause",
@@ -52,17 +52,17 @@ AUTHORIZATION_POLICY_SPEC_REQUIRED = (
     "permissions",
 )
 AUTHORIZATION_POLICY_META_FIELDS = ()
-AUTHORIZATION_POLICY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+AUTHORIZATION_POLICY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 CODE_OWNERS_SPEC_FIELDS = ("patterns", "version", "file_hash")
 CODE_OWNERS_SPEC_REQUIRED = ()
 CODE_OWNERS_META_FIELDS = ()
-CODE_OWNERS_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+CODE_OWNERS_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 DEPENDENCY_METADATA_SPEC_FIELDS = ("dependency_data", "importer_data")
 DEPENDENCY_METADATA_SPEC_REQUIRED = ()
 DEPENDENCY_METADATA_META_FIELDS = ()
-DEPENDENCY_METADATA_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+DEPENDENCY_METADATA_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 ENDOR_LICENSE_SPEC_FIELDS = (
     "target_namespace",
@@ -80,7 +80,7 @@ ENDOR_LICENSE_SPEC_FIELDS = (
 )
 ENDOR_LICENSE_SPEC_REQUIRED = ("target_namespace",)
 ENDOR_LICENSE_META_FIELDS = ()
-ENDOR_LICENSE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+ENDOR_LICENSE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 FINDING_SPEC_FIELDS = (
     "project_uuid",
@@ -98,6 +98,7 @@ FINDING_SPEC_FIELDS = (
     "target_dependency_name",
     "target_dependency_version",
     "target_dependency_native_scope",
+    "root_package_name",
     "explanation",
     "remediation_action",
     "source_code_version",
@@ -129,7 +130,7 @@ FINDING_SPEC_REQUIRED = (
     "extra_key",
 )
 FINDING_META_FIELDS = ()
-FINDING_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+FINDING_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 FINDING_LOG_SPEC_FIELDS = (
     "finding_uuid",
@@ -150,6 +151,11 @@ FINDING_LOG_SPEC_FIELDS = (
     "finding_parent_name",
     "snooze",
     "location",
+    "vuln",
+    "sast",
+    "secret",
+    "malware",
+    "code_owners",
 )
 FINDING_LOG_SPEC_REQUIRED = (
     "finding_uuid",
@@ -163,17 +169,17 @@ FINDING_LOG_SPEC_REQUIRED = (
     "finding_categories",
 )
 FINDING_LOG_META_FIELDS = ()
-FINDING_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+FINDING_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 HUGGING_FACE_ORGANIZATION_SPEC_FIELDS = ("organization_name", "url", "model_names")
 HUGGING_FACE_ORGANIZATION_SPEC_REQUIRED = ()
 HUGGING_FACE_ORGANIZATION_META_FIELDS = ()
-HUGGING_FACE_ORGANIZATION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+HUGGING_FACE_ORGANIZATION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 IDENTITY_PROVIDER_SPEC_FIELDS = ("oidc_provider", "saml_provider")
 IDENTITY_PROVIDER_SPEC_REQUIRED = ()
 IDENTITY_PROVIDER_META_FIELDS = ()
-IDENTITY_PROVIDER_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+IDENTITY_PROVIDER_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 IMPORTED_S_B_O_M_SPEC_FIELDS = (
     "kind",
@@ -184,12 +190,7 @@ IMPORTED_S_B_O_M_SPEC_FIELDS = (
 )
 IMPORTED_S_B_O_M_SPEC_REQUIRED = ("kind",)
 IMPORTED_S_B_O_M_META_FIELDS = ()
-IMPORTED_S_B_O_M_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "context",
-    "meta",
-    "processing_status",
-    "tenant_meta",
-)
+IMPORTED_S_B_O_M_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "processing_status")
 
 INSTALLATION_SPEC_FIELDS = (
     "public",
@@ -215,17 +216,12 @@ INSTALLATION_SPEC_FIELDS = (
 )
 INSTALLATION_SPEC_REQUIRED = ()
 INSTALLATION_META_FIELDS = ()
-INSTALLATION_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "meta",
-    "processing_status",
-    "propagate",
-    "tenant_meta",
-)
+INSTALLATION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "processing_status", "propagate")
 
 INVITATION_SPEC_FIELDS = ("user_email",)
 INVITATION_SPEC_REQUIRED = ("user_email",)
 INVITATION_META_FIELDS = ()
-INVITATION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+INVITATION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 LINTER_RESULT_SPEC_FIELDS = (
     "project_uuid",
@@ -250,7 +246,7 @@ LINTER_RESULT_SPEC_FIELDS = (
 )
 LINTER_RESULT_SPEC_REQUIRED = ("project_uuid", "origin", "level", "extra_key")
 LINTER_RESULT_META_FIELDS = ()
-LINTER_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+LINTER_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 MALWARE_SPEC_FIELDS = (
     "ecosystem",
@@ -280,12 +276,12 @@ MALWARE_SPEC_FIELDS = (
 )
 MALWARE_SPEC_REQUIRED = ("ecosystem", "package_name")
 MALWARE_META_FIELDS = ()
-MALWARE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+MALWARE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 MALWARE_EXPOSURE_SPEC_FIELDS = ("malware_uuid", "ecosystem", "malware_detected_on")
 MALWARE_EXPOSURE_SPEC_REQUIRED = ("malware_uuid", "ecosystem")
 MALWARE_EXPOSURE_META_FIELDS = ()
-MALWARE_EXPOSURE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+MALWARE_EXPOSURE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 MALWARE_EXPOSURE_QUERY_SPEC_FIELDS = (
     "malware_uuids",
@@ -295,27 +291,27 @@ MALWARE_EXPOSURE_QUERY_SPEC_FIELDS = (
 )
 MALWARE_EXPOSURE_QUERY_SPEC_REQUIRED = ()
 MALWARE_EXPOSURE_QUERY_META_FIELDS = ("name",)
-MALWARE_EXPOSURE_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+MALWARE_EXPOSURE_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 METRIC_SPEC_FIELDS = ("analytic", "project_uuid", "metric_values", "raw")
 METRIC_SPEC_REQUIRED = ("analytic", "project_uuid", "metric_values")
 METRIC_META_FIELDS = ()
-METRIC_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+METRIC_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 NAMESPACE_SPEC_FIELDS = ("managed",)
 NAMESPACE_SPEC_REQUIRED = ()
 NAMESPACE_META_FIELDS = ()
-NAMESPACE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+NAMESPACE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 NOTIFICATION_TARGET_SPEC_FIELDS = ("action", "custom_template")
 NOTIFICATION_TARGET_SPEC_REQUIRED = ("action",)
 NOTIFICATION_TARGET_META_FIELDS = ()
-NOTIFICATION_TARGET_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+NOTIFICATION_TARGET_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 P_R_COMMENT_CONFIG_SPEC_FIELDS = ("template", "platform_type")
 P_R_COMMENT_CONFIG_SPEC_REQUIRED = ("template",)
 P_R_COMMENT_CONFIG_META_FIELDS = ()
-P_R_COMMENT_CONFIG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+P_R_COMMENT_CONFIG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 PACKAGE_FIREWALL_LOG_SPEC_FIELDS = (
     "ecosystem",
@@ -343,10 +339,11 @@ PACKAGE_FIREWALL_LOG_SPEC_FIELDS = (
     "restricted_license",
     "configured_fail_closed",
     "failure_cause",
+    "package_purl",
 )
 PACKAGE_FIREWALL_LOG_SPEC_REQUIRED = ("ecosystem", "package_name")
 PACKAGE_FIREWALL_LOG_META_FIELDS = ()
-PACKAGE_FIREWALL_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+PACKAGE_FIREWALL_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 PACKAGE_LICENSE_SPEC_FIELDS = (
     "code_licenses",
@@ -360,7 +357,7 @@ PACKAGE_LICENSE_SPEC_FIELDS = (
 )
 PACKAGE_LICENSE_SPEC_REQUIRED = ()
 PACKAGE_LICENSE_META_FIELDS = ()
-PACKAGE_LICENSE_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+PACKAGE_LICENSE_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 PACKAGE_MANAGER_SPEC_FIELDS = (
     "auth_provider",
@@ -379,7 +376,7 @@ PACKAGE_MANAGER_SPEC_FIELDS = (
 )
 PACKAGE_MANAGER_SPEC_REQUIRED = ()
 PACKAGE_MANAGER_META_FIELDS = ()
-PACKAGE_MANAGER_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+PACKAGE_MANAGER_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 PACKAGE_VERSION_SPEC_FIELDS = (
     "project_uuid",
@@ -400,12 +397,7 @@ PACKAGE_VERSION_SPEC_FIELDS = (
 )
 PACKAGE_VERSION_SPEC_REQUIRED = ("project_uuid",)
 PACKAGE_VERSION_META_FIELDS = ()
-PACKAGE_VERSION_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "context",
-    "meta",
-    "processing_status",
-    "tenant_meta",
-)
+PACKAGE_VERSION_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "processing_status")
 
 POLICY_SPEC_FIELDS = (
     "policy_type",
@@ -429,7 +421,7 @@ POLICY_SPEC_FIELDS = (
 )
 POLICY_SPEC_REQUIRED = ("policy_type",)
 POLICY_META_FIELDS = ()
-POLICY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+POLICY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 POLICY_TEMPLATE_SPEC_FIELDS = (
     "rule",
@@ -449,7 +441,7 @@ POLICY_TEMPLATE_SPEC_FIELDS = (
 )
 POLICY_TEMPLATE_SPEC_REQUIRED = ("rule", "query_statements", "policy_type", "version")
 POLICY_TEMPLATE_META_FIELDS = ()
-POLICY_TEMPLATE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+POLICY_TEMPLATE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 PROJECT_SPEC_FIELDS = (
     "platform_source",
@@ -464,12 +456,12 @@ PROJECT_SPEC_FIELDS = (
 )
 PROJECT_SPEC_REQUIRED = ("platform_source",)
 PROJECT_META_FIELDS = ()
-PROJECT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "processing_status", "tenant_meta")
+PROJECT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "processing_status")
 
 QUERY_SPEC_FIELDS = ("query_spec",)
 QUERY_SPEC_REQUIRED = ()
 QUERY_META_FIELDS = ()
-QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 QUERY_MALWARE_SPEC_FIELDS = (
     "package_version_name",
@@ -480,17 +472,12 @@ QUERY_MALWARE_SPEC_FIELDS = (
 )
 QUERY_MALWARE_SPEC_REQUIRED = ()
 QUERY_MALWARE_META_FIELDS = ("name",)
-QUERY_MALWARE_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "meta",
-    "response",
-    "responses",
-    "tenant_meta",
-)
+QUERY_MALWARE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "response", "responses")
 
 QUERY_SIMILAR_PACKAGES_SPEC_FIELDS = ("name", "edit_distance", "repo", "exact_match")
 QUERY_SIMILAR_PACKAGES_SPEC_REQUIRED = ("name",)
 QUERY_SIMILAR_PACKAGES_META_FIELDS = ()
-QUERY_SIMILAR_PACKAGES_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+QUERY_SIMILAR_PACKAGES_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 QUERY_VULNERABILITY_SPEC_FIELDS = (
     "package_version_name",
@@ -502,12 +489,7 @@ QUERY_VULNERABILITY_SPEC_FIELDS = (
 )
 QUERY_VULNERABILITY_SPEC_REQUIRED = ()
 QUERY_VULNERABILITY_META_FIELDS = ("name",)
-QUERY_VULNERABILITY_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "meta",
-    "response",
-    "responses",
-    "tenant_meta",
-)
+QUERY_VULNERABILITY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "response", "responses")
 
 REPOSITORY_SPEC_FIELDS = (
     "platform_source",
@@ -528,7 +510,7 @@ REPOSITORY_SPEC_FIELDS = (
 )
 REPOSITORY_SPEC_REQUIRED = ("platform_source", "http_clone_url", "default_branch")
 REPOSITORY_META_FIELDS = ()
-REPOSITORY_PAYLOAD_TOP_LEVEL_FIELDS = ("ingested_object", "meta", "tenant_meta")
+REPOSITORY_PAYLOAD_TOP_LEVEL_FIELDS = ("ingested_object", "meta")
 
 REPOSITORY_VERSION_SPEC_FIELDS = (
     "version",
@@ -537,12 +519,7 @@ REPOSITORY_VERSION_SPEC_FIELDS = (
 )
 REPOSITORY_VERSION_SPEC_REQUIRED = ()
 REPOSITORY_VERSION_META_FIELDS = ()
-REPOSITORY_VERSION_PAYLOAD_TOP_LEVEL_FIELDS = (
-    "context",
-    "meta",
-    "scan_object",
-    "tenant_meta",
-)
+REPOSITORY_VERSION_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "scan_object")
 
 S_B_O_M_EXPORT_SPEC_FIELDS = (
     "component_type",
@@ -554,12 +531,12 @@ S_B_O_M_EXPORT_SPEC_FIELDS = (
 )
 S_B_O_M_EXPORT_SPEC_REQUIRED = ("component_type",)
 S_B_O_M_EXPORT_META_FIELDS = ()
-S_B_O_M_EXPORT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+S_B_O_M_EXPORT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 SAVED_QUERY_SPEC_FIELDS = ("query", "monitor", "query_type", "is_default")
 SAVED_QUERY_SPEC_REQUIRED = ()
 SAVED_QUERY_META_FIELDS = ()
-SAVED_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+SAVED_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 SCAN_LOG_REQUEST_SPEC_FIELDS = (
     "max_entries",
@@ -579,7 +556,7 @@ SCAN_LOG_REQUEST_SPEC_FIELDS = (
 )
 SCAN_LOG_REQUEST_SPEC_REQUIRED = ("max_entries",)
 SCAN_LOG_REQUEST_META_FIELDS = ()
-SCAN_LOG_REQUEST_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+SCAN_LOG_REQUEST_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 SCAN_PROFILE_SPEC_FIELDS = (
     "toolchain_profile",
@@ -592,7 +569,7 @@ SCAN_PROFILE_SPEC_FIELDS = (
 )
 SCAN_PROFILE_SPEC_REQUIRED = ()
 SCAN_PROFILE_META_FIELDS = ()
-SCAN_PROFILE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+SCAN_PROFILE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 SCAN_RESULT_SPEC_FIELDS = (
     "status",
@@ -627,7 +604,7 @@ SCAN_RESULT_SPEC_FIELDS = (
 )
 SCAN_RESULT_SPEC_REQUIRED = ("status", "type")
 SCAN_RESULT_META_FIELDS = ()
-SCAN_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+SCAN_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 SCAN_WORKFLOW_SPEC_FIELDS = (
     "steps",
@@ -636,7 +613,7 @@ SCAN_WORKFLOW_SPEC_FIELDS = (
 )
 SCAN_WORKFLOW_SPEC_REQUIRED = ()
 SCAN_WORKFLOW_META_FIELDS = ()
-SCAN_WORKFLOW_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+SCAN_WORKFLOW_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 SCAN_WORKFLOW_RESULT_SPEC_FIELDS = (
     "status",
@@ -649,12 +626,12 @@ SCAN_WORKFLOW_RESULT_SPEC_FIELDS = (
 )
 SCAN_WORKFLOW_RESULT_SPEC_REQUIRED = ("status",)
 SCAN_WORKFLOW_RESULT_META_FIELDS = ()
-SCAN_WORKFLOW_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+SCAN_WORKFLOW_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 SEMGREP_RULE_SPEC_FIELDS = ("rule", "disabled", "yaml")
 SEMGREP_RULE_SPEC_REQUIRED = ()
 SEMGREP_RULE_META_FIELDS = ()
-SEMGREP_RULE_PAYLOAD_TOP_LEVEL_FIELDS = ("disabled", "meta", "propagate", "tenant_meta")
+SEMGREP_RULE_PAYLOAD_TOP_LEVEL_FIELDS = ("disabled", "meta", "propagate")
 
 SYSTEM_CONFIG_SPEC_FIELDS = (
     "policy",
@@ -671,7 +648,7 @@ SYSTEM_CONFIG_SPEC_FIELDS = (
 )
 SYSTEM_CONFIG_SPEC_REQUIRED = ()
 SYSTEM_CONFIG_META_FIELDS = ()
-SYSTEM_CONFIG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+SYSTEM_CONFIG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 V_E_X_EXPORT_SPEC_FIELDS = (
     "component_type",
@@ -682,7 +659,7 @@ V_E_X_EXPORT_SPEC_FIELDS = (
 )
 V_E_X_EXPORT_SPEC_REQUIRED = ("component_type",)
 V_E_X_EXPORT_META_FIELDS = ("name",)
-V_E_X_EXPORT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+V_E_X_EXPORT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 VECTOR_STORE_SPEC_FIELDS = (
     "embedding_provider",
@@ -694,12 +671,17 @@ VECTOR_STORE_SPEC_FIELDS = (
 )
 VECTOR_STORE_SPEC_REQUIRED = ("embedding_provider", "embedding_model")
 VECTOR_STORE_META_FIELDS = ()
-VECTOR_STORE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate", "tenant_meta")
+VECTOR_STORE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
-VECTOR_STORE_QUERY_SPEC_FIELDS = ("vector_store_uuid", "query", "metadata_filter")
+VECTOR_STORE_QUERY_SPEC_FIELDS = (
+    "vector_store_uuid",
+    "query",
+    "metadata_filter",
+    "query_embedding",
+)
 VECTOR_STORE_QUERY_SPEC_REQUIRED = ("vector_store_uuid", "query")
 VECTOR_STORE_QUERY_META_FIELDS = ("name",)
-VECTOR_STORE_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+VECTOR_STORE_QUERY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 VERSION_UPGRADE_SPEC_FIELDS = (
     "project_uuid",
@@ -713,7 +695,7 @@ VERSION_UPGRADE_SPEC_FIELDS = (
 )
 VERSION_UPGRADE_SPEC_REQUIRED = ("project_uuid", "name")
 VERSION_UPGRADE_META_FIELDS = ()
-VERSION_UPGRADE_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta", "tenant_meta")
+VERSION_UPGRADE_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 VULNERABILITY_SPEC_FIELDS = (
     "deepdive",
@@ -739,4 +721,4 @@ VULNERABILITY_SPEC_FIELDS = (
 )
 VULNERABILITY_SPEC_REQUIRED = ()
 VULNERABILITY_META_FIELDS = ()
-VULNERABILITY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "tenant_meta")
+VULNERABILITY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)

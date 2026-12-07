@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -246,7 +246,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -548,12 +548,6 @@ class APIKeyServiceCreateAPIKeyBody(BaseModel):
     Indicates whether the API key can be used for the child namespaces.
     """
     spec: V1APIKeySpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='APIKeys are namespaced objects.'
-    )
-    """
-    APIKeys are namespaced objects.
-    """
     uuid: str | None = None
     """
     The UUID of an API key resource.

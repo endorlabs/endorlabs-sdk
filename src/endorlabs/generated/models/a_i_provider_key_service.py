@@ -199,7 +199,7 @@ class SpecProvider(StrEnum):
     PROVIDER_GEMINI = 'PROVIDER_GEMINI'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -543,7 +543,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -859,12 +859,6 @@ class AIProviderKeyServiceCreateAIProviderKeyBody(BaseModel):
     """
     AIProviderKey specifications.
     """
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='The tenant metadata restricts access to a specific tenant.'
-    )
-    """
-    The tenant metadata restricts access to a specific tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the AI provider key.
@@ -885,19 +879,13 @@ class Object(BaseModel):
     check has run: the key was created disabled, predates this field, or had
     its credentials changed without a check.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     spec: V1AIProviderKeySpec | None = None
     """
     AIProviderKey specifications.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant metadata restricts access to a specific tenant.'
-    )
-    """
-    The tenant metadata restricts access to a specific tenant.
     """
     uuid: str | None = None
     """

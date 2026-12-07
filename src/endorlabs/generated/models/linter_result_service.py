@@ -28,6 +28,27 @@ class AIResultAILevel(StrEnum):
     AI_LEVEL_LOW = 'AI_LEVEL_LOW'
 
 
+class AIResultAIPriority(StrEnum):
+    """
+    How soon the finding should be fixed, as AI SAST validation ranks it.
+
+     - AI_PRIORITY_UNSPECIFIED: No priority is recorded for this finding.
+     - AI_PRIORITY_P0: Fix now. An unauthenticated or low-privileged remote attacker can, with no special
+    condition, run code, bypass authentication or authorization, or read or change the
+    data or secrets of other tenants or users.
+     - AI_PRIORITY_P1: Fix in the current release. A real attacker can reach it, but it needs
+    authentication, a victim action or a specific configuration, or the effect is limited.
+     - AI_PRIORITY_P2: Fix in the normal backlog. It is hard to reach, or the effect is minor.
+     - AI_PRIORITY_P3: Hardening or cleanup with no practical attack.
+    """
+
+    AI_PRIORITY_UNSPECIFIED = 'AI_PRIORITY_UNSPECIFIED'
+    AI_PRIORITY_P0 = 'AI_PRIORITY_P0'
+    AI_PRIORITY_P1 = 'AI_PRIORITY_P1'
+    AI_PRIORITY_P2 = 'AI_PRIORITY_P2'
+    AI_PRIORITY_P3 = 'AI_PRIORITY_P3'
+
+
 class EntryPoint(BaseModel):
     """
     An HTTP route that reaches the code a finding sits in.
@@ -200,7 +221,7 @@ class SpecLinterResultOrigin(StrEnum):
     LINTER_RESULT_ORIGIN_AI_SAST_SCANNER = 'LINTER_RESULT_ORIGIN_AI_SAST_SCANNER'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -806,7 +827,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -1150,15 +1171,52 @@ class V1ValidationVerdict(StrEnum):
      - VALIDATION_VERDICT_TRUE_POSITIVE: Validation confirmed the finding.
      - VALIDATION_VERDICT_FALSE_POSITIVE: Validation refuted the finding.
      - VALIDATION_VERDICT_UNKNOWN: Validation could not determine whether the finding is real.
+     - VALIDATION_VERDICT_WEAK: Validation confirmed the weakness but found it low value, for example
+    hardening only or harm that reaches only the actor who triggers it.
+     - VALIDATION_VERDICT_DUPLICATE: Validation found the same root flaw as another finding and folded this
+    finding into that one.
     """
 
     VALIDATION_VERDICT_UNSPECIFIED = 'VALIDATION_VERDICT_UNSPECIFIED'
     VALIDATION_VERDICT_TRUE_POSITIVE = 'VALIDATION_VERDICT_TRUE_POSITIVE'
     VALIDATION_VERDICT_FALSE_POSITIVE = 'VALIDATION_VERDICT_FALSE_POSITIVE'
     VALIDATION_VERDICT_UNKNOWN = 'VALIDATION_VERDICT_UNKNOWN'
+    VALIDATION_VERDICT_WEAK = 'VALIDATION_VERDICT_WEAK'
+    VALIDATION_VERDICT_DUPLICATE = 'VALIDATION_VERDICT_DUPLICATE'
 
 
 class DataflowItem(BaseModel):
+    description: str | None = None
+    """
+    Human-readable description of what happens at this dataflow step.
+    """
+    end_column: int | None = Field(None, title='Ending column number in the file')
+    end_line: int | None = Field(None, title='Ending line number in the file')
+    function_name: str | None = None
+    """
+    The name of the function for this location if available.
+    """
+    relative_path: str | None = None
+    """
+    The relative path to the file where the issue was found.
+    """
+    scm_link: str | None = None
+    """
+    Permalink to this location in the SCM (GitHub/GitLab/Azure/Bitbucket). Displayed in the UI.
+    """
+    snippet: str | None = None
+    """
+    Code snippet containing the issue.
+    """
+    start_column: int | None = Field(None, title='Starting column number in the file')
+    start_line: int | None = Field(None, title='Starting line number in the file')
+    type: V1LocationType | None = 'LOCATION_TYPE_UNSPECIFIED'
+    """
+    The type of the location.
+    """
+
+
+class RelatedLocation(BaseModel):
     description: str | None = None
     """
     Human-readable description of what happens at this dataflow step.
@@ -1833,11 +1891,21 @@ class AIResultSAST(BaseModel):
     """
     The main location of the vulnerability.
     """
+    priority: AIResultAIPriority | None = 'AI_PRIORITY_UNSPECIFIED'
+    """
+    The priority AI SAST validation gave the finding. Unset for findings
+    recorded before priority tracking or not validated.
+    """
     refresh_attempts: int | None = None
     """
     Consecutive inconclusive scheduled-refresh attempts (agent error or
     UNKNOWN verdict); at the retry cap the refresh re-baselines last_scan
     instead of retrying forever. Reset on a definitive verdict.
+    """
+    related_locations: list[RelatedLocation] | None = None
+    """
+    Other locations of the same root flaw. Each location is a duplicate
+    finding that the validation folded into this one.
     """
     remediation: str | None = None
     """

@@ -11,6 +11,27 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
+class AIResultAIPriority(StrEnum):
+    """
+    How soon the finding should be fixed, as AI SAST validation ranks it.
+
+     - AI_PRIORITY_UNSPECIFIED: No priority is recorded for this finding.
+     - AI_PRIORITY_P0: Fix now. An unauthenticated or low-privileged remote attacker can, with no special
+    condition, run code, bypass authentication or authorization, or read or change the
+    data or secrets of other tenants or users.
+     - AI_PRIORITY_P1: Fix in the current release. A real attacker can reach it, but it needs
+    authentication, a victim action or a specific configuration, or the effect is limited.
+     - AI_PRIORITY_P2: Fix in the normal backlog. It is hard to reach, or the effect is minor.
+     - AI_PRIORITY_P3: Hardening or cleanup with no practical attack.
+    """
+
+    AI_PRIORITY_UNSPECIFIED = 'AI_PRIORITY_UNSPECIFIED'
+    AI_PRIORITY_P0 = 'AI_PRIORITY_P0'
+    AI_PRIORITY_P1 = 'AI_PRIORITY_P1'
+    AI_PRIORITY_P2 = 'AI_PRIORITY_P2'
+    AI_PRIORITY_P3 = 'AI_PRIORITY_P3'
+
+
 class EntryPoint(BaseModel):
     """
     An HTTP route that reaches the code a finding sits in.
@@ -1309,12 +1330,17 @@ class SpecEPSSScore(BaseModel):
 class SpecErrorCategory(StrEnum):
     """
     The type of error that the rule is for.
+
+     - ERROR_CATEGORY_BUILD: The project files are valid, but the build failed or did not run before
+    the scan. The customer fixes the build or the CI pipeline. Examples are a
+    compile error, or a module of the same build that was not built.
     """
 
     ERROR_CATEGORY_UNSPECIFIED = 'ERROR_CATEGORY_UNSPECIFIED'
     ERROR_CATEGORY_PRIVATE_REGISTRY = 'ERROR_CATEGORY_PRIVATE_REGISTRY'
     ERROR_CATEGORY_TOOLCHAIN = 'ERROR_CATEGORY_TOOLCHAIN'
     ERROR_CATEGORY_REPOSITORY = 'ERROR_CATEGORY_REPOSITORY'
+    ERROR_CATEGORY_BUILD = 'ERROR_CATEGORY_BUILD'
     ERROR_CATEGORY_OTHER = 'ERROR_CATEGORY_OTHER'
 
 
@@ -1600,7 +1626,7 @@ class ComponentItem(BaseModel):
     """
 
 
-class Endorv1Vulnerability(BaseModel):
+class EndorV1Vulnerability(BaseModel):
     """
     Vulnerability models information that can be extracted by analyzing CVEs.
     """
@@ -1680,7 +1706,7 @@ class Endorv1Vulnerability(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -2751,6 +2777,32 @@ class V1Exceptions(BaseModel):
     """
 
 
+class V1ExternalTagSourceType(StrEnum):
+    """
+    Kinds of external systems that write tags.
+
+     - EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED: No source type was set.
+     - EXTERNAL_TAG_SOURCE_TYPE_UPWIND: Upwind cloud security platform.
+    """
+
+    EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED = 'EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED'
+    EXTERNAL_TAG_SOURCE_TYPE_UPWIND = 'EXTERNAL_TAG_SOURCE_TYPE_UPWIND'
+
+
+class V1ExternalTagValue(StrEnum):
+    """
+    Facts an external system can report about a container image.
+
+     - EXTERNAL_TAG_VALUE_UNSPECIFIED: No value was set.
+     - EXTERNAL_TAG_VALUE_INTERNET_EXPOSED: A running workload of the image is reachable from the internet.
+     - EXTERNAL_TAG_VALUE_ACTIVE_INGRESS: A running workload of the image receives traffic through an active ingress.
+    """
+
+    EXTERNAL_TAG_VALUE_UNSPECIFIED = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    EXTERNAL_TAG_VALUE_INTERNET_EXPOSED = 'EXTERNAL_TAG_VALUE_INTERNET_EXPOSED'
+    EXTERNAL_TAG_VALUE_ACTIVE_INGRESS = 'EXTERNAL_TAG_VALUE_ACTIVE_INGRESS'
+
+
 class V1FileType(StrEnum):
     FILE_TYPE_UNSPECIFIED = 'FILE_TYPE_UNSPECIFIED'
     FILE_TYPE_FILE = 'FILE_TYPE_FILE'
@@ -3439,7 +3491,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -4348,12 +4400,18 @@ class V1ValidationVerdict(StrEnum):
      - VALIDATION_VERDICT_TRUE_POSITIVE: Validation confirmed the finding.
      - VALIDATION_VERDICT_FALSE_POSITIVE: Validation refuted the finding.
      - VALIDATION_VERDICT_UNKNOWN: Validation could not determine whether the finding is real.
+     - VALIDATION_VERDICT_WEAK: Validation confirmed the weakness but found it low value, for example
+    hardening only or harm that reaches only the actor who triggers it.
+     - VALIDATION_VERDICT_DUPLICATE: Validation found the same root flaw as another finding and folded this
+    finding into that one.
     """
 
     VALIDATION_VERDICT_UNSPECIFIED = 'VALIDATION_VERDICT_UNSPECIFIED'
     VALIDATION_VERDICT_TRUE_POSITIVE = 'VALIDATION_VERDICT_TRUE_POSITIVE'
     VALIDATION_VERDICT_FALSE_POSITIVE = 'VALIDATION_VERDICT_FALSE_POSITIVE'
     VALIDATION_VERDICT_UNKNOWN = 'VALIDATION_VERDICT_UNKNOWN'
+    VALIDATION_VERDICT_WEAK = 'VALIDATION_VERDICT_WEAK'
+    VALIDATION_VERDICT_DUPLICATE = 'VALIDATION_VERDICT_DUPLICATE'
 
 
 class V1Version(BaseModel):
@@ -4411,6 +4469,37 @@ class Credit1(BaseModel):
 
 
 class DataflowItem(BaseModel):
+    description: str | None = None
+    """
+    Human-readable description of what happens at this dataflow step.
+    """
+    end_column: int | None = Field(None, title='Ending column number in the file')
+    end_line: int | None = Field(None, title='Ending line number in the file')
+    function_name: str | None = None
+    """
+    The name of the function for this location if available.
+    """
+    relative_path: str | None = None
+    """
+    The relative path to the file where the issue was found.
+    """
+    scm_link: str | None = None
+    """
+    Permalink to this location in the SCM (GitHub/GitLab/Azure/Bitbucket). Displayed in the UI.
+    """
+    snippet: str | None = None
+    """
+    Code snippet containing the issue.
+    """
+    start_column: int | None = Field(None, title='Starting column number in the file')
+    start_line: int | None = Field(None, title='Starting line number in the file')
+    type: V1LocationType | None = 'LOCATION_TYPE_UNSPECIFIED'
+    """
+    The type of the location.
+    """
+
+
+class RelatedLocation(BaseModel):
     description: str | None = None
     """
     Human-readable description of what happens at this dataflow step.
@@ -5065,7 +5154,7 @@ class VulnSpecAffected(BaseModel):
     versions: list[str] | None = None
 
 
-class Endorv1VersionMetadata(BaseModel):
+class EndorV1VersionMetadata(BaseModel):
     checksums: list[Checksum] | None = None
     """
     A list of checksum types.
@@ -5428,106 +5517,6 @@ class V1ContainerCompositionMetadata(BaseModel):
     """
 
 
-class V1ContainerMetadata(BaseModel):
-    """
-    ContainerMetadata is the metadata of a container image.
-    """
-
-    architecture: V1ContainerArchitecture | None = 'CONTAINER_ARCHITECTURE_UNSPECIFIED'
-    """
-    The architecture of the container.
-    """
-    base_image: V1ContainerBaseImage | None = None
-    """
-    The base image of the container image.
-    """
-    chain_id: str | None = None
-    """
-    Chain ID for the image's layers.
-    """
-    command: list[str] | None = None
-    """
-    List of container command arguments.
-    """
-    context_diff: V1ContainerContextDiff | None = None
-    """
-    State of the context-diff suppression feature for this REF-context scan.
-    Written by `endorctl container diff` / `endorctl container scan --diff`,
-    never by the scan pipeline itself. Preserved across a rescan of this
-    PackageVersion because CreatePackageVersion reads the stored value and
-    carries it into the incoming object before the upsert
-    (carryForwardContextDiffMarker) — without that read the next full-object
-    scan upsert would silently drop this field.
-    """
-    digest: str | None = None
-    """
-    The SHA256 digest of the container image.
-    """
-    distribution: str | None = None
-    """
-    The OS distribution of the base image.
-    """
-    entrypoint: list[str] | None = None
-    """
-    List of container entrypoint arguments.
-    """
-    environment: list[str] | None = None
-    """
-    List of container environment variables.
-    """
-    exposed_ports: list[str] | None = None
-    """
-    List of container exposed ports.
-    """
-    labels: dict[str, str] | None = None
-    """
-    Map of container labels.
-    """
-    layers: list[Layer] | None = None
-    """
-    The list of layers of the container in the order they are applied to
-    assemble the container image. The layers are the SHA256 digest of the
-    container image layers. The list is equivalent to the output of `docker
-    inspect --format='{{.RootFS.Layers}}' <image>`.
-    """
-    previous_base_image: V1ContainerBaseImage | None = None
-    """
-    The base image detected on the immediately prior scan of this app image,
-    set only when it differs from the current base_image.
-    """
-    profile_details: V1ContainerProfileDetails | None = None
-    """
-    Addition details about the container profiling.
-    """
-    profile_error: V1ContainerProfileError | None = None
-    """
-    The error while profiling the container image.
-    It is only set when the container image profiling failed.
-    The container image reachability analysis will not be performed
-    and all the vulnerabilities will still be surfaced as findings.
-    """
-    profiled: bool | None = None
-    """
-    True if the container image has been profiled.
-    """
-    repo_digest: str | None = None
-    """
-    The repo digest of the container image (e.g., "your-image-name@sha256:...").
-    """
-    used_as_base: V1ContainerAsBase | None = None
-    """
-    Indicates if this image is ever been used as a base image in other images and if it's still in active use. It is not meant for exact usage tracking.
-    """
-    version: str | None = None
-    """
-    The version of the OS distribution of the base image.
-    """
-    working_directory: str | None = None
-    """
-    The working directory of the container.
-    """
-
-
 class V1ContainerRuntimeDependencyFile(BaseModel):
     """
     ContainerRuntimeDependencyFile is a file accessed in the container image at runtime.
@@ -5842,6 +5831,22 @@ class V1DismissParams(BaseModel):
     updated_by: str | None = None
     """
     Username of the user who last updated the snooze or ignore.
+    """
+
+
+class V1ExternalTagSource(BaseModel):
+    """
+    Identifies the external system that wrote a tag.
+    """
+
+    config_uuid: str | None = None
+    """
+    UUID of the Endor object that holds the source's configuration, if any,
+    for example the importer that wrote the tag.
+    """
+    type: V1ExternalTagSourceType | None = 'EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED'
+    """
+    The kind of external system.
     """
 
 
@@ -6779,6 +6784,152 @@ class V1Bom(BaseModel):
     resolution_timestamp: AwareDatetime
 
 
+class ExternalTag(BaseModel):
+    """
+    A fact about a resource that an external system reported, such as runtime
+    exposure from a cloud security platform.
+    """
+
+    observed_time: AwareDatetime | None = None
+    """
+    When the source last wrote this tag.
+    """
+    source: V1ExternalTagSource | None = None
+    """
+    The system that reported the fact.
+    """
+    value: V1ExternalTagValue | None = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    """
+    The fact the external system reported.
+    """
+
+
+class V1ContainerMetadata(BaseModel):
+    """
+    ContainerMetadata is the metadata of a container image.
+    """
+
+    architecture: V1ContainerArchitecture | None = 'CONTAINER_ARCHITECTURE_UNSPECIFIED'
+    """
+    The architecture of the container.
+    """
+    base_image: V1ContainerBaseImage | None = None
+    """
+    The base image of the container image.
+    """
+    chain_id: str | None = None
+    """
+    Chain ID for the image's layers.
+    """
+    command: list[str] | None = None
+    """
+    List of container command arguments.
+    """
+    context_diff: V1ContainerContextDiff | None = None
+    """
+    State of the context-diff suppression feature for this REF-context scan.
+    Written by `endorctl container diff` / `endorctl container scan --diff`,
+    never by the scan pipeline itself. Preserved across a rescan of this
+    PackageVersion because CreatePackageVersion reads the stored value and
+    carries it into the incoming object before the upsert
+    (carryForwardContextDiffMarker) — without that read the next full-object
+    scan upsert would silently drop this field.
+    """
+    digest: str | None = None
+    """
+    The SHA256 digest of the container image.
+    """
+    distribution: str | None = None
+    """
+    The OS distribution of the base image.
+    """
+    entrypoint: list[str] | None = None
+    """
+    List of container entrypoint arguments.
+    """
+    environment: list[str] | None = None
+    """
+    List of container environment variables.
+    """
+    exposed_ports: list[str] | None = None
+    """
+    List of container exposed ports.
+    """
+    external_tags: list[ExternalTag] | None = None
+    """
+    Facts about this image reported by external systems, such as Upwind.
+    Only those systems write this field, with an update that uses a field mask.
+    A full upsert from a container scan replaces it.
+    """
+    labels: dict[str, str] | None = None
+    """
+    Map of container labels.
+    """
+    layers: list[Layer] | None = None
+    """
+    The list of layers of the container in the order they are applied to
+    assemble the container image. The layers are the SHA256 digest of the
+    container image layers. The list is equivalent to the output of `docker
+    inspect --format='{{.RootFS.Layers}}' <image>`.
+    """
+    previous_base_image: V1ContainerBaseImage | None = None
+    """
+    The base image detected on the immediately prior scan of this app image,
+    set only when it differs from the current base_image.
+    """
+    profile_details: V1ContainerProfileDetails | None = None
+    """
+    Addition details about the container profiling.
+    """
+    profile_error: V1ContainerProfileError | None = None
+    """
+    The error while profiling the container image.
+    It is only set when the container image profiling failed.
+    The container image reachability analysis will not be performed
+    and all the vulnerabilities will still be surfaced as findings.
+    """
+    profiled: bool | None = None
+    """
+    True if the container image has been profiled.
+    """
+    repo_digest: str | None = None
+    """
+    The repo digest of the container image (e.g., "your-image-name@sha256:...").
+    """
+    used_as_base: V1ContainerAsBase | None = None
+    """
+    Indicates if this image is ever been used as a base image in other images and if it's still in active use. It is not meant for exact usage tracking.
+    """
+    version: str | None = None
+    """
+    The version of the OS distribution of the base image.
+    """
+    working_directory: str | None = None
+    """
+    The working directory of the container.
+    """
+
+
+class V1ExternalTag(BaseModel):
+    """
+    A fact about a resource that an external system reported, such as runtime
+    exposure from a cloud security platform.
+    """
+
+    observed_time: AwareDatetime | None = None
+    """
+    When the source last wrote this tag.
+    """
+    source: V1ExternalTagSource | None = None
+    """
+    The system that reported the fact.
+    """
+    value: V1ExternalTagValue | None = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    """
+    The fact the external system reported.
+    """
+
+
 class V1PackageVersionMetadata(BaseModel):
     """
     PackageVersionMetadata represents a metadata for a package version.
@@ -6855,11 +7006,21 @@ class AIResultSAST(BaseModel):
     """
     The main location of the vulnerability.
     """
+    priority: AIResultAIPriority | None = 'AI_PRIORITY_UNSPECIFIED'
+    """
+    The priority AI SAST validation gave the finding. Unset for findings
+    recorded before priority tracking or not validated.
+    """
     refresh_attempts: int | None = None
     """
     Consecutive inconclusive scheduled-refresh attempts (agent error or
     UNKNOWN verdict); at the retry cap the refresh re-baselines last_scan
     instead of retrying forever. Reset on a definitive verdict.
+    """
+    related_locations: list[RelatedLocation] | None = None
+    """
+    Other locations of the same root flaw. Each location is a duplicate
+    finding that the validation folded into this one.
     """
     remediation: str | None = None
     """
@@ -6924,7 +7085,7 @@ class V1NVDVulnerability(BaseModel):
 
 
 class SpecRaw(BaseModel):
-    endor_vulnerability: Endorv1Vulnerability | None = None
+    endor_vulnerability: EndorV1Vulnerability | None = None
     epss_record: SpecEPSSRecord | None = None
     kev_record: SpecKEVRecord | None = None
     nvd_vulnerability: V1NVDVulnerability | None = None
@@ -7069,24 +7230,17 @@ class Object(BaseModel):
     Finding objects are connected to the project via spec.project_uuid.
     """
 
-    context: V1Context | None = None
+    context: V1Context
     """
     Contexts keep objects from different scans separated.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
-    spec: V1FindingSpec | None = None
+    spec: V1FindingSpec
     """
     Resource kind specific data.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='Information about the tenant and namespace that the finding belongs to.',
-    )
-    """
-    Information about the tenant and namespace that the finding belongs to.
     """
     uuid: str | None = None
     """
@@ -7424,6 +7578,11 @@ class V1FindingSpec(BaseModel):
     remediation_action: V1FindingRemediation | None = 'FINDING_REMEDIATION_UNSPECIFIED'
     """
     Recommended action to resolve the finding.
+    """
+    root_package_name: str | None = None
+    """
+    Fully qualified name of the parent package version,
+    e.g. eco://package@version, if applicable.
     """
     snooze: V1DismissParams | None = None
     """

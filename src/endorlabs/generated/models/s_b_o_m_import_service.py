@@ -37,7 +37,7 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -294,7 +294,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -557,13 +557,6 @@ class SBOMImportServiceCreateSBOMImportBody(BaseModel):
     """
     processing_status: V1ProcessingStatus | None = None
     spec: V1ImportedSBOMSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='SBOM are associated with a tenant and tenant information must be provided.',
-    )
-    """
-    SBOM are associated with a tenant and tenant information must be provided.
-    """
     uuid: str | None = Field(None, title='The UUID of the SBOM')
 
 
@@ -572,20 +565,13 @@ class Object(BaseModel):
     ImportedSBOM represents an SBOM that has been imported.
     """
 
-    context: V1Context | None = None
-    meta: V1Meta | None = None
+    context: V1Context
+    meta: V1Meta
     """
     Metadata required for the object.
     """
     processing_status: V1ProcessingStatus | None = None
     spec: V1ImportedSBOMSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='SBOM are associated with a tenant and tenant information must be provided.',
-    )
-    """
-    SBOM are associated with a tenant and tenant information must be provided.
-    """
     uuid: str | None = Field(None, title='The UUID of the SBOM')
 
 

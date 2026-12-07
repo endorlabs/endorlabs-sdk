@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -355,7 +355,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -677,12 +677,6 @@ class ProjectServiceCreateProjectBody(BaseModel):
     """
     Project specifications.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant to which the project belongs.'
-    )
-    """
-    The tenant to which the project belongs.
-    """
     uuid: str | None = None
     """
     The unique identifier of the project.
@@ -697,20 +691,14 @@ class Object(BaseModel):
     A project corresponds to a repository.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     processing_status: V1ProcessingStatus | None = None
-    spec: V1ProjectSpec | None = None
+    spec: V1ProjectSpec
     """
     Project specifications.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant to which the project belongs.'
-    )
-    """
-    The tenant to which the project belongs.
     """
     uuid: str | None = None
     """

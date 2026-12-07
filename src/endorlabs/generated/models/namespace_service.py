@@ -10,7 +10,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -241,7 +241,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -367,12 +367,6 @@ class NamespaceServiceCreateNamespaceBody(BaseModel):
     Metadata required for all objects.
     """
     spec: V1NamespaceSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of a namespace.
@@ -385,17 +379,11 @@ class Object(BaseModel):
     Namespaces may be defined in a parent child hierarchy.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     spec: V1NamespaceSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
 
 
 class NamespaceServiceUpdateNamespaceBody(BaseModel):

@@ -101,7 +101,7 @@ class SpecSecurityReviewScannerParameters(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -457,7 +457,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -758,10 +758,6 @@ class ScanProfileServiceCreateScanProfileBody(BaseModel):
     Indicates that the object should be visible in the child namespaces.
     """
     spec: V1ScanProfileSpec
-    tenant_meta: dict[str, Any]
-    """
-    Tenant related data for the tenant containing the resource.
-    """
     uuid: str | None = None
     """
     UUID is a universally unique identifier for the tool chain profile.
@@ -774,7 +770,7 @@ class Object(BaseModel):
     projects.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Meta identifies the tool chain object.
     """
@@ -782,11 +778,7 @@ class Object(BaseModel):
     """
     Indicates that the object should be visible in the child namespaces.
     """
-    spec: V1ScanProfileSpec | None = None
-    tenant_meta: dict[str, Any] | None = None
-    """
-    Tenant related data for the tenant containing the resource.
-    """
+    spec: V1ScanProfileSpec
     uuid: str | None = None
     """
     UUID is a universally unique identifier for the tool chain profile.

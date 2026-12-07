@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -242,7 +242,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -402,12 +402,6 @@ class PRCommentConfigServiceCreatePRCommentConfigBody(BaseModel):
     Whether the object should be visible in child namespaces or not.
     """
     spec: V1PRCommentConfigSpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='PR comment configurations are associated with a tenant.'
-    )
-    """
-    PR comment configurations are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of a PR comment configuration.
@@ -415,7 +409,7 @@ class PRCommentConfigServiceCreatePRCommentConfigBody(BaseModel):
 
 
 class Object(BaseModel):
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
@@ -423,13 +417,7 @@ class Object(BaseModel):
     """
     Whether the object should be visible in child namespaces or not.
     """
-    spec: V1PRCommentConfigSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='PR comment configurations are associated with a tenant.'
-    )
-    """
-    PR comment configurations are associated with a tenant.
-    """
+    spec: V1PRCommentConfigSpec
     uuid: str | None = None
     """
     The UUID of a PR comment configuration.

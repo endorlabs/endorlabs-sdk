@@ -112,7 +112,7 @@ class SpecPackageManagerStatusState(StrEnum):
     STATE_FAIL = 'STATE_FAIL'
 
 
-class Endorv1BasicAuth(BaseModel):
+class EndorV1BasicAuth(BaseModel):
     """
     BasicAuth carries username + password for HTTP Basic registry auth.
     """
@@ -127,7 +127,7 @@ class Endorv1BasicAuth(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -429,7 +429,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -661,7 +661,7 @@ class V1GemSpec(BaseModel):
     GemSpec represents a configuration for the Ruby gems package manager.
     """
 
-    basic_auth: Endorv1BasicAuth | None = None
+    basic_auth: EndorV1BasicAuth | None = None
     """
     Basic auth (username + password) for the registry.
     """
@@ -732,7 +732,7 @@ class V1MavenSpec(BaseModel):
     MavenSpec represents a configuration for the Maven package manager.
     """
 
-    basic_auth: Endorv1BasicAuth | None = None
+    basic_auth: EndorV1BasicAuth | None = None
     """
     Basic auth (username + password) for the registry.
     """
@@ -797,7 +797,7 @@ class V1NugetSpec(BaseModel):
     NugetSpec represents a configuration for the NuGet package manager.
     """
 
-    basic_auth: Endorv1BasicAuth | None = None
+    basic_auth: EndorV1BasicAuth | None = None
     """
     Basic auth (username + password) for the registry.
     """
@@ -836,7 +836,7 @@ class V1PypiSpec(BaseModel):
     PypiSpec represents a configuration for the Python package manager.
     """
 
-    basic_auth: Endorv1BasicAuth | None = None
+    basic_auth: EndorV1BasicAuth | None = None
     """
     Basic auth (username + password) for the registry.
     """
@@ -947,12 +947,6 @@ class PackageManagerServiceCreatePackageManagerBody(BaseModel):
     """
     Specification of the package manager.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Git repositories are associated tenant.'
-    )
-    """
-    Git repositories are associated tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the package manager.
@@ -970,7 +964,7 @@ class Object(BaseModel):
     namespace will be taken into account when resolving.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
@@ -978,15 +972,9 @@ class Object(BaseModel):
     """
     Propagate indicates that the object should be visible in child namespaces.
     """
-    spec: V1PackageManagerSpec | None = None
+    spec: V1PackageManagerSpec
     """
     Specification of the package manager.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Git repositories are associated tenant.'
-    )
-    """
-    Git repositories are associated tenant.
     """
     uuid: str | None = None
     """

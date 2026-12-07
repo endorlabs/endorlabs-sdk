@@ -37,7 +37,7 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -333,7 +333,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -630,10 +630,6 @@ class EndorIgnoreEntryServiceCreateEndorIgnoreEntryBody(BaseModel):
     """
     Object specific data.
     """
-    tenant_meta: dict[str, Any] | None = Field(None, title='Tenant data.')
-    """
-    Tenant data.
-    """
     uuid: str | None = None
     """
     The UUID of the object.
@@ -666,17 +662,13 @@ class Object(BaseModel):
     """
     Context of the ignore entry.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
-    spec: V1EndorIgnoreEntrySpec | None = None
+    spec: V1EndorIgnoreEntrySpec
     """
     Object specific data.
-    """
-    tenant_meta: dict[str, Any] | None = Field(None, title='Tenant data.')
-    """
-    Tenant data.
     """
     uuid: str | None = None
     """

@@ -24,7 +24,7 @@ class SpecSCMCredentialStatusState(StrEnum):
     STATE_FAIL = 'STATE_FAIL'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -255,7 +255,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -446,12 +446,6 @@ class SCMCredentialServiceCreateSCMCredentialBody(BaseModel):
     Propagate indicates that the object should be visible in child namespaces.
     """
     spec: V1SCMCredentialSpec
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the SCM credential.
@@ -466,7 +460,7 @@ class Object(BaseModel):
     resolution failures for cross-org private dependencies.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
@@ -474,13 +468,7 @@ class Object(BaseModel):
     """
     Propagate indicates that the object should be visible in child namespaces.
     """
-    spec: V1SCMCredentialSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
+    spec: V1SCMCredentialSpec
     uuid: str | None = None
     """
     The UUID of the SCM credential.

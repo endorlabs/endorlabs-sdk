@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class Endorv1ConfidenceLevel(StrEnum):
+class EndorV1ConfidenceLevel(StrEnum):
     """
     Protobuf definition for ConfidenceLevel.
     """
@@ -23,7 +23,7 @@ class Endorv1ConfidenceLevel(StrEnum):
     CONFIDENCE_LEVEL_LOW = 'CONFIDENCE_LEVEL_LOW'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -270,7 +270,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -409,7 +409,7 @@ class V1SemgrepRuleMeta(BaseModel):
     bandit_code: str | None = None
     category: str | None = None
     confidence: str | None = None
-    confidence_level: Endorv1ConfidenceLevel | None = 'CONFIDENCE_LEVEL_UNSPECIFIED'
+    confidence_level: EndorV1ConfidenceLevel | None = 'CONFIDENCE_LEVEL_UNSPECIFIED'
     """
     The confidene level for this rule.
     """
@@ -602,12 +602,6 @@ class SemgrepRuleServiceCreateSemgrepRuleBody(BaseModel):
     Propagate indicates that the object should be visible in child namespaces.
     """
     spec: V1SemgrepRuleSpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Rules are associated with a tenant and namespace.'
-    )
-    """
-    Rules are associated with a tenant and namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the Semgrep rule.
@@ -616,7 +610,7 @@ class SemgrepRuleServiceCreateSemgrepRuleBody(BaseModel):
 
 class Object(BaseModel):
     disabled: bool | None = None
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata that identifies the object.
     """
@@ -624,13 +618,7 @@ class Object(BaseModel):
     """
     Propagate indicates that the object should be visible in child namespaces.
     """
-    spec: V1SemgrepRuleSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Rules are associated with a tenant and namespace.'
-    )
-    """
-    Rules are associated with a tenant and namespace.
-    """
+    spec: V1SemgrepRuleSpec
     uuid: str | None = None
     """
     The UUID of the Semgrep rule.

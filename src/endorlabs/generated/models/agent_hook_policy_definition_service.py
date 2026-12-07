@@ -24,44 +24,104 @@ class AgentHookActionMatchType(StrEnum):
 
 class AutoModeActivityJudgeScope(StrEnum):
     """
-    JudgeScope says which commands reach the judge. It is one selector rather
+    JudgeScope says which commands AI review checks. It is one selector rather
     than a set of booleans so that no two modes can be in force at once.
 
-     - JUDGE_SCOPE_UNSPECIFIED: Judge nothing. The policy still supplies deployment_context to the
-    cmd_line policies that carry the AUTO action and judge on their own.
+     - JUDGE_SCOPE_UNSPECIFIED: Review nothing. The policy still supplies deployment_context to the
+    cmd_line policies that carry the AUTO action and are reviewed on their
+    own.
 
     This is also what an endorctl too old to know a value added later reads,
     so every future value fails safe.
-     - JUDGE_SCOPE_MATCHED_COMMANDS: Judge the commands a RISK command policy already matched, treating the
+     - JUDGE_SCOPE_MATCHED_COMMANDS: Review the commands a RISK command policy already matched, treating the
     action of each matched policy as AUTO.
 
     This overrides an explicit customer decision in BOTH directions: a policy
-    that says block stops blocking and asks the judge, and one that says alert
+    that says block stops blocking and asks AI review, and one that says alert
     or feedback can escalate to a block on a suspicious label. The override
-    lasts only as long as the judge answers — with no label each policy keeps
+    lasts only as long as AI review answers. With no label each policy keeps
     its own action, so an outage degrades to the enforcement the tenant had.
     A GOVERNANCE policy is never overridden, and a command that only a
-    governance policy matched is not judged at all.
-     - JUDGE_SCOPE_ALL_COMMANDS: Judge every command and stand the RISK command policies down. The malware
+    governance policy matched is not reviewed at all.
+     - JUDGE_SCOPE_ALL_COMMANDS: Review every command and stand the RISK command policies down. The malware
     and secrets checks are untouched: they carry real detections rather than
     regular expressions.
 
     The patterns are still evaluated. They are stood down by a label coming
-    back rather than by this scope alone, which is what lets a judge that
-    cannot be reached fall back to the verdict they produced.
+    back rather than by this scope alone, which is what lets an AI review
+    that cannot be reached fall back to the verdict they produced.
 
     An allowlist stands down on the same terms as a blocklist, so a command
-    absent from the set a tenant permitted runs anyway if the judge finds
+    absent from the set a tenant permitted runs anyway if AI review finds
     nothing wrong with it. Mark a command policy GOVERNANCE to keep its
     action final: a governance match keeps its own action under every label.
-    The judge still rules on the command itself, so a review or suspicious
-    label also raises an ask or a block against the auto-mode policy, next to
+    AI review still rules on the command itself, so a review or suspicious
+    label also raises an ask or a block against the AI review policy, next to
     the governance match.
     """
 
     JUDGE_SCOPE_UNSPECIFIED = 'JUDGE_SCOPE_UNSPECIFIED'
     JUDGE_SCOPE_MATCHED_COMMANDS = 'JUDGE_SCOPE_MATCHED_COMMANDS'
     JUDGE_SCOPE_ALL_COMMANDS = 'JUDGE_SCOPE_ALL_COMMANDS'
+
+
+class PromptInjectionCheckActivityDetector(StrEnum):
+    """
+    A way the check finds prompt-injection text. The detectors run in the
+    order of their values. Each one looks only at the text that the one before
+    it did not settle.
+
+     - DETECTOR_UNSPECIFIED: Unset. Not valid in detectors.
+     - DETECTOR_RULES: Fixed rules that run on the machine. A rule match names a technique.
+     - DETECTOR_CLASSIFIER: A classifier that runs on the machine and scores the text that no rule
+    matched. A classifier match names no technique.
+     - DETECTOR_LLM_VERDICT: A verdict from the Endor backend. Three kinds of text leave the machine
+    for it: a text that the classifier marked, whole when it is 8 KiB or
+    less and else the marked part with a limited amount of the text around
+    it; a low-confidence rule match with a limited amount of the text around
+    it; and the parts in a language that the classifier does not know, each
+    with a limited amount of the text around it. A verdict match names a
+    technique.
+    """
+
+    DETECTOR_UNSPECIFIED = 'DETECTOR_UNSPECIFIED'
+    DETECTOR_RULES = 'DETECTOR_RULES'
+    DETECTOR_CLASSIFIER = 'DETECTOR_CLASSIFIER'
+    DETECTOR_LLM_VERDICT = 'DETECTOR_LLM_VERDICT'
+
+
+class PromptInjectionCheckActivityFindingConfidence(StrEnum):
+    """
+    Confidence of the rule that produced a finding, for the scanned source.
+
+     - FINDING_CONFIDENCE_UNSPECIFIED: Unset. min_confidence treats this as HIGH.
+     - FINDING_CONFIDENCE_LOW: The rule can also match ordinary text from this source.
+     - FINDING_CONFIDENCE_HIGH: The rule was measured to rarely match ordinary text from this source.
+    """
+
+    FINDING_CONFIDENCE_UNSPECIFIED = 'FINDING_CONFIDENCE_UNSPECIFIED'
+    FINDING_CONFIDENCE_LOW = 'FINDING_CONFIDENCE_LOW'
+    FINDING_CONFIDENCE_HIGH = 'FINDING_CONFIDENCE_HIGH'
+
+
+class PromptInjectionCheckActivityTextSource(StrEnum):
+    """
+    A kind of text the check can scan.
+
+     - TEXT_SOURCE_UNSPECIFIED: Unset. Not valid in sources.
+     - TEXT_SOURCE_USER_PROMPT: The prompt the user submits.
+     - TEXT_SOURCE_MCP_TOOL_RESULT: The result of an MCP tool call, after the call ran.
+     - TEXT_SOURCE_WEB_CONTENT: A fetched web page or web search results, after the tool ran.
+     - TEXT_SOURCE_FILE_READ: The content of a file the agent read, after the read.
+     - TEXT_SOURCE_SHELL_OUTPUT: The output of a shell command, after the command ran.
+    """
+
+    TEXT_SOURCE_UNSPECIFIED = 'TEXT_SOURCE_UNSPECIFIED'
+    TEXT_SOURCE_USER_PROMPT = 'TEXT_SOURCE_USER_PROMPT'
+    TEXT_SOURCE_MCP_TOOL_RESULT = 'TEXT_SOURCE_MCP_TOOL_RESULT'
+    TEXT_SOURCE_WEB_CONTENT = 'TEXT_SOURCE_WEB_CONTENT'
+    TEXT_SOURCE_FILE_READ = 'TEXT_SOURCE_FILE_READ'
+    TEXT_SOURCE_SHELL_OUTPUT = 'TEXT_SOURCE_SHELL_OUTPUT'
 
 
 class SecretsCheckActivityMcpPayload(StrEnum):
@@ -80,7 +140,7 @@ class SecretsCheckActivityMcpPayload(StrEnum):
     MCP_PAYLOAD_RESPONSE = 'MCP_PAYLOAD_RESPONSE'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -273,8 +333,8 @@ class V1AskAction(BaseModel):
 
 class V1AutoAction(BaseModel):
     """
-    AutoAction hands the decision on a matched command to the LLM judge: the
-    command is judged on its own security intent and effect, and the label that
+    AutoAction hands the decision on a matched command to AI review: the
+    command is reviewed on its own security intent and effect, and the label that
     comes back is the decision — benign allows, review asks, suspicious blocks.
 
     It carries no message on purpose. The agent sees the model's own reason,
@@ -285,8 +345,8 @@ class V1AutoAction(BaseModel):
 
     Valid only on cmd_line activities, with either match type, and never on a
     POLICY_INTENT_GOVERNANCE policy. On an ALLOWLIST the permitted set acts as a
-    prefilter: a listed command never reaches the judge, and one outside it is
-    judged rather than refused outright.
+    prefilter: a listed command never reaches AI review, and one outside it is
+    reviewed rather than refused outright.
 
     Requires an endorctl new enough to know the field. An older client drops it
     (maniprest unmarshals with DiscardUnknown), is left with an empty action kind,
@@ -297,15 +357,16 @@ class V1AutoAction(BaseModel):
 
 class V1AutoModeActivity(BaseModel):
     """
-    AutoModeActivity turns LLM command judging on for a namespace and says which
-    commands reach the judge.
+    AutoModeActivity turns AI review of commands on for a namespace and says
+    which commands it reviews. The UI calls a policy of this kind the AI review
+    policy.
 
     It is an activity kind rather than a resource of its own so that it inherits
     the AgentHookPolicyDefinition machinery: namespace propagation, name-based
     deduplication, the JSONL policy-file cache, enabled, and scope.
 
     It never produces a match of its own. It is read before the per-policy loop to
-    decide which commands are judged, and a match the judge raises is a CMD_LINE
+    decide which commands are reviewed, and a match AI review raises is a CMD_LINE
     match attributed to this policy. The model stays server-owned: the policy
     carries no model name and no prompt, only deployment_context.
 
@@ -329,7 +390,7 @@ class V1AutoModeActivity(BaseModel):
     byte-identical prefix the provider can serve from its cache.
 
     The bounds below are per entry. ValidatePolicy bounds the SUM at 8 KiB, the
-    point past which the judge stops reading, so a tenant cannot store context
+    point past which AI review stops reading, so a tenant cannot store context
     that would be dropped unread on every call — nor a policy line long enough
     to break the JSONL reader that distributes the set to hooks.
     """
@@ -569,10 +630,10 @@ class V1InternalToolActivity(BaseModel):
 class V1InventoryClassification(StrEnum):
     """
     InventoryClassification declares the classification a policy assigns to a
-    matched MCP server or skill when it fires. UNSPECIFIED means the policy
-    plays no role in inventory classification (e.g. a session, file-access,
-    or cmd-line policy, or an MCP/skill policy whose author only wants the
-    per-event action).
+    matched MCP server, skill, or plugin when it fires. UNSPECIFIED means the
+    policy plays no role in inventory classification (e.g. a session,
+    file-access, or cmd-line policy, or an MCP/skill/plugin policy whose author
+    only wants the per-event action).
     """
 
     INVENTORY_CLASSIFICATION_UNSPECIFIED = 'INVENTORY_CLASSIFICATION_UNSPECIFIED'
@@ -757,7 +818,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -797,26 +858,89 @@ class V1Meta(BaseModel):
     """
 
 
+class V1PluginSourceType(StrEnum):
+    """
+    PluginSourceType is where an agent plugin came from. It is declared in this
+    file and not in agent_hook_event.proto so that a policy can match on it:
+    agent_hook_event.proto imports this file, not the reverse.
+
+     - PLUGIN_SOURCE_TYPE_UNSPECIFIED: The marketplace is unknown, or the client did not report a source.
+     - PLUGIN_SOURCE_TYPE_GITHUB: A marketplace in a GitHub repository.
+     - PLUGIN_SOURCE_TYPE_GIT: A marketplace cloned from a git URL that is not a GitHub repository.
+     - PLUGIN_SOURCE_TYPE_URL: A marketplace fetched from the URL of a marketplace.json file.
+     - PLUGIN_SOURCE_TYPE_LOCAL_DIRECTORY: A marketplace read from a local directory or a local marketplace.json file.
+     - PLUGIN_SOURCE_TYPE_SKILLS_DIR: A plugin that sits directly in a skills directory and has no marketplace.
+     - PLUGIN_SOURCE_TYPE_PLUGIN_DIR: A plugin loaded for one session by a --plugin-dir launch argument.
+    """
+
+    PLUGIN_SOURCE_TYPE_UNSPECIFIED = 'PLUGIN_SOURCE_TYPE_UNSPECIFIED'
+    PLUGIN_SOURCE_TYPE_GITHUB = 'PLUGIN_SOURCE_TYPE_GITHUB'
+    PLUGIN_SOURCE_TYPE_GIT = 'PLUGIN_SOURCE_TYPE_GIT'
+    PLUGIN_SOURCE_TYPE_URL = 'PLUGIN_SOURCE_TYPE_URL'
+    PLUGIN_SOURCE_TYPE_LOCAL_DIRECTORY = 'PLUGIN_SOURCE_TYPE_LOCAL_DIRECTORY'
+    PLUGIN_SOURCE_TYPE_SKILLS_DIR = 'PLUGIN_SOURCE_TYPE_SKILLS_DIR'
+    PLUGIN_SOURCE_TYPE_PLUGIN_DIR = 'PLUGIN_SOURCE_TYPE_PLUGIN_DIR'
+
+
 class V1PolicyIntent(StrEnum):
     """
-    PolicyIntent says what kind of rule a policy encodes, and so whether the LLM
-    command judge may rule on its matches. Only cmd_line policies are judged, so
+    PolicyIntent says what kind of rule a policy encodes, and so whether AI
+    review may rule on its matches. Only cmd_line policies are reviewed, so
     today the intent changes behavior only on a cmd_line policy.
 
      - POLICY_INTENT_UNSPECIFIED: Read as POLICY_INTENT_RISK, so a policy that never sets the field keeps the
     behavior it had before the field existed.
-     - POLICY_INTENT_RISK: The policy is a risk assessment. A judge scope may hand its matches to the
-    judge, and the label can release, ask about, or block the command.
+     - POLICY_INTENT_RISK: The policy is a risk assessment. A review scope may hand its matches to AI
+    review, and the label can release, ask about, or block the command.
      - POLICY_INTENT_GOVERNANCE: The policy is an organisational rule, for example "installs go through the
     package firewall". A verdict on how risky the command is answers a question
-    the rule does not ask, so no judge scope hands its matches to the judge.
+    the rule does not ask, so no review scope hands its matches to AI review.
     Its own action is final: no label releases it, and no label escalates it.
-    Not valid with the AUTO action, which hands the decision to the judge.
+    Not valid with the AUTO action, which hands the decision to AI review.
     """
 
     POLICY_INTENT_UNSPECIFIED = 'POLICY_INTENT_UNSPECIFIED'
     POLICY_INTENT_RISK = 'POLICY_INTENT_RISK'
     POLICY_INTENT_GOVERNANCE = 'POLICY_INTENT_GOVERNANCE'
+
+
+class V1PromptInjectionCheckActivity(BaseModel):
+    """
+    PromptInjectionCheckActivity scans text the agent receives for
+    prompt-injection techniques. Matching the activity means running the scan; the
+    verdict comes from the findings, not from the policy config.
+    """
+
+    detectors: list[PromptInjectionCheckActivityDetector] | None = None
+    """
+    Detectors this policy runs. Empty means the rules only. A detector needs
+    the one before it: the classifier needs the rules, and the LLM verdict
+    needs the classifier. A classifier match is recorded as an alert and never
+    blocks. A policy that blocks does so on a rule match or on an attack
+    verdict.
+    """
+    exclude_technique_ids: list[str] | None = None
+    """
+    Technique ids whose findings this policy ignores. Applied after
+    include_technique_ids, so an id in both is ignored. An unknown id is ignored.
+    """
+    include_technique_ids: list[str] | None = None
+    """
+    Technique ids whose findings this policy acts on, compared exactly (e.g.
+    "instruction-override"). Empty means every technique. An unknown id is
+    ignored.
+    """
+    min_confidence: PromptInjectionCheckActivityFindingConfidence | None = (
+        'FINDING_CONFIDENCE_UNSPECIFIED'
+    )
+    """
+    Lowest confidence that produces a match. Unspecified means HIGH. It applies
+    to rule matches only.
+    """
+    sources: list[PromptInjectionCheckActivityTextSource] | None = None
+    """
+    Sources to scan. At least one is required.
+    """
 
 
 class V1SecretsCheckActivity(BaseModel):
@@ -948,6 +1072,37 @@ class V1SessionSandboxPosture(StrEnum):
     SESSION_SANDBOX_POSTURE_DISABLED = 'SESSION_SANDBOX_POSTURE_DISABLED'
 
 
+class V1SessionSequence(StrEnum):
+    """
+    SessionSequence names an ordered sequence of activity in one agent session.
+    The client records the activity of each call in the session and checks the
+    sequence when a call completes it.
+
+     - SESSION_SEQUENCE_UNSPECIFIED: Unset. Not valid in a policy.
+     - SESSION_SEQUENCE_LETHAL_TRIFECTA: The agent sends data out of the machine after the session took in content
+    that other people wrote and then read a credential, with no user prompt
+    since the credential read. Content that other people wrote is a fetched web
+    page, a browser read, or a read from a collaboration or remote MCP server.
+    Data out is a network command, a package publish, or an MCP write, except a
+    write through a local server known to keep the data on the machine.
+    """
+
+    SESSION_SEQUENCE_UNSPECIFIED = 'SESSION_SEQUENCE_UNSPECIFIED'
+    SESSION_SEQUENCE_LETHAL_TRIFECTA = 'SESSION_SEQUENCE_LETHAL_TRIFECTA'
+
+
+class V1SessionSequenceActivity(BaseModel):
+    """
+    SessionSequenceActivity matches the call that completes a sequence. Valid
+    only with match type BLOCKLIST.
+    """
+
+    sequence: V1SessionSequence | None = 'SESSION_SEQUENCE_UNSPECIFIED'
+    """
+    The sequence to match.
+    """
+
+
 class V1SessionTopLevelCriteria(BaseModel):
     """
     SessionTopLevelCriteria matches against SessionHook top-level fields
@@ -1069,6 +1224,25 @@ class V1UpdateRequest(BaseModel):
     """
 
 
+class V1VolumeLimit(BaseModel):
+    """
+    VolumeLimit counts the calls that match a policy's activity in one agent
+    session. A call counts when the agent asks to run it, so a call that is
+    blocked or that the user rejects still counts. At least one limit must be set.
+    """
+
+    max_per_turn: int | None = None
+    """
+    Most matching calls allowed between two user prompts. Each user prompt
+    starts the count again.
+    """
+    max_total: int | None = None
+    """
+    Most matching calls allowed in the session. The call that passes the
+    limit, and every later matching call in the session, gets the action.
+    """
+
+
 class GroupResponseGroupData(BaseModel):
     """
     Information about objects matching the given key.
@@ -1115,7 +1289,7 @@ class V1AgentHookAction(BaseModel):
     """
     auto: V1AutoAction | None = None
     """
-    Hand the decision to the LLM judge and let the label it returns decide.
+    Hand the decision to AI review and let the label it returns decide.
     """
     block: V1BlockAction | None = None
     """
@@ -1206,6 +1380,43 @@ class V1GroupResponse(BaseModel):
     Map indexed by values of the fields specified in aggregation_paths,
     for example, {"[{"key":"meta.kind","value":"Project"}]": {
     "aggregation_count": { "count": 1649 } } }.
+    """
+
+
+class V1PluginActivity(BaseModel):
+    """
+    PluginActivity matches agent plugins. Configured branches are AND'd: every
+    set branch must hold. Values within a branch are OR'd. When no branch is
+    set, the activity never matches. A plugin with no marketplace never
+    satisfies marketplace_matchers, and a plugin with an unspecified source
+    type never satisfies source_types. An allowlist with one of these branches
+    therefore fires on such a plugin.
+
+    The policy is matched once per plugin at session start. Session start skips
+    a plugin whose enabled field is false. Tool calls and prompts are not
+    matched. Only the alert action is accepted, because Plugin Access does not
+    block or ask. A match does not stop the plugin: its hooks and MCP servers
+    still run. To stop a plugin, set enabledPlugins and strictKnownMarketplaces
+    in the Claude Code managed settings. An endorctl release older than this
+    activity ignores the policy.
+
+    marketplace_matchers compare the marketplace name that the plugin
+    configuration declares. A user who can edit that configuration can choose
+    any name, so a marketplace matcher is not an identity check.
+    """
+
+    marketplace_matchers: list[str] | None = None
+    """
+    Regex matchers for the marketplace name (e.g. "^acme-internal$").
+    """
+    name_matchers: list[str] | None = None
+    """
+    Regex matchers for the plugin name without the marketplace (e.g.
+    "^untrusted-.*").
+    """
+    source_types: list[V1PluginSourceType] | None = None
+    """
+    Source types to match. PLUGIN_SOURCE_TYPE_UNSPECIFIED is not valid here.
     """
 
 
@@ -1320,8 +1531,8 @@ class V1AgentHookActivity(BaseModel):
 
     auto_mode: V1AutoModeActivity | None = None
     """
-    Turn LLM command judging on for this namespace, and say which commands
-    reach the judge.
+    Turn AI review of commands on for this namespace, and say which commands
+    it reviews.
     """
     cmd_line: V1CmdLineActivity | None = None
     """
@@ -1353,6 +1564,14 @@ class V1AgentHookActivity(BaseModel):
     """
     Match MCP tool calls (server + tool + optional input matchers).
     """
+    plugin: V1PluginActivity | None = None
+    """
+    Match agent plugins by name, marketplace, and source type.
+    """
+    prompt_injection_check: V1PromptInjectionCheckActivity | None = None
+    """
+    Scan text the agent receives for prompt-injection techniques.
+    """
     secrets_check: V1SecretsCheckActivity | None = None
     """
     Scan file content (write/edit proposed content, or a read) for secrets.
@@ -1361,6 +1580,11 @@ class V1AgentHookActivity(BaseModel):
     """
     Match sessions by posture predicates over SessionHook fields and
     the captured AgentConfigSnapshot.
+    """
+    session_sequence: V1SessionSequenceActivity | None = None
+    """
+    Match a call that completes an ordered sequence of activity in one agent
+    session.
     """
     skill: V1SkillActivity | None = None
     """
@@ -1393,15 +1617,15 @@ class V1AgentHookPolicy(BaseModel):
     """
     intent: V1PolicyIntent | None = 'POLICY_INTENT_UNSPECIFIED'
     """
-    Whether the LLM command judge may rule on this policy's matches. Not valid
-    on an auto_mode policy, which is configuration and never matches.
+    Whether AI review may rule on this policy's matches. Not valid on an AI
+    review policy (auto_mode), which is configuration and never matches.
     """
     inventory_classification: V1InventoryClassification | None = (
         'INVENTORY_CLASSIFICATION_UNSPECIFIED'
     )
     """
-    Inventory classification this policy assigns to a matched MCP server
-    or skill. Projected onto AgenticInventory by the aiapiserver inventory
+    Inventory classification this policy assigns to a matched MCP server,
+    skill, or plugin. Projected onto AgenticInventory by the aiapiserver inventory
     consumers. Unset / UNSPECIFIED means the policy does not affect
     inventory classification.
     """
@@ -1418,6 +1642,13 @@ class V1AgentHookPolicy(BaseModel):
     system: bool | None = None
     """
     Whether this is a system-defined policy (vs user-defined).
+    """
+    volume: V1VolumeLimit | None = None
+    """
+    Limits how many times the activity may match in one agent session. When
+    set, a matching call fires the action only once a limit is passed. Valid
+    only on mcp_tool_call, cmd_line, and file_access activities with match
+    type BLOCKLIST.
     """
 
 
@@ -1481,13 +1712,6 @@ class AgentHookPolicyDefinitionServiceCreateAgentHookPolicyDefinitionBody(BaseMo
     """
     The internal specification of the object.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='AgentHookPolicyDefinitions are associated with a tenant or are global.',
-    )
-    """
-    AgentHookPolicyDefinitions are associated with a tenant or are global.
-    """
     uuid: str | None = None
     """
     The UUID of an AgentHookPolicyDefinition.
@@ -1500,7 +1724,7 @@ class Object(BaseModel):
     AgentHookPolicy alongside standard metadata.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -1512,13 +1736,6 @@ class Object(BaseModel):
     spec: V1AgentHookPolicyDefinitionSpec | None = None
     """
     The internal specification of the object.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='AgentHookPolicyDefinitions are associated with a tenant or are global.',
-    )
-    """
-    AgentHookPolicyDefinitions are associated with a tenant or are global.
     """
     uuid: str | None = None
     """

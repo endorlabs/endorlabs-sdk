@@ -42,7 +42,6 @@ Tenant **admin** (`SYSTEM_ROLE_ADMIN`) is the primary writer unless noted.
 - `disabled`
 - `meta`
 - `propagate`
-- `tenant_meta`
 
 ### Create convenience kwargs (flat)
 

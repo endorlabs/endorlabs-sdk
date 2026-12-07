@@ -30,7 +30,7 @@ class SpecJobState(StrEnum):
     JOB_STATE_RETRY = 'JOB_STATE_RETRY'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -342,7 +342,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -668,6 +668,12 @@ class V1SBOMExportJobRequest(BaseModel):
     """
     Required when kind is SBOM_KIND_CYCLONEDX.
     """
+    exclude_approximate_dependencies: bool | None = None
+    """
+    Excludes approximate dependencies from the SBOM. A dependency is approximate when
+    dependency resolution failed and the scan estimated its version from the declared
+    version. By default the SBOM includes these dependencies.
+    """
     export_parameters: V1ExportParameters | None = None
     """
     Parameters describing which package versions to include in the SBOM.
@@ -722,6 +728,12 @@ class V1SBOMReportJobRequest(BaseModel):
     )
     """
     Set only when kind is SBOM_KIND_CYCLONEDX.
+    """
+    exclude_approximate_dependencies: bool | None = None
+    """
+    Excludes approximate dependencies from the report. A dependency is approximate when
+    dependency resolution failed and the scan estimated its version from the declared
+    version. By default the report includes these dependencies.
     """
     format: V1ExportedSBOMFormat | None = 'FORMAT_UNSPECIFIED'
     """
@@ -833,12 +845,6 @@ class AsyncJobServiceCreateAsyncJobBody(BaseModel):
     spec: V1AsyncJobSpec
     """
     AsyncJob inputs and observed outputs.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Tenant the async job belongs to.'
-    )
-    """
-    Tenant the async job belongs to.
     """
     uuid: str | None = None
     """

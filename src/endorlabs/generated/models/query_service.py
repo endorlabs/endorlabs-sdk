@@ -135,7 +135,7 @@ class SortEntrySortEntryOrder(StrEnum):
     SORT_ENTRY_ORDER_DESC = 'SORT_ENTRY_ORDER_DESC'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -331,7 +331,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -684,12 +684,6 @@ class QueryServiceCreateQueryBody(BaseModel):
         }
     }
     """
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='The Tenant Metadata restricts access to a specific tenant.'
-    )
-    """
-    The Tenant Metadata restricts access to a specific tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the resource.
@@ -871,7 +865,7 @@ class V1QueryReference(BaseModel):
 
 
 class V1QuerySpec(BaseModel):
-    query_response: GoogleprotobufAny | None = None
+    query_response: GoogleProtobufAny | None = None
     """
     Aggregates the results of the query.
     """

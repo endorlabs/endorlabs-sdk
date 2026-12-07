@@ -2409,6 +2409,7 @@ class _VectorStoreQueryFacade(ResourceRuntimeFacade[VectorStoreQuery]):
         vector_store_uuid: Any,
         query: Any,
         metadata_filter: dict[str, Any] | None = None,
+        query_embedding: Any | None = None,
         **kwargs: Any,
     ) -> VectorStoreQuery: ...
 

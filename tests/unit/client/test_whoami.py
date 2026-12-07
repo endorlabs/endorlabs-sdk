@@ -139,13 +139,13 @@ class TestWhoAmI:
         """whoami surfaces expiration_time from /v1/auth."""
         client_with_api_key._client.get_user_info.return_value = {
             "authentication_source": "api-key",
-            "expiration_time": "2026-12-01T12:00:00Z",
+            "expiration_time": "2027-12-01T12:00:00Z",
             "user": {"spec": {"email": "sdk-user@endor.ai"}},
         }
         result = client_with_api_key.whoami()
         assert result.identity == "sdk-user@endor.ai"
         assert result.expiration_source == "v1_auth"
-        assert result.expiration_time == datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+        assert result.expiration_time == datetime(2027, 12, 1, 12, 0, tzinfo=UTC)
         assert result.is_expired is False
 
     def test_whoami_returns_none_when_meta_is_none(

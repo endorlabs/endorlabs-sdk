@@ -20,7 +20,7 @@ class SpecPypi(BaseModel):
     last_processed_time: AwareDatetime | None = None
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -311,7 +311,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -440,13 +440,6 @@ class RegistryIngestionCheckpointServiceCreateRegistryIngestionCheckpointBody(
     """
     Ingestion state per ecosystem/registry.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='RegistryIngestionCheckpoint is associated with a tenant and namespace.',
-    )
-    """
-    RegistryIngestionCheckpoint is associated with a tenant and namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the registry ingestion checkpoint.
@@ -458,20 +451,13 @@ class Object(BaseModel):
     RegistryIngestionCheckpoint represents ingestion progress checkpoints per ecosystem/registry.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
-    spec: V1RegistryIngestionCheckpointSpec | None = None
+    spec: V1RegistryIngestionCheckpointSpec
     """
     Ingestion state per ecosystem/registry.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='RegistryIngestionCheckpoint is associated with a tenant and namespace.',
-    )
-    """
-    RegistryIngestionCheckpoint is associated with a tenant and namespace.
     """
     uuid: str | None = None
     """

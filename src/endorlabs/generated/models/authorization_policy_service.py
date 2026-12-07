@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -242,7 +242,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -520,12 +520,6 @@ class AuthorizationPolicyServiceCreateAuthorizationPolicyBody(BaseModel):
     Indicates that the object should be visible in the child namespaces.
     """
     spec: V1AuthorizationPolicySpec
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='Authorization policies are associated with a tenant.'
-    )
-    """
-    Authorization policies are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the AuthorizationPolicy resource.
@@ -537,7 +531,7 @@ class Object(BaseModel):
     Represents an authorization policy in the system.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
@@ -545,13 +539,7 @@ class Object(BaseModel):
     """
     Indicates that the object should be visible in the child namespaces.
     """
-    spec: V1AuthorizationPolicySpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Authorization policies are associated with a tenant.'
-    )
-    """
-    Authorization policies are associated with a tenant.
-    """
+    spec: V1AuthorizationPolicySpec
     uuid: str | None = None
     """
     The UUID of the AuthorizationPolicy resource.
