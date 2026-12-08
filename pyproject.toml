@@ -109,6 +109,8 @@ override-dependencies = [
     "virtualenv==21.14.13",
     "platformdirs==4.13.5",
     "python-discovery==1.6.4",
+    # Hold until GHSA-g36m-r6gw-cj73 has a patched release (4.16.0 is latest).
+    "anyio==4.15.1",
 ]
 
 [build-system]
