@@ -1,0 +1,10 @@
+version: 1.0.0
+ignore:
+  - id: endorignore-anyio-ghsa-g36m
+    vuln_id: GHSA-g36m-r6gw-cj73
+    dependency_name: pypi://anyio
+    reason: risk-accepted
+    expire_if_fix_available: true
+    comments: >-
+      Transitive via httpx; no PathLike run_process/open_process call path in
+      this repo or httpx/httpcore. No patched PyPI release yet (advisory patched: none).
