@@ -10,21 +10,49 @@ Agent skill (on-demand): [endor-retrieve-scan-results](../../agent-knowledge/ski
 
 ## Default workflow (one project)
 
-1. **Resolve Project** — `client.Project.search_by_name(query, …)` or `Project.get(uuid)` when UUID is known.
+1. **Resolve Project** — prefer `Project.get(uuid)` or exact `Project.get_by_name(name, namespace=…)` in the owning namespace. Use `search_by_name` only for discovery; **never** take `search_by_name(...)[0]` as the target for a write or rescan.
 2. **Scan results** — `client.ScanResult.list_by_project(project, limit=1)` (newest-first, `max_pages=1`) or explicit `sort_by="meta.create_time", desc=True, max_pages=1`. For N newest scans use `limit=N`, not `max_pages>1` with sort (platform rejects sorted `page_id` cursors — [list-parameters](../../agent-knowledge/contracts/list-parameters.md)).
-3. **Findings** — `client.Finding.list_by_project(project, max_pages=…)` or `Finding.list_for_context(scan, max_pages=…)`. **Do not** use `traverse=True` here — wrong namespace causes empty rows, not errors ([contracts.md](../contracts.md) — project-scoped lists).
+3. **Findings** — choose by intent:
+   - To identify findings a **specific scan recorded**, use the UUIDs in `scan.spec.findings` when that field is populated, then `Finding.get(uuid)` for the current resource representation (UUID membership alone does not establish historical field values).
+   - To list findings in the same **project and scan context**, use `Finding.list_for_context(scan)`. Multiple scan executions can share that context.
+   - For project-wide samples, `Finding.list_by_project(project, max_pages=…)`. **Do not** use `traverse=True` here — wrong namespace causes empty rows, not errors ([contracts.md](../contracts.md) — project-scoped lists).
 
 Generated list accessors return **`list[T]`** like `.list()`. Stitch accessors (`to_dependency_metadata`) return **`RouteResult`**. See [facade-helpers.md](facade-helpers.md) and [resource-routes.md](../generated-reference/resource-routes.md).
 
 ```python
-projects = client.Project.search_by_name(repo_url, namespace=ns, max_pages=2)
-project = projects[0] if projects else None
-findings = client.Finding.list_by_project(project, max_pages=1)
-scans = client.ScanResult.list_by_project(
-    project, max_pages=1, sort_by="meta.create_time", desc=True
+# namespace + project_uuid are inputs the caller already knows
+with Client(tenant=namespace) as client:
+    project = client.Project.get(project_uuid)
+    findings = client.Finding.list_by_project(project, max_pages=1)
+    scans = client.ScanResult.list_by_project(
+        project, max_pages=1, sort_by="meta.create_time", desc=True
+    )
+    if scans:
+        scan = scans[0]
+        # Context-plane list (may include findings from other executions
+        # that share the same context):
+        scan_findings = client.Finding.list_for_context(scan, max_pages=1)
+```
+
+### Requesting a rescan (explicit project only)
+
+Require an explicitly selected `Project` before any write. Waiting until
+`processing_status.scan_state == SCAN_STATE_IDLE` only establishes that the
+project is idle again—it does **not** prove which request produced a later
+`ScanResult`. Prefer correlating via `scan.spec.findings` / scan metadata after
+idle, not “newest scan after wait.”
+
+```python
+# project must already be selected (get / get_by_name), not search_by_name()[0]
+client.Project.update(project, scan_state="SCAN_STATE_REQUEST_FULL_RESCAN")
+client.wait_until(
+    lambda: (
+        (p := client.Project.get(project))
+        and p.processing_status.scan_state == "SCAN_STATE_IDLE"
+    ),
+    timeout=300,
 )
-if scans:
-    scan_findings = client.Finding.list_for_context(scans[0], max_pages=1)
+# IDLE ≠ “this wait’s scan”; resolve the intended ScanResult explicitly.
 ```
 
 Use **field-mask** (`mask=` / `--field-mask`) for smaller responses; with a **non-empty** mask, `list()` returns **dict** rows, not full resource models.

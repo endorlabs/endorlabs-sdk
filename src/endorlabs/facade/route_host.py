@@ -164,8 +164,11 @@ class RouteHostMixin:
         """List rows in the same scan plane as *source*.
 
         Filters on ``context.type`` and optional ``context.id``.
-        Raises ``RouteNotApplicableError`` when this kind has no
-        ``list_by_context_partition`` route-contract edge.
+        For Finding specifically: to identify findings a scan recorded, use
+        UUIDs in ``scan.spec.findings`` when populated; use this method to list
+        findings in the same project/scan context (multiple executions can
+        share that context). Raises ``RouteNotApplicableError`` when this kind
+        has no ``list_by_context_partition`` route-contract edge.
         """
         edge_id = self._list_for_context_edge_id()
         if filter is not None:

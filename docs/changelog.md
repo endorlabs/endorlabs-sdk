@@ -14,6 +14,11 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
+- README quick start uses a known project UUID + `Finding.list_by_project` in the
+  owning namespace; rescan/first-match examples moved to the scan-results guide.
+- Shipped agent entry (`INDEX.md` / wheel `AGENTS.md`) uses a task index instead
+  of requiring a full `bootstrap_paths` read before `Client()`.
+- Repo-root `AGENTS.md` is contributor-focused; consumers use the wheel guide.
 - `WhoamiResult` field order is `identity`, `authentication_source`, then
   `tenant` so `WhoamiResult("alice", "github")` still binds the IdP source.
 

@@ -32,19 +32,24 @@ Human-oriented reference: [docs/guides/retrieving-scan-results.md](https://githu
 
 ### Step 1: Find the Project
 
-Prefer **namespace + filter** when the user names a child namespace; use **`traverse=True` only when the namespace is unknown** (discovery), with **`max_pages`** to bound cost.
+Prefer **`Project.get(uuid)`** or exact **`Project.get_by_name(name, namespace=…)`** when the
+owning namespace is known. Use **`search_by_name`** only for discovery; **never** take
+`search_by_name(...)[0]` as the write/rescan target. Use **`traverse=True` only when
+the namespace is unknown**, with **`max_pages`** to bound cost.
 
 ```python
 import endorlabs
 from endorlabs import F  # not endorlabs.filters — that package is MQL fragments only
 
-# Discovery — bounded list; caller picks row or disambiguates
+# Preferred when UUID is known
+project = client.Project.get("<project-uuid>")
+
+# Discovery — bounded list; caller must disambiguate before writes
 projects = client.Project.search_by_name(
     "github.com/org/repo",
     traverse=True,
     max_pages=2,
 )
-
 # Optional server-side pre-filter before fuzzy match
 projects = client.Project.search_by_name(
     "repo",
@@ -52,8 +57,6 @@ projects = client.Project.search_by_name(
     filter=F("meta.tags").contains("production"),
     max_pages=2,
 )
-
-project = projects[0] if projects else None
 ```
 
 > **Agent note — duplicate projects:** The same repository URL may exist as **several** `Project` rows (different `tenant_meta.namespace`). `search_by_name` returns **all matches within limits** — pick the row for the intended namespace, narrow `namespace=`, or use **project UUID** with `get()`. See [resource-discovery contract](../../contracts/resource-discovery.md).
@@ -75,12 +78,22 @@ Optional list kwargs (`from_date` / `to_date`, `list_params`, filters) still app
 
 Use **generated accessor helpers** — they derive namespace from the source resource. Do **not** add `traverse=True`.
 
+To identify the findings a scan recorded, use the UUIDs in `scan.spec.findings`
+when that field is populated. To list findings in the same project and scan
+context, use `Finding.list_for_context(scan)`. Multiple scan executions can
+share that context. `Finding.get(uuid)` returns the current resource
+representation; UUID membership alone does not establish historical field values.
+
 ```python
 # All findings for the project (preferred)
 findings = client.Finding.list_by_project(project, max_pages=5)
 
 # One scan plane's findings (preferred when you have a ScanResult row)
 findings = client.Finding.list_for_context(latest_scan, max_pages=5)
+
+# UUIDs recorded on that scan (when populated)
+for finding_uuid in (latest_scan.spec.findings or []):
+    finding = client.Finding.get(finding_uuid)
 
 # Severity filter — merge with accessor list kwargs
 findings = client.Finding.list_by_project(

@@ -1,20 +1,20 @@
-# Endor Labs SDK — agent guide (consumer project)
+# Endor Labs SDK — agent section (consumer project)
 
-Copy this file to your project root as `AGENTS.md` when using the Endor Labs Python SDK with AI agents.
+Paste this section into an **existing** project `AGENTS.md`, or copy the file as a
+standalone root guide when starting fresh.
 
-**Full Tier 0 reference** (trap tables, rules, read order): read `discover().index` — shipped as `INDEX.md` in the wheel (`endorlabs.agent_knowledge_index_path()`).
+**Full Tier 0 reference** (task index, trap tables): read `discover().index` —
+shipped as `INDEX.md` in the wheel (`endorlabs.agent_knowledge_index_path()`).
 
-## First steps
+## Endor Labs SDK
 
 ```python
 import endorlabs
 
 # 0. Map (no credentials)
 print(endorlabs.discover())
-# Or: python -m endorlabs.examples.agent_bootstrap --dry-run
-
 d = endorlabs.discover()
-# Read d.index (INDEX.md) and every path in d.bootstrap_paths.
+# Open INDEX.md (d.index) and the skill for your task — not every bootstrap path.
 client = endorlabs.Client(tenant="your-tenant")
 print(client.Finding.describe())  # no credentials required
 
@@ -27,13 +27,22 @@ endorlabs.init(include_openapi=False)
 # Read .endorlabs/_cache/sdk/skills/<id>/SKILL.md
 ```
 
-## Auth (`.env`)
+### Task routing
+
+| Task | Skill / rule |
+|------|----------------|
+| Project / findings / scans | **endor-retrieve-scan-results** |
+| Auth | **endor-auth-setup** |
+| AuthLog / SSO | **endor-troubleshoot-authlog** |
+| Estate / list cost | rules `endor-list-query-performance`, `endor-namespace-scoping` |
+
+### Auth (`.env`)
 
 One mode only: `ENDOR_TOKEN` + `ENDOR_NAMESPACE`, **or** key + secret + namespace. Not both token and API key (breaks MCP/endorctl).
 
 Probe: `uv run endor-auth check`. Refresh: `uv run endor-auth refresh --method sso -n <tenant>`. Skill: **endor-auth-setup**.
 
-## High-signal traps
+### High-signal traps
 
 See INDEX.md for the full table. Most common:
 
@@ -41,9 +50,10 @@ See INDEX.md for the full table. Most common:
 - `from endorlabs import F` — not `from endorlabs.filters import F` (`filters` is MQL fragments only)
 - `ScanResult.list_by_project(project)` — not `spec.project_uuid` on ScanResult/FindingLog (`meta.parent_uuid`)
 - Project-scoped lists: resolve `Project`, use `namespace=project.namespace` or `list_by_*`
+- Prefer `Project.get(uuid)` / exact name lookup over `search_by_name(...)[0]` for writes
 - Call graph: `init()` → skill **endor-fetch-and-search-call-graph**; `decode()` not `fetch()` alone
 
-## Outputs
+### Outputs
 
 Write artifacts under `.endorlabs/` (gitignore this tree):
 
@@ -52,6 +62,6 @@ Write artifacts under `.endorlabs/` (gitignore this tree):
 - `reports/<subcommand>/` — report CSV/HTML outputs
 - `tasks/inventory/` — namespace inventories (no tenant-day bucket)
 
-## MCP (optional)
+### MCP (optional)
 
 Narrow reads/scans only. Estate traversal and RCA use SDK `Client`, not MCP.

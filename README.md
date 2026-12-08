@@ -103,21 +103,20 @@ Entry point: `endorlabs.Client(tenant=...)`. Resources are **PascalCase** facade
 
 ### Basic usage
 
+Pass a known owning namespace and project UUID. Resolve the `Project`, then list
+in that project’s namespace via relationship accessors—avoid tenant-wide
+traverse just to pick `projects[0]`.
+
 ```python
-import os
-import endorlabs
+from endorlabs import Client
 
-client = endorlabs.Client(
-    tenant=os.getenv("ENDOR_NAMESPACE", "your-tenant.namespace"),
-    logging_level="ERROR",
-)
+namespace = "your-tenant.namespace"  # owning namespace for the project
+project_uuid = "00000000-0000-0000-0000-000000000000"
 
-namespaces = client.Namespace.list(traverse=True)
-projects = client.Project.list(traverse=True, max_pages=1)
-
-if projects:
-    project = client.Project.get(projects[0].uuid)
-    print(project.meta.name)
+with Client(tenant=namespace) as client:
+    project = client.Project.get(project_uuid)
+    sample = client.Finding.list_by_project(project, max_pages=1)
+    print(f"{project.meta.name}: {len(sample)} findings in this sample")
 ```
 
 **List field masks:** a non-empty `mask=` on `list()` returns `list[dict]` wire JSON rows, not
@@ -128,27 +127,10 @@ full Pydantic models. Omit `mask` when you need typed resources end-to-end. See
 [`endorlabs.tools.list_sharding`](https://github.com/endorlabs/endorlabs-sdk/blob/main/src/endorlabs/tools/list_sharding.py) or the `endor-estate`
 workflow CLI (see [docs/contributing/list-query-performance.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/contributing/list-query-performance.md)).
 
-### Requesting a scan and waiting for results
-
-```python
-repo_url = "https://github.com/org/example-repo.git"
-projects = client.Project.search_by_name(repo_url, traverse=True, max_pages=2)
-project = projects[0] if projects else None
-
-client.Project.update(project, scan_state="SCAN_STATE_REQUEST_FULL_RESCAN")
-
-client.wait_until(
-    lambda: (
-        (p := client.Project.get(project))
-        and p.processing_status.scan_state == "SCAN_STATE_IDLE"
-    ),
-    timeout=300,
-)
-
-scans = client.ScanResult.list_by_project(project, limit=1)
-latest_scan = scans[0] if scans else None
-findings = client.Finding.list_for_context(latest_scan, max_pages=1) if latest_scan else None
-```
+**Rescan / wait-for-idle:** do not copy first-match `search_by_name(...)[0]` into
+write paths. Use an explicitly selected `Project`, and see
+[docs/guides/retrieving-scan-results.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/retrieving-scan-results.md)
+for what `SCAN_STATE_IDLE` does and does not establish.
 
 **Relationship accessors:** `list_by_project` / `list_for_context` return **`list[T]`** like `.list()`. Stitch accessors (`to_dependency_metadata`, …) return **`RouteResult`** — use `.value` / `.single` and inspect `.edge_used` / `.warnings`. Prefer list accessors over hand-built filters when the edge exists in the contract. Catalog: [docs/generated-reference/resource-routes.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/generated-reference/resource-routes.md) · guide: [docs/guides/facade-helpers.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/facade-helpers.md).
 

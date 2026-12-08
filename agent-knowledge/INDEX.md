@@ -14,7 +14,7 @@ print(endorlabs.discover())
 # Or: python -m endorlabs.examples.agent_bootstrap --dry-run
 
 d = endorlabs.discover()
-# Read every path in d.bootstrap_paths.
+# Open d.index (INDEX.md) + the skill for your task (see Task index).
 
 # 0b. Resource kwargs / routes — no credentials (deferred auth on Client)
 client = endorlabs.Client(tenant="your-tenant")
@@ -30,15 +30,25 @@ status = endorlabs.init(include_openapi=False)
 
 ## Agents — step zero (required)
 
-Before `endorlabs.Client()` or live API calls:
+Before live API calls:
 
-1. `print(endorlabs.discover())` or `python -m endorlabs.examples.agent_bootstrap --dry-run` — then **read every path** in `bootstrap_paths`.
-2. Prefer `print(client.<Kind>.describe())` for resource-specific `list()` identity kwargs and route accessors (no network). `Client()` without credentials is enough — auth runs on first API call, not on describe. Read `discover().stub` only when you need IDE/static typing — not as the primary kwargs source.
+1. `print(endorlabs.discover())` or `python -m endorlabs.examples.agent_bootstrap --dry-run` — open **`INDEX.md`** and the **task skill** for the job (table below). You do **not** need to read every `bootstrap_paths` file up front; load rules when the task hits that concern.
+2. Prefer `print(client.<Kind>.describe())` for resource-specific `list()` identity kwargs and route accessors (no network). `Client()` without credentials is enough — auth runs on first API call, not on describe.
 3. **Auth check:** `Client().whoami()` — do not use `Namespace.list()` as an auth proxy.
-4. **Workflows** (call graph, project bundle, scan RCA): `endorlabs.init()` → read `skills/<id>/SKILL.md` (start: **endor-fetch-and-search-call-graph**, **endor-retrieve-scan-results**)
+4. **Workflows** (call graph, project bundle, scan RCA): `endorlabs.init()` → read `skills/<id>/SKILL.md`.
 
-Skipping step 1–2 causes repeatable traps (`filter=`, namespace scoping, mask→dict, auth mode).
-Consumer entrypoint: **`AGENTS.md`** (points here). Copy **`templates/consumer-AGENTS.md`** to your project root.
+### Task index
+
+| Task | Open first |
+|------|------------|
+| Project / findings / scans | **endor-retrieve-scan-results** |
+| Auth / credentials | **endor-auth-setup** |
+| AuthLog / SSO | **endor-troubleshoot-authlog** |
+| Estate / list cost / traverse | rules `endor-list-query-performance`, `endor-namespace-scoping` |
+| Scan pipeline RCA | **endor-troubleshooting-scans** |
+
+Skipping describe + the right skill causes repeatable traps (`filter=`, namespace scoping, mask→dict, auth mode).
+Consumer entrypoint: **`AGENTS.md`** (points here). Paste **`templates/consumer-AGENTS.md`** into an existing project `AGENTS.md` (or copy as a new root file).
 
 ## Day-0 traps
 
