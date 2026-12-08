@@ -30,6 +30,8 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Fixed
 
+- Raise optional `igraph` floor to `>=0.11.8` so lowest-direct CI on Python 3.13
+  does not resolve the broken `0.11.6` wheel (`Graph.degree` SystemError).
 - `promote_create_kwargs` / `VectorStoreQuery.create`: flat `spec_fields` merge
   into an existing `spec=` (no silent drop); `query_embedding` must be
   `list[float]`.

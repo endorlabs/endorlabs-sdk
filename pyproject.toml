@@ -48,7 +48,7 @@ dependencies = [
 analytics = [
     "pandas>=2.2.3,<4",  # 2.2.3+: first cp313 wheels (lowest-direct on CI 3.13)
     "pyarrow>=18.0.0,<27",
-    "igraph>=0.11.6,<2",
+    "igraph>=0.11.8,<2",
     "leidenalg>=0.10.2,<1",
 ]
 
@@ -93,7 +93,7 @@ dev = [
     # Analytics deps for unit tests (mirrors [project.optional-dependencies.analytics])
     "pandas>=2.2.3,<4",  # 2.2.3+: first cp313 wheels (lowest-direct on CI 3.13)
     "pyarrow>=18.0.0,<27",
-    "igraph>=0.11.6,<2",
+    "igraph>=0.11.8,<2",
     "leidenalg>=0.10.2,<1",
     "datamodel-code-generator==0.86.0",
     # Build Dependencies
