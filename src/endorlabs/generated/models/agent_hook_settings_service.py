@@ -171,6 +171,15 @@ class V1AgentHookSettingsSpec(BaseModel):
     """
     Whether the hooks enforce policies or only record them.
     """
+    fail_closed: bool | None = None
+    """
+    When true, a hook that can stop a tool call blocks it when a policy
+    check cannot run, for example when the backend or a remote check does
+    not answer in time. Unset means false: the call goes through. Audit-only
+    mode takes precedence and never blocks. The hook must read these
+    settings to apply this one, so a hook that crashes before then depends
+    on the agent's own hook failure setting.
+    """
 
 
 class V1CountResponse(BaseModel):
