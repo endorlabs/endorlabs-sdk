@@ -85,6 +85,7 @@ class FacadeDescription:
     identity_kwargs: tuple[tuple[str, str], ...]
     filterable_fields: tuple[str, ...]
     route_methods: tuple[str, ...]
+    route_selection: tuple[tuple[str, str], ...]
     scope: str | None
     namespace_scoped: bool
 
@@ -158,11 +159,38 @@ def _format_facade_description(d: FacadeDescription) -> str:
         lines.append(f"filterable: {', '.join(d.filterable_fields)}")
     if d.route_methods:
         lines.append(f"routes: {', '.join(d.route_methods)}")
+    if d.route_selection:
+        lines.append("route selection:")
+        for method, basis in d.route_selection:
+            lines.append(f"  - {method}: {basis}")
     lines.append(
         f"filter enums: {FILTER_ENUM_SNIPPETS_RELPATH} "
         "(wheel agent_knowledge_dir() / materialized sdk/)"
     )
     return "\n".join(lines)
+
+
+def _selection_basis_for_edge(edge: Any) -> str:
+    """Human-readable selection basis for a route-contract edge."""
+    kind = getattr(edge, "edge", None) or getattr(edge, "kind", "")
+    kind_s = str(kind)
+    filter_field = getattr(edge, "filter_field", None)
+    if kind_s == "list_by_context_partition":
+        return "project + scan context (context.type / context.id)"
+    if kind_s == "list_by_uuid_field":
+        field = filter_field or "uuid field"
+        return f"source uuid via {field}"
+    if kind_s == "list_by_parent":
+        return "source as meta.parent_uuid"
+    if kind_s == "get_by_uuid":
+        return "target UUID get (single resource)"
+    if kind_s == "list_by_attribute":
+        target = getattr(edge, "target_filter_field", None)
+        field = filter_field or target or "attribute"
+        return f"package/attribute match candidates via {field}"
+    if filter_field:
+        return f"{kind_s} via {filter_field}"
+    return kind_s or "route-contract edge"
 
 
 def _route_list_method_names(attr_name: str, route_contract: Any) -> set[str]:
@@ -180,6 +208,30 @@ def _route_list_method_names(attr_name: str, route_contract: Any) -> set[str]:
         )
         names.add(method)
     return names
+
+
+def _route_selection_pairs(
+    attr_name: str, route_contract: Any
+) -> tuple[tuple[str, str], ...]:
+    """``(method, selection_basis)`` pairs for relationship accessors."""
+    if route_contract is None:
+        return ()
+    by_method: dict[str, list[str]] = {}
+    for edge in route_contract.edges_for_attr(attr_name):
+        if not edge.public_method:
+            continue
+        method = (
+            edge.public_method.split(".", 1)[1]
+            if "." in edge.public_method
+            else edge.public_method
+        )
+        by_method.setdefault(method, []).append(_selection_basis_for_edge(edge))
+    pairs: list[tuple[str, str]] = []
+    for method in sorted(by_method):
+        bases = by_method[method]
+        # Multiple edges sharing a method (e.g. to_dependency_metadata) → join.
+        pairs.append((method, " | ".join(dict.fromkeys(bases))))
+    return tuple(pairs)
 
 
 def _page_twin_name(list_method: str) -> str | None:
@@ -214,13 +266,32 @@ def build_facade_description(
         if "list_for_context" in list_route_methods
         else {"list_for_context", "list_pages_for_context"}
     )
+    # Advertise only effective public ops: CRUD-ish + discovered routes +
+    # facade-specific helpers (search/get_by_name), not every mixin symbol.
+    effective_allow = {
+        "list",
+        "list_iter",
+        "list_pages",
+        "get",
+        "create",
+        "update",
+        "delete",
+        "count",
+        "list_groups",
+        "search_by_name",
+        "get_by_name",
+        *list_route_methods,
+        *applicable_page_twins,
+    }
     methods = tuple(
         sorted(
             name
             for name, _obj in inspect.getmembers(
                 facade_type, predicate=inspect.isfunction
             )
-            if not name.startswith("_") and name not in suppressed
+            if not name.startswith("_")
+            and name not in suppressed
+            and name in effective_allow
         )
     )
     list_method = getattr(facade_type, "list", None)
@@ -238,6 +309,7 @@ def build_facade_description(
     if "list_pages" in methods:
         route_methods.append("list_pages")
     route_methods.extend(sorted(applicable_page_twins))
+    route_selection = _route_selection_pairs(attr_name, route_contract)
     return FacadeDescription(
         attr_name=attr_name,
         resource_name=resource_name,
@@ -246,6 +318,7 @@ def build_facade_description(
         identity_kwargs=identity_kwargs,
         filterable_fields=filterable,
         route_methods=tuple(sorted(set(route_methods))),
+        route_selection=route_selection,
         scope=scope,
         namespace_scoped=scope is None,
     )

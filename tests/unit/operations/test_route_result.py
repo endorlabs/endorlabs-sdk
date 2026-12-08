@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import pytest
+
+from endorlabs.core.exceptions import AmbiguousError, RouteNotApplicableError
 from endorlabs.operations.routes import RouteResult, unwrap_route_list
 
 
@@ -19,12 +22,54 @@ def test_unwrap_route_list() -> None:
     assert unwrap_route_list(RouteResult(edge_used="empty")) == []
 
 
-def test_route_result_single_prefers_value() -> None:
+def test_route_result_first_prefers_value() -> None:
     row = _Row("value")
     alt = _Row("values0")
     result = RouteResult(edge_used="test.edge", value=row, values=[alt])
-    assert result.single is row
+    assert result.first() is row
     assert list(result) == [alt]
+
+
+def test_route_result_single_deprecated_alias_for_first() -> None:
+    row = _Row("value")
+    result = RouteResult(edge_used="test.edge", value=row)
+    with pytest.warns(DeprecationWarning, match="first"):
+        assert result.single is row
+
+
+def test_route_result_exactly_one_unique_value() -> None:
+    row = _Row("only")
+    result = RouteResult(edge_used="test.edge", value=row)
+    assert result.exactly_one() is row
+
+
+def test_route_result_exactly_one_rejects_multiple() -> None:
+    rows = [_Row("a"), _Row("b")]
+    result = RouteResult(edge_used="test.edge", values=rows)
+    with pytest.raises(AmbiguousError, match="exactly one"):
+        result.exactly_one()
+
+
+def test_route_result_exactly_one_rejects_truncated() -> None:
+    result = RouteResult(edge_used="test.edge", values=[_Row("a")], truncated=True)
+    with pytest.raises(RouteNotApplicableError, match="truncated"):
+        result.exactly_one()
+
+
+def test_route_result_exactly_one_rejects_warnings() -> None:
+    result = RouteResult(
+        edge_used="test.edge",
+        values=[_Row("a")],
+        warnings=["ambiguous package match"],
+    )
+    with pytest.raises(RouteNotApplicableError, match="warnings"):
+        result.exactly_one()
+
+
+def test_route_result_first_allows_multiple() -> None:
+    rows = [_Row("a"), _Row("b")]
+    result = RouteResult(edge_used="test.edge", values=rows)
+    assert result.first() is rows[0]
 
 
 def test_route_result_iterates_values() -> None:

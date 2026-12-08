@@ -8,6 +8,12 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
+  namespace (`NotFoundError` / `AmbiguousError`). Prefer over
+  `search_by_name(...)[0]` for write targets.
+- `RouteResult.first()` and `RouteResult.exactly_one()`; `.single` deprecated.
+- `FacadeDescription.route_selection` exposes relationship selection bases
+  (e.g. context vs UUID vs package-match).
 - `Client.VectorStoreQuery.create()` accepts `query_embedding` for a precomputed
   query vector (`list[float]`). Flat `query_embedding=` merges into an existing
   `spec=`; invalid types raise before transport.

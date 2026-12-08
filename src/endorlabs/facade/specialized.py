@@ -171,8 +171,9 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
     ) -> list[Any]:
         """Search projects by case-insensitive substring on ``meta.name`` or UUID.
 
-        Returns a bounded ``list`` (not a single object). Use ``get(uuid)`` when
-        the UUID is known; disambiguate when multiple rows match.
+        Returns a bounded ``list`` (not a single object). Use ``get(uuid)`` or
+        ``get_by_name`` when selecting a write/rescan target; disambiguate when
+        multiple rows match.
         """
         from .search import search_substring_on_fields
 
@@ -186,6 +187,49 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
             uuid_also=True,
             **list_kwargs,
         )
+
+    def get_by_name(
+        self,
+        name: str,
+        *,
+        namespace: str | None = None,
+        **list_kwargs: Any,
+    ) -> Any:
+        """Return the unique Project with exact ``meta.name`` in one namespace.
+
+        Uses ``traverse=False``. Raises ``NotFoundError`` when no row matches and
+        ``AmbiguousError`` when more than one exact match exists. Prefer this (or
+        ``get(uuid)``) over ``search_by_name(...)[0]`` for write targets.
+        """
+        from ..core.exceptions import AmbiguousError, NotFoundError
+
+        if "traverse" in list_kwargs:
+            raise TypeError(
+                "Project.get_by_name does not accept traverse=; "
+                "exact lookup is always single-namespace."
+            )
+        ns = self._ns(namespace)
+        escaped = name.replace("\\", "\\\\").replace('"', '\\"')
+        rows = self.list(
+            filter=f'meta.name=="{escaped}"',
+            namespace=ns,
+            traverse=False,
+            **list_kwargs,
+        )
+        if not rows:
+            raise NotFoundError(
+                f"No Project with meta.name=={name!r} in namespace {ns!r}.",
+                operation="get_by_name",
+                namespace=ns,
+            )
+        if len(rows) > 1:
+            raise AmbiguousError(
+                f"Multiple Projects with meta.name=={name!r} in namespace {ns!r} "
+                f"({len(rows)} matches); use get(uuid) or narrow the query.",
+                operation="get_by_name",
+                namespace=ns,
+            )
+        return rows[0]
 
 
 class VectorStoreFacade(ResourceRuntimeFacade[Any]):

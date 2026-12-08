@@ -132,7 +132,7 @@ write paths. Use an explicitly selected `Project`, and see
 [docs/guides/retrieving-scan-results.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/retrieving-scan-results.md)
 for what `SCAN_STATE_IDLE` does and does not establish.
 
-**Relationship accessors:** `list_by_project` / `list_for_context` return **`list[T]`** like `.list()`. Stitch accessors (`to_dependency_metadata`, …) return **`RouteResult`** — use `.value` / `.single` and inspect `.edge_used` / `.warnings`. Prefer list accessors over hand-built filters when the edge exists in the contract. Catalog: [docs/generated-reference/resource-routes.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/generated-reference/resource-routes.md) · guide: [docs/guides/facade-helpers.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/facade-helpers.md).
+**Relationship accessors:** `list_by_project` / `list_for_context` return **`list[T]`** like `.list()`. Stitch accessors (`to_dependency_metadata`, …) return **`RouteResult`** — use `.value` / `.first()` / `.exactly_one()` (`.single` is deprecated) and inspect `.edge_used` / `.warnings`. Prefer list accessors over hand-built filters when the edge exists in the contract. Catalog: [docs/generated-reference/resource-routes.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/generated-reference/resource-routes.md) · guide: [docs/guides/facade-helpers.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/facade-helpers.md).
 
 **Pagination on `.list()`:** `limit=N` is an alias for `page_size=N` (same idea as `list_by_project(..., limit=N)`). Use `max_pages` to cap fetch depth.
 

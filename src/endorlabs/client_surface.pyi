@@ -1590,6 +1590,16 @@ class _ProjectFacade(ProjectFacade):
         """List resources with full pagination and optional concurrent mode."""
         ...
 
+    def get_by_name(
+        self,
+        name: str,
+        *,
+        namespace: str | None = ...,
+        **list_kwargs: Any,
+    ) -> Any:
+        """Return the unique Project with exact ``meta.name`` in one namespace."""
+        ...
+
     def is_app(
         self,
         project: Any,

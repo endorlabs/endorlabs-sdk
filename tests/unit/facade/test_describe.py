@@ -26,9 +26,19 @@ def test_finding_describe_has_identity_kwargs_and_routes() -> None:
     assert "spec.level" in desc.filterable_fields
     assert "list_by_project" in desc.route_methods
     assert "list_pages_by_project" in desc.route_methods
+    selection = dict(desc.route_selection)
+    assert "list_by_project" in selection
+    assert "list_for_context" in selection
+    assert "project + scan context" in selection["list_for_context"]
+    assert "to_dependency_metadata" in selection
+    assert (
+        "UUID" in selection["to_dependency_metadata"]
+        or "uuid" in selection["to_dependency_metadata"].lower()
+    )
     text = str(desc)
     assert "Finding (findings)" in text
     assert "name -> meta.name" in text
+    assert "route selection:" in text
     assert "filter-enum-snippets.md" in text
     assert "FacadeDescription(" not in text
     assert mock.mock_calls == []
