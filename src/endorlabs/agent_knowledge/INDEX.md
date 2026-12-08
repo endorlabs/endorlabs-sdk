@@ -141,7 +141,7 @@ Harnesses should prepend `agent_knowledge_bootstrap_paths()` (or read these rule
 | `endor-namespace-scoping` | Resolve Project; pass `namespace=project.namespace` on project-scoped lists |
 | `endor-workspace-layout` | Artifacts under `tasks/<slug>-<YYYY-MM-DD>/`, `reports/`, or flat `tasks/<activity>/` |
 | `endor-workflow-composition` | CLI → library → Client → session script; artifact-first |
-| `endor-list-query-performance` | Do not set `page_size` unless asked |
+| `endor-list-query-performance` | Prefer `==`/`in` over `matches`; no tiny `page_size` |
 | `endor-local-context` | Check gitignored `.endorlabs/` paths explicitly |
 | `endor-portable-examples` | Placeholders only across tracked surfaces (fixtures, docs, skills); no tenant/email/UUID literals |
 
