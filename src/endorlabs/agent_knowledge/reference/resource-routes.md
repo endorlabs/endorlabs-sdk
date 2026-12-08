@@ -30,8 +30,7 @@ Partition edges: `devtools/codegen/model_sync_profiles/route_partition_targets.y
 Generated list accessors (`list_by_project`, `list_for_context`, …) return `list[T]` like `.list()`. Stitch accessors (`to_dependency_metadata`, …) return `RouteResult` — use `.value` / `.first()` (candidate) / `.exactly_one()` (unique; rejects truncated/warnings); `.single` is deprecated. Namespace is taken from the source resource unless `namespace=` is passed.
 
 ```python
-projects = client.Project.search_by_name('my-repo', namespace=ns, max_pages=2)
-project = projects[0] if projects else None
+project = client.Project.get_by_name('my-repo', namespace=ns)
 findings = client.Finding.list_by_project(project, max_pages=1)
 scans = client.ScanResult.list_by_project(
     project, max_pages=1, sort_by='meta.create_time', desc=True)
