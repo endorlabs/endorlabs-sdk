@@ -34,6 +34,7 @@ class WhoamiResult:
     """Identity and optional bearer session metadata from ``/v1/auth`` or JWT."""
 
     identity: str | None
+    tenant: str | None = None
     authentication_source: str | None = None
     expiration_time: datetime | None = None
     expires_in_seconds: float | None = None

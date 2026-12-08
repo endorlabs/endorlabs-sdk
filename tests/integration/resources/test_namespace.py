@@ -6,6 +6,9 @@ import pytest
 
 import endorlabs
 from endorlabs.core.exceptions import (
+    PermissionDeniedError,
+)
+from endorlabs.core.exceptions import (
     ValidationError as EndorValidationError,
 )
 from endorlabs.resources.namespace import (
@@ -57,6 +60,7 @@ class TestNamespaces:
                     )
             self.created_namespace_uuids.clear()
 
+    @pytest.mark.writes
     def test_namespaces_main_flow(self) -> None:
         """Test namespace creation, listing, and cleanup."""
         import random
@@ -107,6 +111,7 @@ class TestNamespaces:
                 except Exception as e:
                     print(f"[WARNING] Cleanup failed for namespace {uid}: {e}")
 
+    @pytest.mark.writes
     def test_namespace_update(self) -> None:
         """Test UPDATE namespace via collection PATCH with update_mask."""
         print("\n=== TESTING NAMESPACE UPDATE ===")
@@ -225,6 +230,7 @@ class TestNamespaces:
         assert hasattr(got.spec, "full_name")
         assert hasattr(got.spec, "managed")
 
+    @pytest.mark.writes
     def test_client_ux_create_namespace(self) -> None:
         """Consumer UX: client.Namespace.create(payload); teardown deletes."""
         import random
@@ -240,7 +246,7 @@ class TestNamespaces:
         created = None
         try:
             created = self.client.Namespace.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Namespace create not allowed in this environment: {e}")
         try:
             assert created is not None
@@ -253,6 +259,7 @@ class TestNamespaces:
                 except Exception as e:
                     print(f"[WARNING] Cleanup failed for namespace {created.uuid}: {e}")
 
+    @pytest.mark.writes
     def test_client_ux_delete_namespace(self) -> None:
         """Consumer UX: create namespace then client.Namespace.delete(uuid)."""
         import random
@@ -267,7 +274,7 @@ class TestNamespaces:
         )
         try:
             created = self.client.Namespace.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Namespace create not allowed in this environment: {e}")
         if not created:
             pytest.skip("Failed to create namespace for delete test")

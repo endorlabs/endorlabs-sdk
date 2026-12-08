@@ -9,6 +9,7 @@ tests/unit/resources/test_greenfield_aliases.py.
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources.finding import (
     FindingMetaUpdate,
     FindingSpec,
@@ -63,7 +64,10 @@ class TestFinding:
         Uses ``spec.dismiss==false`` with ``traverse=True`` so a single-page sample
         is not a dismissed outlier at the tenant root.
         """
-        from endorlabs.core.exceptions import NotFoundError, ServerError
+        from endorlabs.core.exceptions import (
+            NotFoundError,
+            ServerError,
+        )
         from endorlabs.core.types import ListParameters
 
         try:
@@ -301,7 +305,7 @@ class TestFinding:
                 update_mask="meta.tags,spec.finding_tags",
                 namespace=ns,
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Finding update not allowed in this environment: {e}")
         assert updated is not None
         restore_payload = UpdateFindingPayload(

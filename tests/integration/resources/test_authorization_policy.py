@@ -10,6 +10,7 @@ import time
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources import authorization_policy
 from endorlabs.resources.authorization_policy import (
     AuthorizationPolicyMeta,
@@ -59,7 +60,7 @@ class TestAuthorizationPolicy:
             policies = self.endor_client.AuthorizationPolicy.list(
                 max_pages=TEST_MAX_PAGES_TRAVERSE,
             )
-        except Exception as err:
+        except PermissionDeniedError as err:
             pytest.skip(f"AuthorizationPolicy list unavailable: {err}")
         if not policies:
             pytest.skip("No authorization policies in scope")
@@ -73,7 +74,7 @@ class TestAuthorizationPolicy:
                 fragment,
                 max_pages=TEST_MAX_PAGES_TRAVERSE,
             )
-        except Exception as err:
+        except PermissionDeniedError as err:
             pytest.skip(f"AuthorizationPolicy search unavailable: {err}")
         assert matches, f"search_by_claims({fragment!r}) returned no rows"
         sample_uuid = nested_attr(sample, "uuid")
@@ -127,7 +128,7 @@ class TestAuthorizationPolicy:
         created = None
         try:
             created = client.AuthorizationPolicy.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(
                 f"Authorization policy create not allowed in this environment: {e}"
             )
@@ -170,7 +171,7 @@ class TestAuthorizationPolicy:
         created = None
         try:
             created = client.AuthorizationPolicy.create(create_payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(
                 f"Authorization policy create not allowed in this environment: {e}"
             )
@@ -197,7 +198,7 @@ class TestAuthorizationPolicy:
                     update_mask="meta.description",
                     namespace=self.namespace,
                 )
-            except Exception as e:
+            except PermissionDeniedError as e:
                 pytest.skip(
                     f"Authorization policy update not allowed in this environment: {e}"
                 )
@@ -254,7 +255,7 @@ class TestAuthorizationPolicy:
         )
         try:
             created = client.AuthorizationPolicy.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(
                 f"Authorization policy create not allowed in this environment: {e}"
             )

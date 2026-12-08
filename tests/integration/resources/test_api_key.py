@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources.api_key import (
     APIKeyMeta,
     APIKeyPermissions,
@@ -45,6 +46,7 @@ class TestAPIKey:
                     print(f"[WARNING] Failed to delete API key {key_uuid}: {e}")
             self.created_api_key_uuids.clear()
 
+    @pytest.mark.writes
     def test_client_ux_create_api_key(self) -> None:
         """Consumer UX: client.APIKey.create(payload); teardown deletes."""
         import endorlabs
@@ -70,7 +72,7 @@ class TestAPIKey:
         created = None
         try:
             created = client.APIKey.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"API key create not allowed in this environment: {e}")
         try:
             assert created is not None
@@ -83,6 +85,7 @@ class TestAPIKey:
                 except Exception as e:
                     print(f"[WARNING] Cleanup failed for {created.uuid}: {e}")
 
+    @pytest.mark.writes
     def test_client_ux_delete_api_key(self) -> None:
         """Consumer UX: create then client.APIKey.delete(uuid)."""
         import endorlabs
@@ -107,7 +110,7 @@ class TestAPIKey:
         )
         try:
             created = client.APIKey.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"API key create not allowed in this environment: {e}")
         if not created:
             pytest.skip("Failed to create API key for delete test")

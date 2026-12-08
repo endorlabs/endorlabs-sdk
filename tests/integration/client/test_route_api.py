@@ -14,11 +14,6 @@ from __future__ import annotations
 
 import pytest
 
-from endorlabs.core.exceptions import (
-    NotFoundError,
-    RouteNotApplicableError,
-    ServerError,
-)
 from endorlabs.facade.context_partition import context_partition_filter
 from endorlabs.operations.routes import RouteResult
 from tests.conftest import TEST_MAX_PAGES
@@ -121,12 +116,13 @@ class TestRouteAPI:
             max_pages=TEST_MAX_PAGES,
         )
         assert isinstance(rows, list)
-        if rows:
-            assert_rows_have_field_value(
-                rows,
-                "spec.project_uuid",
-                project.uuid,
-            )
+        if not rows:
+            pytest.skip("No findings for project in bounded list")
+        assert_rows_have_field_value(
+            rows,
+            "spec.project_uuid",
+            project.uuid,
+        )
 
     def test_scan_result_list_by_project_scoped_to_source(self) -> None:
         """Wiring: ScanResult list_by_project rows reference parent project."""
@@ -136,12 +132,13 @@ class TestRouteAPI:
             max_pages=TEST_MAX_PAGES,
         )
         assert isinstance(rows, list)
-        if rows:
-            assert_rows_have_field_value(
-                rows,
-                "meta.parent_uuid",
-                project.uuid,
-            )
+        if not rows:
+            pytest.skip("No scan results for project in bounded list")
+        assert_rows_have_field_value(
+            rows,
+            "meta.parent_uuid",
+            project.uuid,
+        )
 
     def test_package_version_list_by_project_scoped_to_source(self) -> None:
         """Wiring: PackageVersion list_by_project rows reference source project."""
@@ -151,54 +148,53 @@ class TestRouteAPI:
             max_pages=TEST_MAX_PAGES,
         )
         assert isinstance(rows, list)
-        if rows:
-            assert_rows_have_field_value(
-                rows,
-                "spec.project_uuid",
-                project.uuid,
-            )
+        if not rows:
+            pytest.skip("No package versions for project in bounded list")
+        assert_rows_have_field_value(
+            rows,
+            "spec.project_uuid",
+            project.uuid,
+        )
 
     @pytest.mark.long
     def test_finding_list_for_context_partition_integrity(self) -> None:
         _project, scan = require_scan_with_context(
             self.client, require_canonical_project(self.client)
         )
-        try:
-            rows = self.client.Finding.list_for_context(
-                scan,
-                max_pages=TEST_MAX_PAGES,
+        rows = self.client.Finding.list_for_context(
+            scan,
+            max_pages=TEST_MAX_PAGES,
+        )
+        if not rows:
+            pytest.skip("No findings on this scan plane in bounded list")
+        assert_scan_context_partition(rows, scan)
+        project_uuid = nested_attr(scan, "meta.parent_uuid")
+        if project_uuid:
+            assert_rows_have_field_value(
+                rows,
+                "spec.project_uuid",
+                str(project_uuid),
             )
-        except ServerError as err:
-            pytest.skip(f"Finding list_for_context unavailable: {err}")
-        if rows:
-            assert_scan_context_partition(rows, scan)
-            project_uuid = nested_attr(scan, "meta.parent_uuid")
-            if project_uuid:
-                assert_rows_have_field_value(
-                    rows,
-                    "spec.project_uuid",
-                    str(project_uuid),
-                )
 
     @pytest.mark.long
     def test_finding_list_for_context_equivalent_to_manual_filter(self) -> None:
         project, scan = require_scan_with_context(
             self.client, require_canonical_project(self.client)
         )
-        try:
-            accessor_rows = self.client.Finding.list_for_context(
-                scan,
-                max_pages=TEST_MAX_PAGES,
-            )
-            manual_rows = self.client.Finding.list_by_project(
-                project,
-                filter=context_partition_filter(scan.context),
-                max_pages=TEST_MAX_PAGES,
-            )
-        except ServerError as err:
-            pytest.skip(f"Finding partition list unavailable: {err}")
+        accessor_rows = self.client.Finding.list_for_context(
+            scan,
+            max_pages=TEST_MAX_PAGES,
+        )
+        manual_rows = self.client.Finding.list_by_project(
+            project,
+            filter=context_partition_filter(scan.context),
+            max_pages=TEST_MAX_PAGES,
+        )
+        if not accessor_rows:
+            pytest.skip("No findings on this scan plane in bounded list")
         accessor_ids = {nested_attr(r, "uuid") for r in accessor_rows}
         manual_ids = {nested_attr(r, "uuid") for r in manual_rows}
+        assert accessor_ids
         assert accessor_ids.issubset(manual_ids)
 
     @pytest.mark.long
@@ -224,31 +220,39 @@ class TestRouteAPI:
                 assert_rows_have_field_value(rows, row_field, str(expected))
 
     def test_finding_to_dependency_metadata_matches_target(self) -> None:
-        """Stitch: to_dependency_metadata resolves spec.target_uuid when present."""
+        """Stitch: to_dependency_metadata for a Finding whose target still exists.
+
+        Intersect bounded project Finding and DependencyMetadata lists so the
+        sample is an A→B pair that is live on the wire — not a random
+        ``target_uuid`` that may be stale.
+        """
         project = require_canonical_project(self.client)
+        project_uuid = nested_attr(project, "uuid")
         findings = self.client.Finding.list_by_project(
             project,
             max_pages=TEST_MAX_PAGES,
         )
         if not findings:
             pytest.skip("No findings for project")
+        deps = self.client.DependencyMetadata.list(
+            namespace=project.namespace,
+            filter=f'spec.importer_data.project_uuid=="{project_uuid}"',
+            max_pages=TEST_MAX_PAGES,
+        )
+        dm_uuids = {str(uuid) for row in deps if (uuid := nested_attr(row, "uuid"))}
+        if not dm_uuids:
+            pytest.skip("No DependencyMetadata rows for project in bounded list")
         target_finding = None
+        target_uuid = None
         for row in findings:
-            target_uuid = nested_attr(row, "spec.target_uuid")
-            if target_uuid:
+            candidate = nested_attr(row, "spec.target_uuid")
+            if candidate and str(candidate) in dm_uuids:
                 target_finding = row
+                target_uuid = str(candidate)
                 break
-        if target_finding is None:
-            pytest.skip("No finding with spec.target_uuid in sample")
-        target_uuid = nested_attr(target_finding, "spec.target_uuid")
-        try:
-            result = self.client.Finding.to_dependency_metadata(target_finding)
-        except RouteNotApplicableError:
-            pytest.skip("DependencyMetadata route not applicable for sample finding")
-        except NotFoundError:
-            pytest.skip(
-                "stale target_uuid / missing DependencyMetadata for sample finding"
-            )
+        if target_finding is None or target_uuid is None:
+            pytest.skip("No Finding↔DependencyMetadata pair in bounded project lists")
+        result = self.client.Finding.to_dependency_metadata(target_finding)
         assert isinstance(result, RouteResult)
         assert result.edge_used.startswith("finding.dependency_metadata")
         if result.edge_used == "finding.dependency_metadata.get":
@@ -258,7 +262,10 @@ class TestRouteAPI:
             uuids = {nested_attr(row, "uuid") for row in result.values}
             assert target_uuid in uuids
         else:
-            pytest.skip("DependencyMetadata route returned no rows for sample finding")
+            pytest.fail(
+                "DependencyMetadata route returned empty RouteResult for a "
+                "Finding whose target_uuid was present in the bounded DM list"
+            )
 
     def test_scan_result_parent_returns_project(self) -> None:
         project = require_canonical_project(self.client)
@@ -281,15 +288,12 @@ class TestRouteAPI:
         ns = project.namespace
         if not ns:
             pytest.skip("Project has no namespace for count scope")
-        try:
-            rows = self.client.Finding.list_by_project(
-                project,
-                max_pages=TEST_MAX_PAGES,
-            )
-            total = self.client.Finding.count(
-                namespace=ns,
-                filter=f'spec.project_uuid=="{project.uuid}"',
-            )
-        except ServerError as err:
-            pytest.skip(f"Finding count unavailable: {err}")
+        rows = self.client.Finding.list_by_project(
+            project,
+            max_pages=TEST_MAX_PAGES,
+        )
+        total = self.client.Finding.count(
+            namespace=ns,
+            filter=f'spec.project_uuid=="{project.uuid}"',
+        )
         assert total >= len(rows)

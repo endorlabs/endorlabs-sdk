@@ -153,7 +153,9 @@ class AuthVerification:
         if self.whoami is not None:
             payload["whoami"] = {
                 "identity": self.whoami.identity,
+                "tenant": self.whoami.tenant,
                 "auth_type": self.whoami.auth_type,
+                "authentication_source": self.whoami.authentication_source,
                 "expiration_time": (
                     self.whoami.expiration_time.isoformat()
                     if self.whoami.expiration_time
@@ -273,6 +275,9 @@ def build_browser_auth_kwargs(
     }
     if normalized == "email":
         kwargs["email"] = email
+    # Optional display scope on the localhost success page (not used in OAuth URL).
+    if namespace and namespace.strip():
+        kwargs["auth_tenant"] = namespace.strip()
     return kwargs
 
 
@@ -283,6 +288,8 @@ class TokenRefreshResult:
     env_file: Path
     identity: str | None = None
     auth_source: str | None = None
+    auth_type: str | None = None
+    namespace: str | None = None
     expires_in_label: str | None = None
     expiration_time: str | None = None
 
@@ -329,10 +336,22 @@ def refresh_token_to_dotenv(
         expected_method=str(token_kwargs["method"]),
     )
     upsert_dotenv_key(env_file, "ENDOR_TOKEN", token)
+    from endorlabs.auth_server import auth_method_label
+
+    resolved_ns = token_kwargs.get("auth_tenant")
+    if isinstance(resolved_ns, str) and resolved_ns.strip():
+        namespace_value: str | None = resolved_ns.strip()
+    elif namespace and namespace.strip():
+        namespace_value = namespace.strip()
+    else:
+        namespace_value = None
+    method_label = auth_method_label(str(token_kwargs.get("method") or ""))
     return TokenRefreshResult(
         env_file=env_file,
         identity=summary.identity if summary else None,
         auth_source=summary.auth_source if summary else None,
+        auth_type=method_label,
+        namespace=namespace_value,
         expires_in_label=summary.expires_in_label if summary else None,
         expiration_time=summary.expiration_time if summary else None,
     )

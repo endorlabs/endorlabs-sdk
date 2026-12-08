@@ -6,7 +6,7 @@ Tests GET operations for RepositoryVersion resources following the testing proto
 import pytest
 
 import endorlabs
-from endorlabs.core.exceptions import ServerError
+from endorlabs.core.exceptions import PermissionDeniedError, ServerError
 from endorlabs.resources.repository_version import (
     RepositoryVersionMetaUpdate,
     UpdateRepositoryVersionPayload,
@@ -216,7 +216,7 @@ class TestRepositoryVersion:
                 update_mask="meta.description",
                 namespace=ns,
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(
                 f"Repository version update not allowed in this environment: {e}"
             )

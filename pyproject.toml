@@ -84,9 +84,9 @@ Security = "https://github.com/endorlabs/endorlabs-sdk/blob/main/SECURITY.md"
 [dependency-groups]
 dev = [
     "jsonschema==4.26.0",
-    "pytest==9.1.1",
+    "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.2",
+    "ruff==0.17.6",
     "pyright==1.1.414",
     "pre-commit==4.7.0",
     "rich==15.0.0",
@@ -101,7 +101,9 @@ dev = [
 ]
 
 [tool.uv]
-# Hold transitives whose latest upload is still inside the 24h cooldown.
+# Supply-chain cooldown: ignore PyPI uploads newer than this relative span.
+exclude-newer = "48 hours"
+# Hold transitives whose latest upload is still inside the cooldown.
 # uv itself is whitelisted and pinned in CI, not here.
 override-dependencies = [
     "virtualenv==21.14.13",
@@ -141,6 +143,7 @@ exclude = [
 "src/endorlabs/agent_knowledge/reference" = "src/endorlabs/agent_knowledge/reference"
 "src/endorlabs/agent_knowledge/workflows" = "src/endorlabs/agent_knowledge/workflows"
 "src/endorlabs/workflows/reports/export/html/shell/assets" = "src/endorlabs/workflows/reports/export/html/shell/assets"
+"src/endorlabs/auth_assets" = "src/endorlabs/auth_assets"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]

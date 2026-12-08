@@ -7,6 +7,7 @@ Follows the testing protocol for comprehensive coverage.
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources.project import (
     ProjectMetaUpdate,
     UpdateProjectPayload,
@@ -39,7 +40,10 @@ class TestProject:
         self.created_scan_profile_uuids = []
 
         # Get test data with pagination limits
-        from endorlabs.core.exceptions import NotFoundError, ServerError
+        from endorlabs.core.exceptions import (
+            NotFoundError,
+            ServerError,
+        )
         from endorlabs.core.types import ListParameters
 
         try:
@@ -338,7 +342,7 @@ class TestProject:
                 meta_description=new_description,
                 meta_tags=new_tags,
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Project update not allowed in this environment: {e}")
         assert updated is not None
         assert updated.meta.description == new_description

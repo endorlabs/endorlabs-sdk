@@ -13,6 +13,7 @@ import time
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources import policy
 from endorlabs.resources.policy import (
     CreatePolicyPayload,
@@ -269,7 +270,7 @@ match_finding[result] {
                 notification_target_uuid = notification_targets[0].get("uuid")
             else:
                 pytest.skip(f"Could not list notification targets: {res.status_code}")
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Could not check for notification targets: {e}")
 
         timestamp = int(time.time())
@@ -486,7 +487,7 @@ match_finding[result] {
         created = None
         try:
             created = client.Policy.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Policy create not allowed in this environment: {e}")
         try:
             assert created is not None
@@ -503,7 +504,7 @@ match_finding[result] {
     def test_client_ux_update_policy(self) -> None:
         """Consumer UX: list get update revert."""
         import endorlabs
-        from endorlabs.core.exceptions import ServerError
+        from endorlabs.core.exceptions import PermissionDeniedError, ServerError
 
         client = endorlabs.Client(
             tenant=self.namespace,
@@ -532,7 +533,7 @@ match_finding[result] {
             updated = client.Policy.update(
                 item.uuid, update_payload, update_mask="meta.description", namespace=ns
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Policy update not allowed in this environment: {e}")
         assert updated is not None
         restore_payload = UpdatePolicyPayload(
@@ -580,7 +581,7 @@ match_finding[result] {
         )
         try:
             created = client.Policy.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Policy create not allowed in this environment: {e}")
         if not created:
             pytest.skip("Failed to create policy for delete test")

@@ -74,6 +74,8 @@ def test_run_refresh_prints_whoami(capsys, tmp_path) -> None:
             env_file=env_file,
             identity="user@example.com",
             auth_source="endor",
+            auth_type="Email",
+            namespace="demo-tenant",
             expires_in_label="3h 45m",
         ),
     ):
@@ -90,6 +92,8 @@ def test_run_refresh_prints_whoami(capsys, tmp_path) -> None:
     assert code == 0
     captured = capsys.readouterr()
     assert "whoami: user@example.com" in captured.out
+    assert "namespace: demo-tenant" in captured.out
+    assert "auth_type: Email" in captured.out
     assert "auth_source: endor" in captured.out
     assert "expires_in: 3h 45m" in captured.out
     assert "ENDOR_TOKEN set" in captured.err

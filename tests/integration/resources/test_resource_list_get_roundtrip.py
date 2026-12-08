@@ -9,7 +9,7 @@ Resources included here satisfy ALL of:
 - Standard namespace scope via the ``endor_client`` fixture (tenant namespace).
 - ``.list(max_pages=TEST_MAX_PAGES)`` returns a plain list (no log-style helpers).
 - ``.get(item)`` performs a normal uuid roundtrip (no expected 403 / system scope).
-- No in-list filter assertions beyond ``isinstance(result, list)``.
+- Non-empty inventory asserts uuid presence; empty inventory is an honest skip.
 
 Excluded resources and why:
 - AuditLog / FindingLog / AuthenticationLog — log-style bounded pagination.
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import pytest
 
-from endorlabs.core.exceptions import NotFoundError, ServerError
+from endorlabs.core.exceptions import NotFoundError, PermissionDeniedError
 from tests.conftest import TEST_MAX_PAGES
 from tests.integration.list_scope import project_scoped_list_kwargs
 
@@ -63,7 +63,7 @@ _RESOURCE_KINDS: list[str] = [
 @pytest.mark.integration
 @pytest.mark.parametrize("kind", _RESOURCE_KINDS)
 def test_resource_list(kind: str, endor_client) -> None:
-    """LIST returns a list for each registered resource kind."""
+    """LIST returns models with uuids, or skips when inventory is empty."""
     facade = getattr(endor_client, kind)
     try:
         result = facade.list(
@@ -72,9 +72,14 @@ def test_resource_list(kind: str, endor_client) -> None:
         )
     except NotFoundError:
         pytest.skip("List returned 404 (namespace not accessible or resource absent)")
-    except ServerError:
-        pytest.skip("Backend returned ServerError (list); skip")
+    except PermissionDeniedError:
+        pytest.skip("List not permitted in this environment")
     assert isinstance(result, list)
+    if not result:
+        pytest.skip("No resources in scope (empty inventory)")
+    for row in result:
+        uuid = getattr(row, "uuid", None)
+        assert uuid, f"{kind} list row missing uuid: {row!r}"
 
 
 @pytest.mark.integration
@@ -89,16 +94,11 @@ def test_resource_get(kind: str, endor_client) -> None:
         )
     except NotFoundError:
         pytest.skip("List returned 404 (namespace not accessible or resource absent)")
-    except ServerError:
-        pytest.skip("Backend returned ServerError (list); skip")
+    except PermissionDeniedError:
+        pytest.skip("List not permitted in this environment")
     if not items:
-        pytest.skip("No resources in scope (empty; may be filter/auth/scope)")
+        pytest.skip("No resources in scope (empty inventory)")
     item = items[0]
-    try:
-        got = facade.get(item)
-    except NotFoundError:
-        pytest.skip("Get returned 404 after list succeeded")
-    except ServerError:
-        pytest.skip("Backend returned ServerError (get); skip")
+    got = facade.get(item)
     assert got is not None
     assert got.uuid == item.uuid

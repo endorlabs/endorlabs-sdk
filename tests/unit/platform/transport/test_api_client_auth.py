@@ -1,7 +1,7 @@
 """Tests for APIClient authentication with token expiration tracking.
 
-Browser auth tests are marked @pytest.mark.writes. CI runs all integration tests;
-the marker allows optional filtering (e.g. -m "integration and not writes").
+Browser OAuth unit tests use mocks (no live writes). Interactive get_token
+coverage lives under @pytest.mark.interactive in test_auth_server.py.
 """
 
 import os
@@ -281,7 +281,6 @@ class TestTokenExpirationTracking:
                 _ = client.token
 
 
-@pytest.mark.writes
 class TestBrowserAuthentication:
     """Test browser-based OAuth authentication."""
 

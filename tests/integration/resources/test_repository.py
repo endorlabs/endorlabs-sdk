@@ -6,6 +6,7 @@ Tests GET operations for Repository resources following the testing protocol.
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources.repository import (
     RepositoryMetaUpdate,
     UpdateRepositoryPayload,
@@ -158,7 +159,7 @@ class TestRepository:
             updated = client.Repository.update(
                 item.uuid, update_payload, update_mask="meta.description", namespace=ns
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Repository update not allowed in this environment: {e}")
         assert updated is not None
         restore_payload = UpdateRepositoryPayload(

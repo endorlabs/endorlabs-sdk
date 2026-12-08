@@ -129,7 +129,9 @@ class TestTokenHandler:
         )
         assert status == 200
         assert token == "xyz-captured"
-        assert b"Authentication successful" in body
+        assert b"Authenticated" in body
+        assert b"You&#x27;re signed in" in body or b"You're signed in" in body
+        assert b"#1aed76" in body
         assert b"xyz-captured" not in body
 
     @patch("endorlabs.auth_server.fetch_auth_session", return_value=None)
@@ -194,6 +196,7 @@ class TestTokenHandler:
             _TEST_STATE,
             environment="endorlabs.com",
             auth_method="sso",
+            namespace="demo-tenant",
         )
         status, token, body = _invoke_handler(
             handler,
@@ -201,15 +204,48 @@ class TestTokenHandler:
         )
         assert status == 200
         assert token == "secret-bearer"
+        assert b"Authenticated" in body
+        assert b"Identity" in body
+        assert b"Namespace" in body
+        assert b"demo-tenant" in body
         assert b"Auth type" in body
         assert b"SSO" in body
         assert b"user@endor.ai" in body
         assert b"Token TTL" in body
+        assert b"Auth source" not in body
         assert b"secret-bearer" not in body
         mock_fetch.assert_called_once_with(
             "secret-bearer",
             environment="endorlabs.com",
         )
+
+
+class TestAuthAssets:
+    """Vendored marketing backgrounds for localhost auth pages."""
+
+    def test_auth_asset_bytes_loads_whitelisted(self) -> None:
+        from endorlabs.auth_server import _auth_asset_bytes
+
+        noise = _auth_asset_bytes("auth-noise.webp")
+        assert noise is not None
+        assert len(noise) > 1000
+        assert _auth_asset_bytes("auth-hero-bg.webp") is None
+        assert _auth_asset_bytes("../secrets.txt") is None
+        assert _auth_asset_bytes("missing.webp") is None
+
+    def test_token_handler_serves_auth_asset(self) -> None:
+        auth_server_mod._captured_token = None
+        handler_cls = _make_token_handler(_TEST_STATE)
+        request = (
+            b"GET /auth-assets/auth-noise.webp HTTP/1.1\r\n"
+            b"Host: localhost\r\nConnection: close\r\n\r\n"
+        )
+        sock = _FakeRequestSocket(request)
+        _ = handler_cls(sock, ("127.0.0.1", 0), Mock())
+        raw = sock._wfile.getvalue()
+        assert raw.startswith((b"HTTP/1.0 200", b"HTTP/1.1 200"))
+        _header, _, body = raw.partition(b"\r\n\r\n")
+        assert body.startswith(b"RIFF") or len(body) > 100
 
 
 class TestSuccessPageSummary:
@@ -281,7 +317,6 @@ class TestGetToken:
         return mock_server
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     @patch("endorlabs.auth_server._bind_callback_server")
     @patch("endorlabs.auth_server.get_browser")
     def test_get_token_success(self, mock_get_browser, mock_bind) -> None:
@@ -302,7 +337,6 @@ class TestGetToken:
         mock_server.server_close.assert_called_once()
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     @patch("endorlabs.auth_server._bind_callback_server")
     @patch("endorlabs.auth_server.get_browser")
     def test_get_token_timeout(self, mock_get_browser, mock_bind) -> None:
@@ -323,21 +357,18 @@ class TestGetToken:
         mock_server.server_close.assert_called_once()
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     def test_get_token_invalid_method(self) -> None:
         """Test get_token raises ValueError for invalid method."""
         with pytest.raises(ValidationError, match="Unsupported auth method"):
             get_token(method="invalid_method")
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     def test_get_token_email_required(self) -> None:
         """Test get_token requires email for email auth method."""
         with pytest.raises(ValidationError, match="Email address required"):
             get_token(method="email")
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     @patch("endorlabs.auth_server._bind_callback_server")
     @patch("endorlabs.auth_server.get_browser")
     def test_get_token_email_method(self, mock_get_browser, mock_bind) -> None:
@@ -380,7 +411,6 @@ class TestGetToken:
         assert "admin" not in AUTH_METHODS
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     @patch("endorlabs.auth_server._bind_callback_server")
     def test_get_token_port_in_use(self, mock_bind) -> None:
         """Test get_token handles port already in use error."""
@@ -415,7 +445,6 @@ class TestGetToken:
             get_token(method="browser-auth")
 
     @pytest.mark.interactive
-    @pytest.mark.writes
     def test_get_token_sso_requires_tenant(self) -> None:
         """SSO mode should require auth_tenant."""
         with pytest.raises(ValidationError, match="Tenant is required for sso"):

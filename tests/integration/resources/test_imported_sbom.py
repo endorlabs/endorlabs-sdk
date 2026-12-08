@@ -19,19 +19,16 @@ class TestImportedSBOM:
         self.namespace = namespace
 
     def test_imported_sbom_list(self) -> None:
-        try:
-            result = self.client.ImportedSBOM.list(max_pages=TEST_MAX_PAGES)
-        except ServerError:
-            pytest.skip("Backend returned ServerError (list); skip")
+        result = self.client.ImportedSBOM.list(max_pages=TEST_MAX_PAGES)
         assert isinstance(result, list)
+        if not result:
+            pytest.skip("No ImportedSBOM rows (empty inventory)")
+        assert all(getattr(row, "uuid", None) for row in result)
 
     def test_imported_sbom_get(self) -> None:
-        try:
-            items = self.client.ImportedSBOM.list(max_pages=TEST_MAX_PAGES)
-        except ServerError:
-            pytest.skip("Backend returned ServerError (list); skip")
+        items = self.client.ImportedSBOM.list(max_pages=TEST_MAX_PAGES)
         if not items:
-            pytest.skip("No ImportedSBOM rows (empty; soft skip)")
+            pytest.skip("No ImportedSBOM rows (empty inventory)")
         got = self.client.ImportedSBOM.get(items[0])
         assert got is not None
         assert got.uuid == items[0].uuid
