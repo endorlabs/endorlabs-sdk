@@ -13,7 +13,7 @@ import endorlabs
 from endorlabs.api_client import APIClient
 from endorlabs.client_surface import Client
 from endorlabs.core.exceptions import ValidationError
-from endorlabs.core.whoami import identity_from_auth_payload
+from endorlabs.core.whoami import WhoamiResult, identity_from_auth_payload
 from tests.conftest import TEST_NAMESPACE_DEFAULT
 
 
@@ -36,6 +36,14 @@ def test_identity_from_auth_payload_meta_name() -> None:
         identity_from_auth_payload({"user": {"meta": {"name": "user@endor.ai@endor"}}})
         == "user@endor.ai@endor"
     )
+
+
+def test_whoami_result_second_positional_is_authentication_source() -> None:
+    """Positional arg 2 remains authentication_source (tenant is keyword-only-ish)."""
+    result = WhoamiResult("alice", "github")
+    assert result.identity == "alice"
+    assert result.authentication_source == "github"
+    assert result.tenant is None
 
 
 @pytest.fixture

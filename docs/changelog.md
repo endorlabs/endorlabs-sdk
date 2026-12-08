@@ -9,13 +9,30 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 ### Added
 
 - `Client.VectorStoreQuery.create()` accepts `query_embedding` for a precomputed
-  query vector.
+  query vector (`list[float]`). Flat `query_embedding=` merges into an existing
+  `spec=`; invalid types raise before transport.
 
 ### Changed
 
+- `WhoamiResult` field order is `identity`, `authentication_source`, then
+  `tenant` so `WhoamiResult("alice", "github")` still binds the IdP source.
+
 ### Fixed
 
+- `promote_create_kwargs` / `VectorStoreQuery.create`: flat `spec_fields` merge
+  into an existing `spec=` (no silent drop); `query_embedding` must be
+  `list[float]`.
+- List/count parsers raise on malformed `list.objects` (non-array) instead of
+  reporting a complete empty page or a silent `0` count.
+- Grouped list pagination reuses list cursor guards (repeated `next_page_id`
+  stops; honor `max_pages`).
+- Concurrent `list(traverse=True)` dedupes namespace names before fan-out.
+
 ### Breaking
+
+- `PackageManager.create(..., tenant_meta=…)` is rejected (`TypeError`). The
+  create body no longer accepts `tenant_meta` (OpenAPI). Pass `namespace=` (or
+  set `Client(tenant=…)`) for the wire namespace instead.
 
 ## 0.7.6
 

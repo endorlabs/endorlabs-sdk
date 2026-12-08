@@ -23,15 +23,19 @@ or package coordinates in this rule or in copied snippets.
 - Use **`traverse=True`** from the tenant root only when you intentionally need the
   whole hierarchy.
 
-A single `list(traverse=True)` minimizes round-trips; it does not guarantee a fast
-server-side plan for broad unfiltered queries.
+`list(traverse=True)` is **not** one cheap request: the client discovers child
+namespaces, then queries each (concurrent by default). Prefer a child
+`Client(tenant=…)` without traverse when you only need one namespace. Broad
+unfiltered traverse also does not guarantee a fast server-side plan.
 
 ### Traverse is not the same on every method
 
 | Method | Typical `traverse=True` behavior |
 |--------|----------------------------------|
-| `list` / `list_iter` | Client concurrent ExpandTraverse (children, then exact namespace `in […]`). Hard-fails when the child set exceeds the ExpandTraverse cap (~100). |
-| `count` / `list_groups` | **One** wire request with server-side hierarchy expansion (namespace regex). Does **not** concurrent-fan-out like `list`. |
+| `list` | Discover children, then **N** per-namespace queries (`concurrent=True` by default; pass `concurrent=False` for one sequential ExpandTraverse-style request). Hard-fails when the child set exceeds the ExpandTraverse cap (~100). |
+| `list_iter` | Sequential only — `concurrent=True` raises `NotImplementedError`. |
+| `count` | **One** wire request with server-side hierarchy expansion (namespace regex). Does **not** concurrent-fan-out like `list`. |
+| `list_groups` | One wire request for hierarchy expansion, but **group pages can paginate** — budget for multiple pages when buckets are large. |
 
 Do not assume “every facade with `traverse=True` fans out like `list`.”
 
@@ -87,8 +91,10 @@ and an `in` filter over N independent `count(matches=…)` calls.
 - **Do not set `page_size`** unless the user explicitly asks. Rely on API/SDK defaults.
   Very small `page_size` (especially `1`) can be pathologically slow on log-style resources
   (`AuditLog`, `FindingLog`, `AuthenticationLog`, …).
-- **`max_pages`** caps client-side fetch depth — acceptable for bounding cost; it does not
-  replace selective `filter` or namespace scope.
+- **`max_pages`** caps client-side fetch depth **per namespace query**. With
+  `list(traverse=True, concurrent=True)`, that is still up to N namespace
+  requests (each capped). It does not replace selective `filter` or namespace
+  scope.
 - For log resources, cap **`max_pages` only** and leave `page_size` unset.
 
 ## Debugging slow lists / Query

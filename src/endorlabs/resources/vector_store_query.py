@@ -27,6 +27,10 @@ class VectorStoreQuerySpec(BaseSpec):
     metadata_filter: dict[str, Any] | None = Field(
         None, description="Optional metadata filter."
     )
+    query_embedding: list[float] | None = Field(
+        None,
+        description="Precomputed query embedding (list of floats).",
+    )
 
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 

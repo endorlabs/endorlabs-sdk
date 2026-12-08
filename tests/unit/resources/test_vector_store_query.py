@@ -74,6 +74,41 @@ def test_build_create_payload_explicit_meta_spec() -> None:
     assert payload.spec.query == "files related to auth"
 
 
+def test_build_create_payload_merges_flat_embedding_into_nested_spec() -> None:
+    """Flat query_embedding merges into an existing dict/spec= payload."""
+    payload = build_create_payload(
+        name="mixed",
+        spec=VectorStoreQuerySpec(
+            vector_store_uuid="vs-3",
+            query="auth entrypoints",
+        ),
+        query_embedding=[0.25],
+    )
+    assert payload.spec.query_embedding == [0.25]
+    assert payload.model_dump()["spec"]["query_embedding"] == [0.25]
+
+
+def test_build_create_payload_rejects_non_list_embedding() -> None:
+    """String embeddings fail validation before transport."""
+    with pytest.raises((TypeError, ValueError)):
+        build_create_payload(
+            vector_store_uuid="u1",
+            query="q",
+            query_embedding="not a vector",
+        )
+
+
+def test_build_create_payload_conflict_flat_and_spec_raises() -> None:
+    """Same field in flat kwargs and spec= raises TypeError."""
+    with pytest.raises(TypeError, match="Conflicting"):
+        build_create_payload(
+            spec=VectorStoreQuerySpec(vector_store_uuid="vs-4", query="q"),
+            query_embedding=[0.1],
+            # conflict: query also as flat after being in spec via model dump path
+            query="other",
+        )
+
+
 def test_create_payload_model_dump() -> None:
     """Payload serializes for API client."""
     payload = CreateVectorStoreQueryPayload(

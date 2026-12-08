@@ -400,6 +400,86 @@ class TestFacadeListIterConcurrent:
         assert len(result) == 1
 
 
+class TestConcurrentListDedupe:
+    """Namespace and resource UUID dedupe for concurrent traverse."""
+
+    def test_root_namespace_listed_twice_queries_once(
+        self, client_with_mock_transport: Client
+    ) -> None:
+        """Root appearing in the namespace listing is not queried twice."""
+        from endorlabs.operations import BaseResourceOperations
+
+        client = client_with_mock_transport
+        root = _namespace_row(
+            uuid="ns-root", name="tenant", full_name="tenant", namespace="tenant"
+        )
+        child = _namespace_row(uuid="ns-1", name="child1", full_name="tenant.child1")
+
+        def make_ops(client_arg, resource_name, model_class):
+            if resource_name == "namespaces":
+                m = Mock(spec=BaseResourceOperations)
+                m.list = Mock(return_value=[root, child])
+                return m
+            return BaseResourceOperations(client_arg, resource_name, model_class)
+
+        captured: list[list[str]] = []
+
+        def capture_execute(*, namespaces, query_fn, max_workers):
+            captured.append(list(namespaces))
+            return []
+
+        with (
+            patch("endorlabs.facade.base.BaseResourceOperations", side_effect=make_ops),
+            patch(
+                "endorlabs.utils.parallel.execute_across_namespaces",
+                side_effect=capture_execute,
+            ),
+        ):
+            client.Project._ops.list = Mock(return_value=[])
+            client.Project.list(
+                concurrent=True,
+                traverse=True,
+                namespace="tenant",
+                max_pages=TEST_MAX_PAGES,
+            )
+
+        assert captured == [["tenant", "tenant.child1"]]
+
+    def test_duplicate_uuids_across_namespaces_deduped(
+        self, client_with_mock_transport: Client
+    ) -> None:
+        """Same uuid returned from two namespaces appears once."""
+        from endorlabs.operations import BaseResourceOperations
+
+        client = client_with_mock_transport
+        child = _namespace_row(uuid="ns-1", name="child1", full_name="tenant.child1")
+        shared = Mock(uuid="proj-shared")
+
+        def make_ops(client_arg, resource_name, model_class):
+            if resource_name == "namespaces":
+                m = Mock(spec=BaseResourceOperations)
+                m.list = Mock(return_value=[child])
+                return m
+            return BaseResourceOperations(client_arg, resource_name, model_class)
+
+        with (
+            patch("endorlabs.facade.base.BaseResourceOperations", side_effect=make_ops),
+            patch(
+                "endorlabs.utils.parallel.execute_across_namespaces",
+                return_value=[shared, shared],
+            ),
+        ):
+            client.Project._ops.list = Mock(return_value=[])
+            result = client.Project.list(
+                concurrent=True,
+                traverse=True,
+                namespace="tenant",
+                max_pages=TEST_MAX_PAGES,
+            )
+
+        assert result == [shared]
+
+
 class TestFacadeSearchByName:
     """Unit tests for Project.search_by_name."""
 

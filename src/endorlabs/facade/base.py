@@ -613,20 +613,26 @@ class ListableFacade[T: BaseModel]:
 
         # Extract namespace names (spec.full_name is the canonical name)
         namespace_names: list[str] = []
+        seen_namespaces: set[str] = set()
+
+        def _add_namespace(name: str) -> None:
+            if name and name not in seen_namespaces:
+                seen_namespaces.add(name)
+                namespace_names.append(name)
+
+        # Include the root namespace itself first
+        _add_namespace(namespace)
+
         for ns_obj in all_namespaces:
             if ns_obj.spec and ns_obj.spec.full_name:
-                namespace_names.append(ns_obj.spec.full_name)
+                _add_namespace(ns_obj.spec.full_name)
             elif ns_obj.tenant_meta and ns_obj.tenant_meta.namespace:
                 # Fallback to tenant_meta.namespace + meta.name
                 parent_ns = ns_obj.tenant_meta.namespace
                 if ns_obj.meta and ns_obj.meta.name:
-                    namespace_names.append(f"{parent_ns}.{ns_obj.meta.name}")
+                    _add_namespace(f"{parent_ns}.{ns_obj.meta.name}")
                 else:
-                    namespace_names.append(parent_ns)
-
-        # Also include the root namespace itself
-        if namespace not in namespace_names:
-            namespace_names.insert(0, namespace)
+                    _add_namespace(parent_ns)
 
         def query_namespace(ns: str) -> list[T] | list[dict[str, Any]]:
             return self._ops.list(ns, list_params, max_pages)
@@ -637,7 +643,20 @@ class ListableFacade[T: BaseModel]:
             query_fn=query_namespace,
             max_workers=max_workers,
         )
-        return cast("list[T] | list[dict[str, Any]]", merged)
+        # Dedupe resources that appear under overlapping namespace queries.
+        deduped: list[Any] = []
+        seen_uuids: set[str] = set()
+        for row in merged:
+            uuid_val: object | None = getattr(row, "uuid", None)
+            if uuid_val is None and isinstance(row, dict):
+                raw_uuid = cast("dict[str, Any]", row).get("uuid")
+                uuid_val = raw_uuid
+            if isinstance(uuid_val, str) and uuid_val:
+                if uuid_val in seen_uuids:
+                    continue
+                seen_uuids.add(uuid_val)
+            deduped.append(row)
+        return cast("list[T] | list[dict[str, Any]]", deduped)
 
     def list_iter(
         self,
