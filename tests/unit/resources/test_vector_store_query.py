@@ -27,16 +27,18 @@ def test_build_create_payload_convenience_kwargs() -> None:
     assert payload.spec.query == "functions that sanitize input"
 
 
-def test_build_create_payload_metadata_filter() -> None:
-    """Flat metadata_filter is promoted into spec."""
+def test_build_create_payload_optional_spec_kwargs() -> None:
+    """Flat metadata and precomputed embeddings serialize inside spec."""
     payload = build_create_payload(
         vector_store_uuid="u1",
         query="q",
         metadata_filter={"language": "python"},
+        query_embedding=[0.25, -0.5],
     )
     assert payload.spec.metadata_filter == {"language": "python"}
     dumped = payload.model_dump()
     assert dumped["spec"]["metadata_filter"] == {"language": "python"}
+    assert dumped["spec"]["query_embedding"] == [0.25, -0.5]
 
 
 def test_build_create_payload_unknown_kwarg_raises() -> None:

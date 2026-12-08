@@ -8,6 +8,9 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `Client.VectorStoreQuery.create()` accepts `query_embedding` for a precomputed
+  query vector.
+
 ### Changed
 
 ### Fixed
