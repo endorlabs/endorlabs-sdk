@@ -65,7 +65,7 @@ Consumer entrypoint: **`AGENTS.md`** (points here). Paste **`templates/consumer-
 | Hosts need stop reason / completeness | Use `list_pages_by_project` / `list_pages_for_context` (same edges as flat twins) |
 | Offline facade map | `endorlabs.describe_resource("Finding")` / `describe_filter_fields(...)` — no Client; `client.<Kind>.describe()` needs constructed Client |
 | Scan-bound dependency digest | `read_scan_dependency_receipt` → `status="unavailable"` until platform path exists — never invent digests or reuse Artifact/PV hashes |
-| `to_*` expecting wrong return type | `RouteResult` — stitch; `.value` / `.single`; check `.edge_used`, `.warnings` |
+| `to_*` expecting wrong return type | `RouteResult` — stitch; `.value` / `.first()` / `.exactly_one()` (`.single` deprecated); check `.edge_used`, `.warnings` |
 | `limit` on `.list()` | Use `page_size=` or `limit=` (alias for `page_size`; same as `list_by_project(limit=)`) |
 | Sorted list + `max_pages>1` | Platform rejects `page_id` with sort — use `limit=`/`page_size` + `max_pages=1`, or drop `sort_by` ([list-parameters](contracts/list-parameters.md)) |
 | Toolchain catalog | `client.SupportedToolChainVersion.list(namespace="system")` — not `Client._client` |

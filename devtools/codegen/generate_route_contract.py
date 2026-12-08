@@ -254,8 +254,9 @@ def render_markdown(contract: dict[str, Any]) -> str:
             "",
             "Generated list accessors (`list_by_project`, `list_for_context`, …) return "
             "`list[T]` like `.list()`. Stitch accessors (`to_dependency_metadata`, …) "
-            "return `RouteResult` — use `.value` / `.single` and inspect "
-            "`.edge_used` / `.warnings`. Namespace is taken from the source resource "
+            "return `RouteResult` — use `.value` / `.first()` (candidate) / "
+            "`.exactly_one()` (unique; rejects truncated/warnings); `.single` is "
+            "deprecated. Namespace is taken from the source resource "
             "unless `namespace=` is passed.",
             "",
             "```python",

@@ -43,7 +43,7 @@ Filter enum literals (examples): [reference/filter-enum-snippets.md](../referenc
 | `for row in result` | Iterate `.values` when set; else one item from `.value` |
 | `len(result)` | Row count (0 when empty) |
 | `bool(result)` | False when no `.value` and no `.values` |
-| `.value` / `.single` | Preferred on stitch call sites — one resolved row |
+| `.value` / `.first()` / `.exactly_one()` | Prefer `.exactly_one()` when uniqueness is required; `.first()` for a candidate (`.single` is deprecated) |
 | `.edge_used` | Which contract edge ran (useful when a method has fallback paths) |
 | `.warnings` | Non-fatal issues (ambiguous attribute match, list-only fields on GET paths) |
 | `.truncated` | Hint when stitch resolution picked one of many rows |
@@ -159,7 +159,7 @@ For exact finding UUIDs on a scan record, use `ScanResult.spec.findings` + `Find
 
 ```python
 route = client.Finding.to_dependency_metadata(finding)
-dm = route.value  # or route.single
+dm = route.exactly_one()  # or route.first() for a candidate; .single is deprecated
 # RouteResult is iterable when you need fallback rows:
 for row in route:
     ...

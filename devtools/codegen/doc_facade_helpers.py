@@ -158,7 +158,8 @@ def render_route_accessor_table() -> str:
         "## Relationship accessors (generated)",
         "",
         "From `route_contract.py`. List accessors return `list[T]`; stitch accessors "
-        "return iterable `RouteResult` — use `.value` / `.single` and inspect `.warnings`.",
+        "return iterable `RouteResult` — use `.value` / `.first()` / `.exactly_one()` "
+        "(`.single` is deprecated) and inspect `.warnings`.",
         "Full edge inventory: [resource-routes.md](resource-routes.md).",
         "",
         "| Public method | From → To | Edge id | Wire kind | Returns |",
