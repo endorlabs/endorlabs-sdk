@@ -136,14 +136,15 @@ def _resolve_auth_type_label(
     return method_label
 
 
-# Vendored marketing backgrounds served from the localhost OAuth server.
-# Hero/glyphs/blob dropped after QA — baked-in mock UI and muddy stacking.
+# Atmosphere for localhost OAuth pages: procedural canvas forest (marketing
+# CTA ``Vt`` / ``.em-forest-cv`` port). Optional soft-noise raster kept for
+# future overlays — not referenced by default CSS.
 _AUTH_ASSET_NAMES = frozenset({"auth-noise.webp"})
 _AUTH_ASSET_PREFIX = "/auth-assets/"
 
 # Shared chrome for localhost auth pages (public-site design language).
 # Colors follow ``prefers-color-scheme`` so OS dark mode is inherited.
-_AUTH_PAGE_CSS = """\
+_AUTH_PAGE_CSS = """
 :root {
   color-scheme: light dark;
   --ink: #040404;
@@ -159,6 +160,9 @@ _AUTH_PAGE_CSS = """\
   --lavender: #d2c0ff;
   --radius: 8px;
   --font: Inter, system-ui, sans-serif;
+  --page-base: #f7f7f9;
+  --forest-hot: 15,143,72;
+  --forest-cool: 90,110,105;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -170,26 +174,31 @@ _AUTH_PAGE_CSS = """\
     --border: #3d3e40;
     --chip-bg: color-mix(in srgb, var(--mint) 18%, #121213);
     --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --page-base: #040404;
+    --forest-hot: 26,237,118;
+    --forest-cool: 170,190,182;
   }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; display: flex; align-items: center;
-  justify-content: center; padding: 1.5rem;
+  justify-content: center; padding: 1.5rem; position: relative;
+  overflow: hidden;
   font-family: var(--font); color: var(--ink);
-  background-color: var(--page);
-  background-image:
-    url("/auth-assets/auth-noise.webp"),
-    radial-gradient(ellipse 80% 50% at 15% 100%,
-      color-mix(in srgb, var(--lavender) 28%, transparent), transparent),
-    radial-gradient(ellipse 55% 40% at 95% 90%,
-      color-mix(in srgb, var(--mint) 16%, transparent), transparent);
-  background-size: 180px 180px, auto, auto;
-  background-repeat: repeat, no-repeat, no-repeat;
-  background-position: center, center, center;
-  background-blend-mode: soft-light, normal, normal;
+  background-color: var(--page-base);
+}
+.forest-layer {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: min(340px, 42vh); pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 45%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 45%, #000 100%);
+  opacity: 0.9;
+}
+.forest-layer canvas.forest-cv {
+  width: 100%; height: 100%; display: block;
 }
 .card {
+  position: relative; z-index: 1;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -267,6 +276,17 @@ dd { margin: 0; word-break: break-word; }
 }
 """
 
+
+# Procedural glyph forest (marketing CTA canvas port; reduced-motion safe).
+def _auth_forest_js() -> str:
+    """Return the procedural forest canvas script (marketing CTA port)."""
+    try:
+        root = resources.files("endorlabs.auth_assets")
+        return (root / "forest-canvas.js").read_text(encoding="utf-8")
+    except (FileNotFoundError, OSError, TypeError, ValueError):
+        return ""
+
+
 # HTML templates; long attribute lines are intentional (noqa on block via per-line).
 _AUTH_SELECTOR_HTML = """\
 <!DOCTYPE html>
@@ -340,6 +360,9 @@ _AUTH_SELECTOR_HTML = """\
         + '&redirect=cli';
     }}
   </script>
+  <script>
+{forest_js}
+  </script>
 </body>
 </html>
 """
@@ -347,9 +370,11 @@ _AUTH_SELECTOR_HTML = """\
 
 def _auth_selector_page(environment: str) -> bytes:
     api_base = f"https://api.{environment}"
-    return _AUTH_SELECTOR_HTML.format(css=_AUTH_PAGE_CSS, api_base=api_base).encode(
-        "utf-8"
-    )
+    return _AUTH_SELECTOR_HTML.format(
+        css=_AUTH_PAGE_CSS,
+        api_base=api_base,
+        forest_js=_auth_forest_js(),
+    ).encode("utf-8")
 
 
 def _auth_asset_bytes(name: str) -> bytes | None:
@@ -515,6 +540,9 @@ _SUCCESS_PAGE_HTML = """\
     <a class="btn primary" href="{app_url}">Open Endor Labs</a>
     <p class="note">The bearer token was captured locally and is not shown here.</p>
   </div>
+  <script>
+{forest_js}
+  </script>
 </body>
 </html>
 """
@@ -558,6 +586,7 @@ def _success_page(
         css=_AUTH_PAGE_CSS,
         details=details,
         app_url=escape(app_url, quote=True),
+        forest_js=_auth_forest_js(),
     ).encode("utf-8")
 
 

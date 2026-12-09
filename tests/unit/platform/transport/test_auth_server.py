@@ -229,6 +229,7 @@ class TestAuthAssets:
         noise = _auth_asset_bytes("auth-noise.webp")
         assert noise is not None
         assert len(noise) > 1000
+        assert _auth_asset_bytes("auth-forest.webp") is None
         assert _auth_asset_bytes("auth-hero-bg.webp") is None
         assert _auth_asset_bytes("../secrets.txt") is None
         assert _auth_asset_bytes("missing.webp") is None
@@ -246,6 +247,22 @@ class TestAuthAssets:
         assert raw.startswith((b"HTTP/1.0 200", b"HTTP/1.1 200"))
         _header, _, body = raw.partition(b"\r\n\r\n")
         assert body.startswith(b"RIFF") or len(body) > 100
+
+    def test_success_page_includes_canvas_forest(self) -> None:
+        from endorlabs.auth_server import (
+            _auth_forest_js,
+            _auth_selector_page,
+            _success_page,
+        )
+
+        assert "EndorForestCanvas" in _auth_forest_js()
+        html = _success_page("endorlabs.com").decode("utf-8")
+        assert "auth-forest.webp" not in html
+        assert "forest-layer" in html
+        assert "EndorForestCanvas" in html
+        assert "prefers-reduced-motion" in html
+        selector = _auth_selector_page("endorlabs.com").decode("utf-8")
+        assert "EndorForestCanvas" in selector
 
 
 class TestSuccessPageSummary:

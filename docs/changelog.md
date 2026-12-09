@@ -20,6 +20,8 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
+- Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
+  JS; respects `prefers-reduced-motion`) instead of a static forest raster.
 - README quick start uses a known project UUID + `Finding.list_by_project` in the
   owning namespace; rescan/first-match examples moved to the scan-results guide.
 - Shipped agent entry (`INDEX.md` / wheel `AGENTS.md`) uses a task index instead

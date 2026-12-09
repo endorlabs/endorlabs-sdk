@@ -1,19 +1,20 @@
-# Auth page backgrounds
+# Auth page atmosphere
 
-Vendored from the Endor Labs marketing site (Webflow CDN) for offline
-localhost OAuth pages — do not hotlink at runtime.
+Localhost OAuth pages use a **procedural canvas forest** ported from the
+Endor Labs marketing CTA (homepage motion ``Vt`` / ``.em-forest-cv``).
+Do not hotlink Webflow CDN assets at runtime.
 
-Pages follow ``prefers-color-scheme`` (OS light/dark). Atmosphere is CSS
-mint/lavender radials plus a light noise grain.
+Pages follow ``prefers-color-scheme``. Reduced motion bakes a static forest
+(no grow-in / glyph flicker).
 
-| File | Source basename | Notes |
-| ---- | --------------- | ----- |
-| `auth-noise.webp` | `cta-noise-v2.webp` | Soft grain both modes |
+| File | Notes |
+| ---- | ----- |
+| `forest-canvas.js` | ~7 KiB procedural glyph forest + mount boot |
+| `auth-noise.webp` | Soft grain (`cta-noise-v2.webp`); kept unused by default |
 
-Removed after landing QA (baked-in mock UI / muddy stacking):
+Removed:
 
-- `auth-hero-bg.webp` (`scr-hero-bg.webp`) — package-list chrome + highlight chips
-- `auth-hero-glyphs.jpg` (`v2-light-hero-glyphs.jpg`)
-- `auth-band-blob.webp` (`plt-band-blob.webp`)
+- `auth-forest.webp` (`cta-forest-2160.webp`) — replaced by canvas forest
+- `auth-hero-bg.webp` / glyphs / band-blob — dropped after earlier QA
 
-Source: Endor Labs marketing site (Webflow CDN); vendored copies only — no runtime fetch.
+Source reference: Endor Labs marketing site Webflow CTA; vendored logic only.
