@@ -47,6 +47,19 @@ class SpecAvailableLLM(StrEnum):
     3.5 Flash.
      - AVAILABLE_LLM_GOOGLE_GEMINI_3_7_FLASH: Generally available Gemini 3.7 Flash model on Vertex AI: the successor to
     3.6 Flash.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_2_FABLE: Claude Fable 5.2 (claude-fable-5-2): Anthropic's most capable generally
+    available model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_1_FABLE: Claude Fable 5.1 (claude-fable-5-1): the model that Fable 5.2 replaces.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_FABLE: Claude Fable 5 (claude-fable-5): the first Fable model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_OPUS: Claude Opus 5.5 (claude-opus-5-5): the current Opus model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_OPUS: Claude Opus 5 (claude-opus-5): the model that Opus 5.5 replaces.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_8_OPUS: Claude Opus 4.8 (claude-opus-4-8): an earlier Opus model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_7_OPUS: Claude Opus 4.7 (claude-opus-4-7): an earlier Opus model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_OPUS: Claude Opus 4.6 (claude-opus-4-6): an earlier Opus model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_SONNET: Claude Sonnet 5.5 (claude-sonnet-5-5): the current Sonnet model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_SONNET: Claude Sonnet 5 (claude-sonnet-5): the model that Sonnet 5.5 replaces.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_SONNET: Claude Sonnet 4.6 (claude-sonnet-4-6): an earlier Sonnet model.
+     - AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_HAIKU: Claude Haiku 5.5 (claude-haiku-5-5): the current Haiku model.
     """
 
     AVAILABLE_LLM_UNSPECIFIED = 'AVAILABLE_LLM_UNSPECIFIED'
@@ -131,6 +144,28 @@ class SpecAvailableLLM(StrEnum):
     AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_5_HAIKU = (
         'AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_5_HAIKU'
     )
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_2_FABLE = (
+        'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_2_FABLE'
+    )
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_1_FABLE = (
+        'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_1_FABLE'
+    )
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_FABLE = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_FABLE'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_OPUS = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_OPUS'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_OPUS = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_OPUS'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_8_OPUS = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_8_OPUS'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_7_OPUS = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_7_OPUS'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_OPUS = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_OPUS'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_SONNET = (
+        'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_SONNET'
+    )
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_SONNET = 'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_SONNET'
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_SONNET = (
+        'AVAILABLE_LLM_ANTHROPIC_CLAUDE_4_6_SONNET'
+    )
+    AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_HAIKU = (
+        'AVAILABLE_LLM_ANTHROPIC_CLAUDE_5_5_HAIKU'
+    )
     AVAILABLE_LLM_GROQ_LLAMA_3_2_90B = 'AVAILABLE_LLM_GROQ_LLAMA_3_2_90B'
     AVAILABLE_LLM_GROQ_COMPOUND = 'AVAILABLE_LLM_GROQ_COMPOUND'
     AVAILABLE_LLM_GROQ_COMPOUND_MINI = 'AVAILABLE_LLM_GROQ_COMPOUND_MINI'
@@ -190,6 +225,8 @@ class SpecProvider(StrEnum):
      - PROVIDER_VERTEX_AI: Gemini-family models served from the customer's GCP project through
     Vertex AI.
      - PROVIDER_GEMINI: Gemini API accessed with a Google AI Studio API key.
+     - PROVIDER_ANTHROPIC: Claude-family models served from the customer's Claude Platform
+    (api.anthropic.com) organization, or an Anthropic-compatible endpoint.
     """
 
     PROVIDER_UNSPECIFIED = 'PROVIDER_UNSPECIFIED'
@@ -197,6 +234,7 @@ class SpecProvider(StrEnum):
     PROVIDER_OPENAI = 'PROVIDER_OPENAI'
     PROVIDER_VERTEX_AI = 'PROVIDER_VERTEX_AI'
     PROVIDER_GEMINI = 'PROVIDER_GEMINI'
+    PROVIDER_ANTHROPIC = 'PROVIDER_ANTHROPIC'
 
 
 class GoogleProtobufAny(BaseModel):
@@ -708,10 +746,10 @@ class EmbeddingModelAliase(BaseModel):
 class V1AIProviderKeySpec(BaseModel):
     api_key: str | None = None
     """
-    Credential used to call the provider: an API key for OpenAI-family and
-    Gemini providers, or an express-mode API key for Vertex AI. Stored in
-    the platform secret manager (secure annotation); read APIs return the
-    redacted placeholder rather than the stored value.
+    Credential used to call the provider: an API key for OpenAI-family,
+    Gemini and Anthropic providers, or an express-mode API key for Vertex
+    AI. Stored in the platform secret manager (secure annotation); read
+    APIs return the redacted placeholder rather than the stored value.
     """
     api_version: str | None = None
     """
@@ -745,7 +783,9 @@ class V1AIProviderKeySpec(BaseModel):
     to target an OpenAI-compatible gateway), optional for
     PROVIDER_VERTEX_AI (defaults to the global endpoint; set a regional
     endpoint, e.g. https://us-central1-aiplatform.googleapis.com, to pin a
-    region) and unused for PROVIDER_GEMINI. Stored in the platform secret
+    region), optional for PROVIDER_ANTHROPIC (defaults to
+    https://api.anthropic.com; set it to target an Anthropic-compatible
+    gateway) and unused for PROVIDER_GEMINI. Stored in the platform secret
     manager and redacted in read APIs.
     """
     model_aliases: list[ModelAliase] | None = None

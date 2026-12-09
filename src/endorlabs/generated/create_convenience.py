@@ -243,6 +243,7 @@ LINTER_RESULT_SPEC_FIELDS = (
     "suppressed",
     "linter_correctness_analyses",
     "endor_fingerprint",
+    "crypto_assets",
 )
 LINTER_RESULT_SPEC_REQUIRED = ("project_uuid", "origin", "level", "extra_key")
 LINTER_RESULT_META_FIELDS = ()

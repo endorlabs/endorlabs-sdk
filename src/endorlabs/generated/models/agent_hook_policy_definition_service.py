@@ -303,7 +303,8 @@ class V1AgentHookPolicyScope(BaseModel):
     Regex matchers for the user/account from AgentHookEvent.Spec.user
     (e.g. "alice", "svc-.*", ".*@example\\\\.com"). "Account" in the ticket
     maps to this per-session user identity; there is no separate account
-    entity. OR'd among themselves.
+    entity. Each regex must match the whole value, so "alice" does not
+    match "malice". OR'd among themselves.
     """
 
 

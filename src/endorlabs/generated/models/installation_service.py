@@ -31,7 +31,9 @@ class GitHubConfigNamespaceRouting(BaseModel):
 
 class SpecEnabledFeatureType(StrEnum):
     """
-    - ENABLED_FEATURE_TYPE_AI_SAST_SCAN: Enables AI-powered SAST scanning of source code for security vulnerabilities.
+     - ENABLED_FEATURE_TYPE_AI_SAST_SCAN: Enables AI-powered SAST scanning of source code for security vulnerabilities.
+     - ENABLED_FEATURE_TYPE_CRYPTO_SCAN: Enables the cryptography inventory scan, which finds the algorithms and
+    protocols the code uses. It needs only the SCA license.
     """
 
     ENABLED_FEATURE_TYPE_UNSPECIFIED = 'ENABLED_FEATURE_TYPE_UNSPECIFIED'
@@ -43,6 +45,7 @@ class SpecEnabledFeatureType(StrEnum):
     ENABLED_FEATURE_TYPE_SAST_SCAN = 'ENABLED_FEATURE_TYPE_SAST_SCAN'
     ENABLED_FEATURE_TYPE_AI_MODELS_SCAN = 'ENABLED_FEATURE_TYPE_AI_MODELS_SCAN'
     ENABLED_FEATURE_TYPE_AI_SAST_SCAN = 'ENABLED_FEATURE_TYPE_AI_SAST_SCAN'
+    ENABLED_FEATURE_TYPE_CRYPTO_SCAN = 'ENABLED_FEATURE_TYPE_CRYPTO_SCAN'
 
 
 class SpecPlatformSourceType(StrEnum):

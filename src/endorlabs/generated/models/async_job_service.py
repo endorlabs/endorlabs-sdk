@@ -182,13 +182,32 @@ class V1AsyncJobType(StrEnum):
     TYPE_VEX_REPORT = 'TYPE_VEX_REPORT'
 
 
+class V1CryptographicAssetsMode(StrEnum):
+    """
+    Controls whether an SBOM lists cryptographic assets. Values are added as
+    support is added.
+
+     - CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED: Unset. The export behaves as with CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE.
+     - CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE: The SBOM has no cryptographic assets. The output is the same as without
+    this option.
+     - CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE: The SBOM also lists the cryptographic assets found in the first-party code
+    of the project, as CycloneDx cryptographic-asset components.
+    """
+
+    CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED = 'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
+    CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE = 'CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE'
+    CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE = 'CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE'
+
+
 class V1CycloneDxSpecVersion(StrEnum):
     """
     CycloneDx specification versions Endor emits. Values are added as Endor adds
     support, so this list is the supported set.
 
-     - CYCLONE_DX_SPEC_VERSION_UNSPECIFIED: Unset. The export uses CycloneDx 1.5.
-     - CYCLONE_DX_SPEC_VERSION_1_5: CycloneDx 1.5. The default when no version is requested.
+     - CYCLONE_DX_SPEC_VERSION_UNSPECIFIED: Unset. The export uses CycloneDx 1.5, unless another option in the request
+    sets a different default.
+     - CYCLONE_DX_SPEC_VERSION_1_5: CycloneDx 1.5. The default when no version is requested, unless another
+    option in the request sets a different default.
      - CYCLONE_DX_SPEC_VERSION_1_6: CycloneDx 1.6.
      - CYCLONE_DX_SPEC_VERSION_1_7: CycloneDx 1.7.
     """
@@ -662,6 +681,15 @@ class V1SBOMExportJobRequest(BaseModel):
     """
     Library or application classification for the SBOM root component.
     """
+    cryptographic_assets: V1CryptographicAssetsMode | None = (
+        'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
+    )
+    """
+    Controls whether the SBOM lists the cryptographic assets found in the
+    first-party code of the project. CycloneDx only. Needs spec version 1.6
+    or later. With INCLUDE and no spec version, the export uses CycloneDx
+    1.6. Supported for project exports only.
+    """
     cyclonedx_spec_version: V1CycloneDxSpecVersion | None = (
         'CYCLONE_DX_SPEC_VERSION_UNSPECIFIED'
     )
@@ -723,6 +751,12 @@ class V1SBOMReportJobRequest(BaseModel):
     Request holds the input parameters for running an SBOM report job.
     """
 
+    component_type: V1ExportedSBOMComponentType | None = 'COMPONENT_TYPE_UNSPECIFIED'
+    """
+    Library or application classification for the root component of the
+    CycloneDX output. Defaults to library when unset, matching
+    SBOMExportJob. Ignored by SPDX and by the presentation document.
+    """
     cyclonedx_spec_version: V1CycloneDxSpecVersion | None = (
         'CYCLONE_DX_SPEC_VERSION_UNSPECIFIED'
     )
