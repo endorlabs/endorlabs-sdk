@@ -944,6 +944,23 @@ class V1PromptInjectionCheckActivity(BaseModel):
     """
 
 
+class V1RecommendedAction(StrEnum):
+    """
+    RecommendedAction is the enforcing action Endor recommends for a system
+    policy. A policy in Alert lets the call through. When it matches, the
+    recommendation says what the policy would have done if it enforced.
+
+     - RECOMMENDED_ACTION_UNSPECIFIED: Endor makes no recommendation, for example on a policy whose default is
+    Alert.
+     - RECOMMENDED_ACTION_BLOCK: Endor recommends that the policy block the call when it enforces.
+     - RECOMMENDED_ACTION_ASK: Endor recommends that the policy ask the user when it enforces.
+    """
+
+    RECOMMENDED_ACTION_UNSPECIFIED = 'RECOMMENDED_ACTION_UNSPECIFIED'
+    RECOMMENDED_ACTION_BLOCK = 'RECOMMENDED_ACTION_BLOCK'
+    RECOMMENDED_ACTION_ASK = 'RECOMMENDED_ACTION_ASK'
+
+
 class V1SecretsCheckActivity(BaseModel):
     """
     SecretsCheckActivity runs Endor's secret detection over file content (the
@@ -1633,6 +1650,14 @@ class V1AgentHookPolicy(BaseModel):
     name: str | None = None
     """
     Name of the policy.
+    """
+    recommended_action: V1RecommendedAction | None = 'RECOMMENDED_ACTION_UNSPECIFIED'
+    """
+    The enforcing action Endor recommends for this policy. Endor sets it on its
+    system policies. When an event is stored, the server sets it on each
+    matched policy from Endor's system policy of the same name, and clears it
+    on any other policy. A system policy that a tenant sets to Alert keeps the
+    recommendation, so each match records what the policy would have done.
     """
     scope: V1AgentHookPolicyScope | None = None
     """

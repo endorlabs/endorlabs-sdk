@@ -26,6 +26,21 @@ class AgentHookSettingsEnforcementMode(StrEnum):
     ENFORCEMENT_MODE_AUDIT_ONLY = 'ENFORCEMENT_MODE_AUDIT_ONLY'
 
 
+class AgentHookSettingsSystemPolicyDefaults(StrEnum):
+    """
+    The default actions of the system policies of a tenant.
+
+     - SYSTEM_POLICY_DEFAULTS_UNSPECIFIED: Each system policy runs with the default action that Endor gives it.
+    This is also the value of a tenant that has no settings.
+     - SYSTEM_POLICY_DEFAULTS_ALERT: Each system policy whose default action is Block or Ask runs in Alert
+    until the tenant sets its action. A tenant's own action for a policy
+    takes precedence.
+    """
+
+    SYSTEM_POLICY_DEFAULTS_UNSPECIFIED = 'SYSTEM_POLICY_DEFAULTS_UNSPECIFIED'
+    SYSTEM_POLICY_DEFAULTS_ALERT = 'SYSTEM_POLICY_DEFAULTS_ALERT'
+
+
 class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
@@ -179,6 +194,13 @@ class V1AgentHookSettingsSpec(BaseModel):
     mode takes precedence and never blocks. The hook must read these
     settings to apply this one, so a hook that crashes before then depends
     on the agent's own hook failure setting.
+    """
+    system_policy_defaults: AgentHookSettingsSystemPolicyDefaults | None = (
+        'SYSTEM_POLICY_DEFAULTS_UNSPECIFIED'
+    )
+    """
+    The default actions of the system policies. Unset means Endor's
+    defaults.
     """
 
 
