@@ -29,6 +29,7 @@ from .core.exceptions import (
     EndorAPIError,
     NetworkError,
     RequestCancelledError,
+    ServerError,
     ValidationError,
     append_namespace_scope_hint,
     map_status_code_to_exception,
@@ -1565,7 +1566,12 @@ class APIClient:
         )
 
     def _extract_items_from_response(self, response_data: Any) -> list[Any]:
-        """Extract items from paginated response (API shape is dynamic)."""
+        """Extract items from paginated response (API shape is dynamic).
+
+        Raises:
+            ServerError: ``list.objects`` is present but not a JSON array
+                (avoids treating a malformed 200 as a complete empty page).
+        """
         result: list[Any] = []
         if isinstance(response_data, dict) and "list" in response_data:
             list_data: list[Any] | dict[str, Any] = cast(
@@ -1573,10 +1579,17 @@ class APIClient:
             )
             if isinstance(list_data, dict) and "objects" in list_data:
                 raw: Any = list_data["objects"]
-                # API response shape is dynamic; Iterable[Any] yields list[Any]
-                result = (
-                    list(cast("Iterable[Any]", raw)) if isinstance(raw, list) else []
-                )
+                if raw is None:
+                    return []
+                if not isinstance(raw, list):
+                    raise ServerError(
+                        message=(
+                            "Malformed list response: list.objects must be an "
+                            f"array, got {type(raw).__name__}."
+                        ),
+                        operation="list",
+                    )
+                result = list(cast("Iterable[Any]", raw))
         elif isinstance(response_data, list):
             result = cast("list[Any]", response_data)
         return result

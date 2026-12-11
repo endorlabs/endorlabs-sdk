@@ -47,7 +47,7 @@ class SpecBinaryType(StrEnum):
     BINARY_TYPE_YARA = 'BINARY_TYPE_YARA'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -283,7 +283,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """

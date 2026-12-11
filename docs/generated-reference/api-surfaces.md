@@ -210,7 +210,7 @@ Bounded list discovery; returns `list[T]` (not `RouteResult`).
 
 ## Relationship accessors (generated)
 
-From `route_contract.py`. List accessors return `list[T]`; stitch accessors return iterable `RouteResult` — use `.value` / `.single` and inspect `.warnings`.
+From `route_contract.py`. List accessors return `list[T]`; stitch accessors return iterable `RouteResult` — use `.value` / `.first()` / `.exactly_one()` (`.single` is deprecated) and inspect `.warnings`.
 Full edge inventory: [resource-routes.md](resource-routes.md).
 
 | Public method | From → To | Edge id | Wire kind | Returns |

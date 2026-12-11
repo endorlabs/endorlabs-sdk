@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -472,7 +472,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -827,12 +827,6 @@ class SecretRuleServiceCreateSecretRuleBody(BaseModel):
     children namespaces.
     """
     spec: V1SecretRuleSpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Rules are associated with a tenant and namespace.'
-    )
-    """
-    Rules are associated with a tenant and namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the secret rule.
@@ -840,7 +834,7 @@ class SecretRuleServiceCreateSecretRuleBody(BaseModel):
 
 
 class Object(BaseModel):
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata that identifies the object.
     """
@@ -849,13 +843,7 @@ class Object(BaseModel):
     Propagate indicates that the object should be visible in
     children namespaces.
     """
-    spec: V1SecretRuleSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Rules are associated with a tenant and namespace.'
-    )
-    """
-    Rules are associated with a tenant and namespace.
-    """
+    spec: V1SecretRuleSpec
     uuid: str | None = None
     """
     The UUID of the secret rule.

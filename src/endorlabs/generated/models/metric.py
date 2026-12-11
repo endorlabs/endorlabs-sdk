@@ -1223,7 +1223,7 @@ class ComponentItem(BaseModel):
     """
 
 
-class Endorv1Vulnerability(BaseModel):
+class EndorV1Vulnerability(BaseModel):
     """
     Vulnerability models information that can be extracted by analyzing CVEs.
     """
@@ -1303,7 +1303,7 @@ class Endorv1Vulnerability(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -2845,7 +2845,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -5099,7 +5099,7 @@ class V1NVDVulnerability(BaseModel):
 
 
 class SpecRaw(BaseModel):
-    endor_vulnerability: Endorv1Vulnerability | None = None
+    endor_vulnerability: EndorV1Vulnerability | None = None
     epss_record: SpecEPSSRecord | None = None
     kev_record: SpecKEVRecord | None = None
     nvd_vulnerability: V1NVDVulnerability | None = None
@@ -5309,13 +5309,6 @@ class MetricServiceCreateMetricBody(BaseModel):
     spec: V1MetricSpec
     """
     The internal specification of a metric.
-    """
-    tenant_meta: dict[str, Any] = Field(
-        ...,
-        title='Metrics are associated with a tenant and tenant information must be provided.',
-    )
-    """
-    Metrics are associated with a tenant and tenant information must be provided.
     """
     uuid: str | None = None
     """

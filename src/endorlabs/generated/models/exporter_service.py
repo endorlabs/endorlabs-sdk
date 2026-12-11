@@ -97,7 +97,7 @@ class SpecExporterType(StrEnum):
     EXPORTER_TYPE_WIZ = 'EXPORTER_TYPE_WIZ'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -333,7 +333,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -382,6 +382,7 @@ class V1OAuthClientCredentialsAuthConfig(BaseModel):
     """
     auth_endpoint_url is the OAuth token endpoint URL.
     If not specified, defaults may be vendor-specific.
+    An update cannot change this URL. Create a new exporter to use a different URL.
     """
     client_id: str
     """
@@ -430,9 +431,10 @@ class ExporterMessageTypeConfig(BaseModel):
 
 
 class ExporterWizConfig(BaseModel):
-    api_endpoint_url: str | None = None
+    api_endpoint_url: str
     """
     api_endpoint_url is the Wiz API endpoint URL.
+    An update cannot change this URL. Create a new exporter to use a different URL.
     """
     oauth_client_credentials: V1OAuthClientCredentialsAuthConfig | None = None
     """
@@ -473,6 +475,9 @@ class GroupResponseGroupData(BaseModel):
 
 class V1ExporterSpec(BaseModel):
     exporter_type: SpecExporterType
+    """
+    The exporter type. An update cannot change the type. Create a new exporter to use a different type.
+    """
     message_type_configs: list[MessageTypeConfig] | None = None
     s3_config: ExporterS3Config | None = None
     wiz_config: ExporterWizConfig | None = None
@@ -542,12 +547,6 @@ class ExporterServiceCreateExporterBody(BaseModel):
     """
     The project specification.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Exporters are associated with a tenant.'
-    )
-    """
-    Exporters are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the exporter.
@@ -559,7 +558,7 @@ class Object(BaseModel):
     Defines a data exporter.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -568,15 +567,9 @@ class Object(BaseModel):
     Indicates whether the object should be visible in the child namespaces or
     not.
     """
-    spec: V1ExporterSpec | None = None
+    spec: V1ExporterSpec
     """
     The project specification.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Exporters are associated with a tenant.'
-    )
-    """
-    Exporters are associated with a tenant.
     """
     uuid: str | None = None
     """

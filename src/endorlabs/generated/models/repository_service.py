@@ -23,7 +23,7 @@ class IngestedObjectIngestedObjectStatus(StrEnum):
     INGESTED_OBJECT_STATUS_LIGHT = 'INGESTED_OBJECT_STATUS_LIGHT'
 
 
-class Endorv1Tag(BaseModel):
+class EndorV1Tag(BaseModel):
     """
     The list of tags associated with commits. It is used to mark an individual point in the source control repository's history.
     """
@@ -39,7 +39,7 @@ class Endorv1Tag(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -302,7 +302,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -629,14 +629,6 @@ class RepositoryServiceCreateRepositoryBody(BaseModel):
     """
     Repository specifications.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='Repositories are associated with a tenant.\nPublic repositories are created as repositories under a public tenant.',
-    )
-    """
-    Repositories are associated with a tenant.
-    Public repositories are created as repositories under a public tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the source control repository.
@@ -649,25 +641,17 @@ class Object(BaseModel):
     A repository may refer to any type of source control repository, such as GitLab or GitHub.
     """
 
-    ingested_object: V1IngestedObject | None = None
+    ingested_object: V1IngestedObject
     """
     Raw ingested object.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     spec: V1RepositorySpec | None = None
     """
     Repository specifications.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None,
-        title='Repositories are associated with a tenant.\nPublic repositories are created as repositories under a public tenant.',
-    )
-    """
-    Repositories are associated with a tenant.
-    Public repositories are created as repositories under a public tenant.
     """
     uuid: str | None = None
     """

@@ -39,18 +39,13 @@ class TestInstallation:
         Lists in namespace to find all namespaces, matching the
         pattern used in test_installation_list.
         """
-        from endorlabs.core.exceptions import ServerError
-
-        try:
-            results = self.endor_root_client.Installation.list(
-                list_params=ListParameters(page_size=TEST_PAGE_SIZE),
-                max_pages=TEST_MAX_PAGES_TRAVERSE,
-                traverse=True,
-            )
-        except ServerError:
-            pytest.skip("Backend returned ServerError (list); skip")
+        results = self.endor_root_client.Installation.list(
+            list_params=ListParameters(page_size=TEST_PAGE_SIZE),
+            max_pages=TEST_MAX_PAGES_TRAVERSE,
+            traverse=True,
+        )
         if not results:
-            pytest.skip("No resources in scope (empty; may be filter/auth/scope)")
+            pytest.skip("No resources in scope (empty inventory)")
         return results[0]  # Return single item, not list
 
     def test_installation_list(self) -> None:
@@ -60,6 +55,9 @@ class TestInstallation:
             traverse=True,
         )
         assert isinstance(result, list)
+        if not result:
+            pytest.skip("No installations in scope (empty inventory)")
+        assert all(getattr(row, "uuid", None) for row in result)
 
     def test_installation_get(self) -> None:
         """GET first item from LIST in namespace."""

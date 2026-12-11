@@ -30,7 +30,7 @@ class SpecJobState(StrEnum):
     JOB_STATE_RETRY = 'JOB_STATE_RETRY'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -182,14 +182,37 @@ class V1AsyncJobType(StrEnum):
     TYPE_VEX_REPORT = 'TYPE_VEX_REPORT'
 
 
+class V1CryptographicAssetsMode(StrEnum):
+    """
+    Controls whether an SBOM lists cryptographic assets, and whether it lists
+    only them. Values are added as support is added.
+
+     - CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED: Unset. The export behaves as with CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE.
+     - CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE: The SBOM has no cryptographic assets. The output is the same as without
+    this option.
+     - CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE: The SBOM also lists the cryptographic assets found in the first-party code
+    of the project, as CycloneDx cryptographic-asset components.
+     - CRYPTOGRAPHIC_ASSETS_MODE_ONLY: The export is a CBOM. It is a CycloneDx document whose metadata has the
+    root component of the project. Its components are only the cryptographic
+    assets found in the first-party code of the project. The document has no
+    package components and no dependency entries for packages.
+    """
+
+    CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED = 'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
+    CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE = 'CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE'
+    CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE = 'CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE'
+    CRYPTOGRAPHIC_ASSETS_MODE_ONLY = 'CRYPTOGRAPHIC_ASSETS_MODE_ONLY'
+
+
 class V1CycloneDxSpecVersion(StrEnum):
     """
     CycloneDx specification versions Endor emits. Values are added as Endor adds
     support, so this list is the supported set.
 
-     - CYCLONE_DX_SPEC_VERSION_UNSPECIFIED: Unset. The export uses CycloneDx 1.5.
-     - CYCLONE_DX_SPEC_VERSION_1_5: CycloneDx 1.5. The default when no version is requested.
-     - CYCLONE_DX_SPEC_VERSION_1_6: CycloneDx 1.6.
+     - CYCLONE_DX_SPEC_VERSION_UNSPECIFIED: Unset. The export job uses CycloneDx 1.6.
+     - CYCLONE_DX_SPEC_VERSION_1_5: CycloneDx 1.5.
+     - CYCLONE_DX_SPEC_VERSION_1_6: CycloneDx 1.6. The default for export and report jobs when no version is
+    requested.
      - CYCLONE_DX_SPEC_VERSION_1_7: CycloneDx 1.7.
     """
 
@@ -342,7 +365,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -491,7 +514,7 @@ class V1VEXExportJobRequest(BaseModel):
     """
     CycloneDx specification version the rendered document conforms to. VEX is
     emitted as CycloneDx, so an SPDX version is not representable here. Leave
-    unset to take the CycloneDx default of 1.5.
+    unset to take the CycloneDx default of 1.6.
     """
     export_parameters: V1ExportParameters | None = None
     """
@@ -566,7 +589,7 @@ class V1VEXReportJobRequest(BaseModel):
     )
     """
     CycloneDx specification version the document conforms to. Leave unset to
-    take the CycloneDx default of 1.5, matching VEXExportJob.
+    take the CycloneDx default of 1.6, matching VEXExportJob.
     """
     format: V1ExportedVEXFormat | None = 'FORMAT_UNSPECIFIED'
     """
@@ -586,7 +609,8 @@ class V1VEXReportJobRequest(BaseModel):
     list_projects_filter: str | None = None
     """
     Filter expression to select projects (stringified filter). The document
-    covers the vulnerability findings of the matched projects' MAIN context.
+    covers the vulnerability findings of the matched projects' MAIN context,
+    or of the repository_version context when it is set.
     Set this or package_version_uuids, never both.
     """
     package_version_uuids: list[str] | None = None
@@ -595,6 +619,13 @@ class V1VEXReportJobRequest(BaseModel):
     They are read from the caller's namespace, or from the oss namespace when
     none of them is in the caller's namespace, as for a package picked in
     Discover.
+    """
+    repository_version: str | None = None
+    """
+    Branch or tag of the matched projects to report on, as in
+    ExportParameters.repository_version. Leave unset for the MAIN context.
+    Set only with list_projects_filter, because a package version already
+    belongs to one branch or tag.
     """
     traverse: bool | None = None
     """
@@ -662,11 +693,27 @@ class V1SBOMExportJobRequest(BaseModel):
     """
     Library or application classification for the SBOM root component.
     """
+    cryptographic_assets: V1CryptographicAssetsMode | None = (
+        'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
+    )
+    """
+    Controls whether the SBOM lists the cryptographic assets found in the
+    first-party code of the project, and whether it lists only them. INCLUDE
+    and ONLY are CycloneDx only and need spec version 1.6 or later. With
+    INCLUDE or ONLY and no spec version, the export uses CycloneDx 1.6.
+    INCLUDE and ONLY are supported for project exports only.
+    """
     cyclonedx_spec_version: V1CycloneDxSpecVersion | None = (
         'CYCLONE_DX_SPEC_VERSION_UNSPECIFIED'
     )
     """
     Required when kind is SBOM_KIND_CYCLONEDX.
+    """
+    exclude_approximate_dependencies: bool | None = None
+    """
+    Excludes approximate dependencies from the SBOM. A dependency is approximate when
+    dependency resolution failed and the scan estimated its version from the declared
+    version. By default the SBOM includes these dependencies.
     """
     export_parameters: V1ExportParameters | None = None
     """
@@ -717,11 +764,23 @@ class V1SBOMReportJobRequest(BaseModel):
     Request holds the input parameters for running an SBOM report job.
     """
 
+    component_type: V1ExportedSBOMComponentType | None = 'COMPONENT_TYPE_UNSPECIFIED'
+    """
+    Library or application classification for the root component of the
+    CycloneDX output. Defaults to library when unset, matching
+    SBOMExportJob. Ignored by SPDX and by the presentation document.
+    """
     cyclonedx_spec_version: V1CycloneDxSpecVersion | None = (
         'CYCLONE_DX_SPEC_VERSION_UNSPECIFIED'
     )
     """
     Set only when kind is SBOM_KIND_CYCLONEDX.
+    """
+    exclude_approximate_dependencies: bool | None = None
+    """
+    Excludes approximate dependencies from the report. A dependency is approximate when
+    dependency resolution failed and the scan estimated its version from the declared
+    version. By default the report includes these dependencies.
     """
     format: V1ExportedSBOMFormat | None = 'FORMAT_UNSPECIFIED'
     """
@@ -748,8 +807,9 @@ class V1SBOMReportJobRequest(BaseModel):
     list_projects_filter: str | None = None
     """
     Filter expression to select projects (stringified filter). The inventory
-    covers every production component of the matched projects' MAIN context;
-    there is no per-component filter, matching SBOMExportJob. Set this or
+    covers every production component of the matched projects' MAIN context,
+    or of the repository_version context when it is set; there is no
+    per-component filter, matching SBOMExportJob. Set this or
     package_version_uuids, never both.
     """
     package_version_uuids: list[str] | None = None
@@ -762,6 +822,13 @@ class V1SBOMReportJobRequest(BaseModel):
     """
     Output format of the presentation document. Set this or the kind and format
     pair below, never both.
+    """
+    repository_version: str | None = None
+    """
+    Branch or tag of the matched projects to report on, as in
+    ExportParameters.repository_version. Leave unset for the MAIN context.
+    Set only with list_projects_filter, because a package version already
+    belongs to one branch or tag.
     """
     spdx_spec_version: V1SPDXSpecVersion | None = 'SPDX_SPEC_VERSION_UNSPECIFIED'
     """
@@ -833,12 +900,6 @@ class AsyncJobServiceCreateAsyncJobBody(BaseModel):
     spec: V1AsyncJobSpec
     """
     AsyncJob inputs and observed outputs.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Tenant the async job belongs to.'
-    )
-    """
-    Tenant the async job belongs to.
     """
     uuid: str | None = None
     """

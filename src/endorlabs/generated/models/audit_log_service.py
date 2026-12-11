@@ -11,7 +11,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -267,7 +267,7 @@ class Detail(BaseModel):
     """
 
 
-class GooglerpcStatus(BaseModel):
+class GoogleRpcStatus(BaseModel):
     """
     The `Status` type defines a logical error model that is suitable for
     different programming environments, including REST APIs and RPC APIs. It is
@@ -408,7 +408,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -510,7 +510,7 @@ class V1AuditLogSpec(BaseModel):
         "issuer=https://api.endorlabs.com/v1"
       ]
     """
-    error: GooglerpcStatus | None = None
+    error: GoogleRpcStatus | None = None
     """
     Error if the operation fails.
     """
@@ -523,7 +523,7 @@ class V1AuditLogSpec(BaseModel):
     Represents the UUID of the resource which is accessed.
     """
     operation: V1AuditLogSpecOperation
-    payload: GoogleprotobufAny | None = None
+    payload: GoogleProtobufAny | None = None
     """
     The payload of the message.
     """

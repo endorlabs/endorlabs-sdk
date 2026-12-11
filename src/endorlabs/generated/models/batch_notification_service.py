@@ -253,7 +253,7 @@ class SpecNotificationState(StrEnum):
     NOTIFICATION_STATE_DELETED = 'NOTIFICATION_STATE_DELETED'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -475,7 +475,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -516,7 +516,7 @@ class V1Meta(BaseModel):
 
 
 class V1NotificationActionDataMetadata(BaseModel):
-    data: GoogleprotobufAny | None = None
+    data: GoogleProtobufAny | None = None
 
 
 class V1NotificationDiff(BaseModel):
@@ -785,12 +785,6 @@ class BatchNotificationServiceCreateBatchNotificationBody(BaseModel):
     spec: V1BatchNotificationSpec | None = None
     """
     Resource kind specific data.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Information about the tenant.'
-    )
-    """
-    Information about the tenant.
     """
     uuid: str | None = None
 

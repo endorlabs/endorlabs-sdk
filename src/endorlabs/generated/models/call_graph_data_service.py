@@ -37,7 +37,7 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -294,7 +294,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -384,7 +384,7 @@ class V1CallGraphData(BaseModel):
     CallGraphData represents a call graph data request in the system.
     """
 
-    any: GoogleprotobufAny | None = None
+    any: GoogleProtobufAny | None = None
     """
     Callgraph is encoded in json bytes.
     Use the HTTP header x-callgraph-encoding=any to get the spec in this format.
@@ -439,7 +439,7 @@ class Object(BaseModel):
     CallGraphData represents a call graph data request in the system.
     """
 
-    any: GoogleprotobufAny | None = None
+    any: GoogleProtobufAny | None = None
     """
     Callgraph is encoded in json bytes.
     Use the HTTP header x-callgraph-encoding=any to get the spec in this format.

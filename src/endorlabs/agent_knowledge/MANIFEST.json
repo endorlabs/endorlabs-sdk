@@ -81,7 +81,7 @@
       ]
     }
   ],
-  "generated_at": "2026-11-18T17:25:21.543351+00:00",
+  "generated_at": "2026-11-18T22:17:02.480577+00:00",
   "index": "INDEX.md",
   "references": [
     {
@@ -114,11 +114,13 @@
     {
       "id": "endor-list-query-performance",
       "path": "rules/endor-list-query-performance.md",
-      "summary": "Do not set page_size unless explicitly asked; scope and filter before raising max_pages.",
+      "summary": "Scope and selective filters first; prefer == / in over matches for known string values on list, count, list_groups, and Query; do not set page_size unless asked.",
       "tags": [
+        "filter",
         "list",
         "pagination",
-        "performance"
+        "performance",
+        "query"
       ]
     },
     {

@@ -40,7 +40,6 @@ Tenant **admin** (`SYSTEM_ROLE_ADMIN`) is the primary writer unless noted.
 ### Payload top-level fields
 
 - `meta`
-- `tenant_meta`
 
 ### Create convenience kwargs (flat)
 
@@ -58,6 +57,7 @@ Required:
 Optional:
 
 - `metadata_filter`
+- `query_embedding`
 
 Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=` for full control.
 

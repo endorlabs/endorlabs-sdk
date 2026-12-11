@@ -7,6 +7,7 @@ including tag management operations and error handling scenarios.
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from tests.conftest import TEST_MAX_PAGES, TEST_PAGE_SIZE
 from tests.integration.list_scope import project_scoped_list_kwargs
 
@@ -167,7 +168,7 @@ class TestPackageVersion:
             updated = client.PackageVersion.update(
                 item.uuid, update_payload, update_mask="meta.tags", namespace=ns
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Package version update not allowed in this environment: {e}")
         assert updated is not None
         restore_payload = UpdatePackageVersionPayload(meta={"tags": original_tags})

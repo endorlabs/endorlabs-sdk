@@ -27,7 +27,7 @@ class QueryResponseItem(BaseModel):
     name: str | None = None
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -283,7 +283,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -361,12 +361,6 @@ class QuerySimilarPackagesServiceCreateQuerySimilarPackagesBody(BaseModel):
     Aggregates the results of the query.
     """
     spec: V1QuerySimilarPackagesSpec | None = None
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='The tenant metadata restricts access to a specific tenant.'
-    )
-    """
-    The tenant metadata restricts access to a specific tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the resource.

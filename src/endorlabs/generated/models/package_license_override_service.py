@@ -121,7 +121,7 @@ class PackageLicenseOverrideNoticeOverride(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -379,7 +379,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -556,10 +556,6 @@ class PackageLicenseOverrideServiceCreatePackageLicenseOverrideBody(BaseModel):
     """
     The specification of the package license override.
     """
-    tenant_meta: dict[str, Any] = Field(..., title='Tenant metadata.')
-    """
-    Tenant metadata.
-    """
     uuid: str | None = None
     """
     The UUID of the package license override.
@@ -574,7 +570,7 @@ class Object(BaseModel):
     The package version UUID is stored in spec.package_version_uuid.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -584,13 +580,9 @@ class Object(BaseModel):
     When querying from a descendant namespace, handlers should include parent
     overrides only when this flag is set to true (same inheritance pattern as policies).
     """
-    spec: V1PackageLicenseOverrideSpec | None = None
+    spec: V1PackageLicenseOverrideSpec
     """
     The specification of the package license override.
-    """
-    tenant_meta: dict[str, Any] | None = Field(None, title='Tenant metadata.')
-    """
-    Tenant metadata.
     """
     uuid: str | None = None
     """

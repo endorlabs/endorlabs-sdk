@@ -37,7 +37,7 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -319,7 +319,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -848,12 +848,6 @@ class PackageLicenseServiceCreatePackageLicenseBody(BaseModel):
     """
     The specification of the package license.
     """
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='The tenant metadata of the package license.'
-    )
-    """
-    The tenant metadata of the package license.
-    """
     uuid: str | None = None
     """
     The UUID of the package license.
@@ -861,23 +855,17 @@ class PackageLicenseServiceCreatePackageLicenseBody(BaseModel):
 
 
 class Object(BaseModel):
-    context: V1Context | None = None
+    context: V1Context
     """
     Contexts keep objects from different scans separated.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     The metadata of the package license.
     """
-    spec: V1PackageLicenseSpec | None = None
+    spec: V1PackageLicenseSpec
     """
     The specification of the package license.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant metadata of the package license.'
-    )
-    """
-    The tenant metadata of the package license.
     """
     uuid: str | None = None
     """

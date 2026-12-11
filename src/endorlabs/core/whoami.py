@@ -35,6 +35,7 @@ class WhoamiResult:
 
     identity: str | None
     authentication_source: str | None = None
+    tenant: str | None = None
     expiration_time: datetime | None = None
     expires_in_seconds: float | None = None
     is_expired: bool | None = None

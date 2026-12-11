@@ -319,3 +319,53 @@ class TestCount:
         )
 
         assert total == 7
+
+    def test_count_rejects_malformed_objects(self) -> None:
+        """Non-array list.objects must not become a silent zero."""
+        from endorlabs.core.exceptions import ServerError
+
+        client = Mock()
+        client.get = Mock(
+            return_value=Mock(
+                json=Mock(return_value={"list": {"objects": {"uuid": "x"}}})
+            )
+        )
+        ops = BaseResourceOperations(client, "test-resources", Mock)
+        with pytest.raises(ServerError, match=r"list\.objects must be an array"):
+            ops.count("tenant.ns")
+
+
+class TestIterGroupPages:
+    """Grouped pagination cursor guards."""
+
+    def test_repeated_next_page_id_stops(self) -> None:
+        client = Mock()
+        page = {
+            "group_response": {"groups": {"a": {"aggregation_count": {"count": 1}}}},
+            "list": {"response": {"next_page_id": "cursor-1"}},
+        }
+        client.get = Mock(return_value=Mock(json=Mock(return_value=page)))
+        ops = BaseResourceOperations(client, "test-resources", Mock)
+
+        pages = list(ops.iter_group_pages("tenant.ns", max_pages=10))
+
+        assert len(pages) == 2
+        assert client.get.call_count == 2
+
+    def test_max_pages_caps_group_loop(self) -> None:
+        client = Mock()
+        # Distinct cursors each call so only max_pages stops the loop.
+        cursors = iter(["c1", "c2", "c3", "c4"])
+
+        def _json() -> dict[str, object]:
+            return {
+                "group_response": {"groups": {}},
+                "list": {"response": {"next_page_id": next(cursors)}},
+            }
+
+        client.get = Mock(return_value=Mock(json=_json))
+        ops = BaseResourceOperations(client, "test-resources", Mock)
+
+        pages = list(ops.iter_group_pages("tenant.ns", max_pages=2))
+        assert len(pages) == 2
+        assert client.get.call_count == 2

@@ -10,7 +10,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -268,7 +268,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -378,12 +378,6 @@ class LicenseDependencyServiceCreateLicenseDependencyBody(BaseModel):
     """
     The specification of the license dependency.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant metadata of the license dependency.'
-    )
-    """
-    The tenant metadata of the license dependency.
-    """
     uuid: str | None = None
     """
     The UUID of the license dependency.
@@ -391,19 +385,13 @@ class LicenseDependencyServiceCreateLicenseDependencyBody(BaseModel):
 
 
 class Object(BaseModel):
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     The metadata of the license dependency.
     """
-    spec: V1LicenseDependencySpec | None = None
+    spec: V1LicenseDependencySpec
     """
     The specification of the license dependency.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant metadata of the license dependency.'
-    )
-    """
-    The tenant metadata of the license dependency.
     """
     uuid: str | None = None
     """

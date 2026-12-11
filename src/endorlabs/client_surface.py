@@ -163,6 +163,11 @@ class Client:
         self.close()
         return
 
+    def _whoami_result(self, **kwargs: Any) -> WhoamiResult:
+        """Build ``WhoamiResult`` with this client's default namespace as ``tenant``."""
+        kwargs.setdefault("tenant", self._default_namespace)
+        return WhoamiResult(**kwargs)
+
     def _whoami_from_user_info(self, user_info: dict[str, object]) -> WhoamiResult:
         """Build WhoamiResult from ``/v1/auth`` payload."""
         identity = identity_from_auth_payload(user_info)
@@ -179,7 +184,7 @@ class Client:
         auth_type: Literal["api-key", "browser"] | None = None
         if self._client is not None:
             auth_type = self._client.auth_type
-        return WhoamiResult(
+        return self._whoami_result(
             identity=identity,
             authentication_source=authentication_source,
             expiration_time=expiration_time,
@@ -198,7 +203,7 @@ class Client:
         auth_type: Literal["api-key", "browser"] | None = None
         if self._client is not None:
             auth_type = self._client.auth_type
-        return WhoamiResult(
+        return self._whoami_result(
             identity=None,
             expiration_time=expiration_time,
             expires_in_seconds=remaining,
@@ -215,7 +220,7 @@ class Client:
         if token_expires is None:
             return None
         remaining = expires_in_seconds(token_expires)
-        return WhoamiResult(
+        return self._whoami_result(
             identity=None,
             expiration_time=token_expires,
             expires_in_seconds=remaining,
@@ -285,7 +290,7 @@ class Client:
             identity = self._whoami_from_auth_policy_fallback(self._client.key)
 
         if session is not None:
-            return WhoamiResult(
+            return self._whoami_result(
                 identity=identity or session.identity,
                 authentication_source=session.authentication_source,
                 expiration_time=session.expiration_time,
@@ -297,9 +302,9 @@ class Client:
 
         if identity:
             auth_type: Literal["api-key", "browser"] | None = self._client.auth_type
-            return WhoamiResult(identity=identity, auth_type=auth_type)
+            return self._whoami_result(identity=identity, auth_type=auth_type)
 
-        return WhoamiResult(identity=None, auth_type=self._client.auth_type)
+        return self._whoami_result(identity=None, auth_type=self._client.auth_type)
 
     def wait_until(
         self,

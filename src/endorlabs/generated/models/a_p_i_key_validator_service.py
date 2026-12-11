@@ -10,7 +10,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -266,7 +266,7 @@ class Detail(BaseModel):
     """
 
 
-class GooglerpcStatus(BaseModel):
+class GoogleRpcStatus(BaseModel):
     """
     The `Status` type defines a logical error model that is suitable for
     different programming environments, including REST APIs and RPC APIs. It is
@@ -368,7 +368,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -495,5 +495,5 @@ class V1ValidateAPIKeyReq(BaseModel):
 
 
 class APIKeyValidatorService(BaseModel):
-    googlerpcStatus: GooglerpcStatus | None = None
+    googleRpcStatus: GoogleRpcStatus | None = None
     v1ValidateAPIKeyReq: V1ValidateAPIKeyReq | None = None

@@ -51,6 +51,14 @@ def test_extract_items_from_response_shapes(
     assert client._extract_items_from_response(payload) == expected
 
 
+def test_extract_items_from_response_rejects_non_list_objects() -> None:
+    from endorlabs.core.exceptions import ServerError
+
+    client = _client_for_helpers()
+    with pytest.raises(ServerError, match=r"list\.objects must be an array"):
+        client._extract_items_from_response({"list": {"objects": {"uuid": "x"}}})
+
+
 @pytest.mark.parametrize(
     ("payload", "expected"),
     [

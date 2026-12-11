@@ -26,8 +26,6 @@ TEST_LOG_LIST_MAX_ROWS = 100
 # ScanLogRequest / get_scan_result_logs: cap returned log lines in tests.
 TEST_SCAN_LOG_MAX_ENTRIES = 10
 
-# Optional debug tests that iterate namespaces (off by default in CI).
-TEST_LOG_DEBUG_MAX_NAMESPACES = 3
 # Single source for test namespace: use env ENDOR_NAMESPACE or this default.
 # Tests should use the `namespace` fixture (or this constant) instead of
 # hardcoding a default. See docs/contributing/integration-resource-tests.md

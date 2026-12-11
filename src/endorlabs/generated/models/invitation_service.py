@@ -18,7 +18,7 @@ class SpecInvitationState(StrEnum):
     INVITATION_STATE_EMAIL_FAILURE = 'INVITATION_STATE_EMAIL_FAILURE'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -257,7 +257,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -352,12 +352,6 @@ class InvitationServiceCreateInvitationBody(BaseModel):
     Metadata required for all objects.
     """
     spec: V1InvitationSpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Invitations can be issued per namespace.'
-    )
-    """
-    Invitations can be issued per namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the invitation.

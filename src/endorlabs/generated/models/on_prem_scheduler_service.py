@@ -46,7 +46,7 @@ class SpecSchedulerConfig(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -306,7 +306,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -446,10 +446,6 @@ class OnPremSchedulerServiceCreateOnPremSchedulerBody(BaseModel):
     """
     Spec is the internal specification of the object.
     """
-    tenant_meta: dict[str, Any] = Field(..., title='Contains the namespace.')
-    """
-    Contains the namespace.
-    """
     uuid: str | None = None
     """
     The UUID of the onprem scheduler.
@@ -457,17 +453,13 @@ class OnPremSchedulerServiceCreateOnPremSchedulerBody(BaseModel):
 
 
 class Object(BaseModel):
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
-    spec: V1OnPremSchedulerSpec | None = None
+    spec: V1OnPremSchedulerSpec
     """
     Spec is the internal specification of the object.
-    """
-    tenant_meta: dict[str, Any] | None = Field(None, title='Contains the namespace.')
-    """
-    Contains the namespace.
     """
     uuid: str | None = None
     """

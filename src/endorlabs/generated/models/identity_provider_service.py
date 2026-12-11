@@ -27,7 +27,7 @@ class IdentityProviderOIDCProvider(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -258,7 +258,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -440,12 +440,6 @@ class IdentityProviderServiceCreateIdentityProviderBody(BaseModel):
     Propagate indicates that the object should be visible in child namespaces.
     """
     spec: V1IdentityProviderSpec
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='IdentityProviders are associated with a tenant and namespace.'
-    )
-    """
-    IdentityProviders are associated with a tenant and namespace.
-    """
     uuid: str | None = None
     """
     The UUID of an identify provider.
@@ -457,7 +451,7 @@ class Object(BaseModel):
     Represents an identity provider.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -465,13 +459,7 @@ class Object(BaseModel):
     """
     Propagate indicates that the object should be visible in child namespaces.
     """
-    spec: V1IdentityProviderSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='IdentityProviders are associated with a tenant and namespace.'
-    )
-    """
-    IdentityProviders are associated with a tenant and namespace.
-    """
+    spec: V1IdentityProviderSpec
     uuid: str | None = None
     """
     The UUID of an identify provider.

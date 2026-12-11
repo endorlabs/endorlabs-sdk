@@ -5,8 +5,6 @@ is a special case - it's not standard CRUD, but a request-based API that
 returns logs in the response.
 """
 
-import os
-
 import pytest
 
 import endorlabs
@@ -18,7 +16,6 @@ from endorlabs.resources.scan_log_request import (
     ScanLogRequestSpecCreate,
 )
 from tests.conftest import (
-    TEST_LOG_DEBUG_MAX_NAMESPACES,
     TEST_LOG_LIST_MAX_PAGES,
     TEST_SCAN_LOG_MAX_ENTRIES,
 )
@@ -198,87 +195,3 @@ class TestScanLogRequest:
             "invalid" in exc_info.value.message.lower()
             or "uuid" in exc_info.value.message.lower()
         )
-
-    @pytest.mark.long
-    @pytest.mark.writes
-    def test_scan_log_request_per_namespace_debug(self) -> None:
-        """Per-namespace debug: list namespaces, then list scan results and try create.
-
-        Temporary/debug test to minimize scope and see which namespace works or fails.
-        Run: pytest tests/test_scan_log_request.py -v -s --log-cli-level=DEBUG
-        -k per_namespace_debug
-        """
-        import logging
-
-        if os.getenv("CI") or os.getenv("RUN_PER_NAMESPACE_DEBUG") != "1":
-            pytest.skip(
-                "Per-namespace debug test is disabled by default; "
-                "set RUN_PER_NAMESPACE_DEBUG=1 to run it"
-            )
-
-        logger = logging.getLogger(__name__)
-        logger.setLevel(logging.DEBUG)
-        print("\n=== PER-NAMESPACE SCAN LOG REQUEST DEBUG ===")
-
-        # Bounded namespace list (no traverse)
-        namespaces_list = self.endor_parent_client.Namespace.list(
-            list_params=bounded_log_list_params(),
-            max_pages=TEST_LOG_LIST_MAX_PAGES,
-        )
-        assert_bounded_log_rows(namespaces_list)
-        if not namespaces_list:
-            pytest.skip("No namespaces under parent (empty list)")
-        # Collect canonical namespace names (parent + children)
-        ns_names = set()
-        for ns_obj in namespaces_list:
-            if ns_obj.tenant_meta and ns_obj.tenant_meta.namespace:
-                ns_names.add(ns_obj.tenant_meta.namespace)
-        if not ns_names:
-            pytest.skip("No namespace paths in list response")
-        print(f"Namespaces to try: {sorted(ns_names)}")
-
-        for ns_canonical in sorted(ns_names)[:TEST_LOG_DEBUG_MAX_NAMESPACES]:
-            list_ok = False
-            create_ok = False
-            scan_result_uuid = None
-            try:
-                ns_client = endorlabs.Client(
-                    tenant=ns_canonical, api_client=self.client
-                )
-                results = ns_client.ScanResult.list(
-                    **project_scoped_list_kwargs(ns_client),
-                    list_params=bounded_log_list_params(),
-                    max_pages=TEST_LOG_LIST_MAX_PAGES,
-                )
-                assert_bounded_log_rows(results)
-                list_ok = True
-                if not results:
-                    print(f"  [{ns_canonical}] list_scan_results: ok, 0 results")
-                    continue
-                scan_result_uuid = results[0].uuid
-                payload = CreateScanLogRequestPayload(
-                    meta=ScanLogRequestMetaCreate(name="debug-per-ns-log-request"),
-                    spec=ScanLogRequestSpecCreate(
-                        max_entries=TEST_SCAN_LOG_MAX_ENTRIES,
-                        scan_result_uuid=scan_result_uuid,
-                    ),
-                )
-                ns_client.ScanLogRequest.create(payload)
-                create_ok = True
-                msg = (
-                    f"  [{ns_canonical}] list_scan_results: ok, "
-                    f"create_scan_log_request: ok (scan_result_uuid={scan_result_uuid})"
-                )
-                print(msg)
-            except Exception as e:
-                list_msg = "ok" if list_ok else "fail"
-                create_msg = "ok" if create_ok else f"fail: {type(e).__name__}: {e!s}"
-                print(
-                    f"  [{ns_canonical}] list_scan_results: {list_msg}, "
-                    f"create_scan_log_request: {create_msg}"
-                )
-                if scan_result_uuid:
-                    print(f"    scan_result_uuid={scan_result_uuid}")
-
-        # Test does not assert so it always "passes" — it is for triage/debug only
-        print("=== PER-NAMESPACE DEBUG DONE ===")

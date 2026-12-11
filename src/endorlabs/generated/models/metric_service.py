@@ -1223,7 +1223,7 @@ class ComponentItem(BaseModel):
     """
 
 
-class Endorv1Vulnerability(BaseModel):
+class EndorV1Vulnerability(BaseModel):
     """
     Vulnerability models information that can be extracted by analyzing CVEs.
     """
@@ -1303,7 +1303,7 @@ class Endorv1Vulnerability(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -2880,7 +2880,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -5178,7 +5178,7 @@ class V1NVDVulnerability(BaseModel):
 
 
 class SpecRaw(BaseModel):
-    endor_vulnerability: Endorv1Vulnerability | None = None
+    endor_vulnerability: EndorV1Vulnerability | None = None
     epss_record: SpecEPSSRecord | None = None
     kev_record: SpecKEVRecord | None = None
     nvd_vulnerability: V1NVDVulnerability | None = None
@@ -5375,7 +5375,7 @@ class V1MetricSpec(BaseModel):
     """
 
 
-class Endorv1Metric(BaseModel):
+class EndorV1Metric(BaseModel):
     """
     This contains the definition all metrics.
     """
@@ -5439,5 +5439,5 @@ class V1ListMetricsResponse(BaseModel):
 
 
 class MetricService(BaseModel):
-    endorv1Metric: Endorv1Metric | None = None
+    endorV1Metric: EndorV1Metric | None = None
     v1ListMetricsResponse: V1ListMetricsResponse | None = None

@@ -10,7 +10,7 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -206,7 +206,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -273,6 +273,13 @@ class V1VectorStoreDocument(BaseModel):
     """
     data is the data to upload to the vector store.
     """
+    embedding: list[float] | None = None
+    """
+    embedding is a vector the client computed for data with the store's
+    embedding model. When every document of an upload carries one, the server
+    stores them as given and makes no embedding call, so a client that brings
+    its own embedding endpoint keeps the content off the platform provider.
+    """
     metadata: dict[str, Any] | None = None
     """
     metadata is the metadata of the document.
@@ -300,6 +307,13 @@ class Match(BaseModel):
     """
     data is the data to upload to the vector store.
     """
+    embedding: list[float] | None = None
+    """
+    embedding is a vector the client computed for data with the store's
+    embedding model. When every document of an upload carries one, the server
+    stores them as given and makes no embedding call, so a client that brings
+    its own embedding endpoint keeps the content off the platform provider.
+    """
     metadata: dict[str, Any] | None = None
     """
     metadata is the metadata of the document.
@@ -326,6 +340,12 @@ class V1VectorStoreQuerySpec(BaseModel):
     query: str
     """
     query is the actual query string.
+    """
+    query_embedding: list[float] | None = None
+    """
+    query_embedding is a vector the client computed for query with the
+    store's embedding model. When set, the server searches with it and makes
+    no embedding call.
     """
     vector_store_uuid: str
     """

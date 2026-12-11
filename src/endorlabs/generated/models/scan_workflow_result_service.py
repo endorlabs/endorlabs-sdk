@@ -54,7 +54,7 @@ class ScanResultSpecStatus(StrEnum):
     STATUS_SKIPPED = 'STATUS_SKIPPED'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -432,7 +432,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -670,12 +670,6 @@ class ScanWorkflowResultServiceCreateScanWorkflowResultBody(BaseModel):
     """
     Scan Workflow Result specifications.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant to which the scan workflow result belongs.'
-    )
-    """
-    The tenant to which the scan workflow result belongs.
-    """
     uuid: str | None = None
     """
     The unique identifier of the scan workflow result.
@@ -687,23 +681,17 @@ class Object(BaseModel):
     ScanWorkflowResult corresponds to a workflow scan result.
     """
 
-    context: V1Context | None = None
+    context: V1Context
     """
     Contexts keep objects from different scans separated.
     """
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
-    spec: V1ScanWorkflowResultSpec | None = None
+    spec: V1ScanWorkflowResultSpec
     """
     Scan Workflow Result specifications.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='The tenant to which the scan workflow result belongs.'
-    )
-    """
-    The tenant to which the scan workflow result belongs.
     """
     uuid: str | None = None
     """

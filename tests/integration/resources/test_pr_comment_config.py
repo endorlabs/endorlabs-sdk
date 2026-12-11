@@ -8,6 +8,7 @@ from contextlib import suppress
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.resources.pr_comment_config import (
     CreatePRCommentConfigPayload,
     PlatformSource,
@@ -55,7 +56,7 @@ class TestPRCommentConfig:
 
         try:
             created = self.client.PRCommentConfig.create(payload)
-        except Exception as exc:
+        except PermissionDeniedError as exc:
             pytest.skip(
                 f"PRCommentConfig create not allowed in this environment: {exc}"
             )

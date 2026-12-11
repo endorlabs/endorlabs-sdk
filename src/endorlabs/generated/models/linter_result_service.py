@@ -28,6 +28,27 @@ class AIResultAILevel(StrEnum):
     AI_LEVEL_LOW = 'AI_LEVEL_LOW'
 
 
+class AIResultAIPriority(StrEnum):
+    """
+    How soon the finding should be fixed, as AI SAST validation ranks it.
+
+     - AI_PRIORITY_UNSPECIFIED: No priority is recorded for this finding.
+     - AI_PRIORITY_P0: Fix now. An unauthenticated or low-privileged remote attacker can, with no special
+    condition, run code, bypass authentication or authorization, or read or change the
+    data or secrets of other tenants or users.
+     - AI_PRIORITY_P1: Fix in the current release. A real attacker can reach it, but it needs
+    authentication, a victim action or a specific configuration, or the effect is limited.
+     - AI_PRIORITY_P2: Fix in the normal backlog. It is hard to reach, or the effect is minor.
+     - AI_PRIORITY_P3: Hardening or cleanup with no practical attack.
+    """
+
+    AI_PRIORITY_UNSPECIFIED = 'AI_PRIORITY_UNSPECIFIED'
+    AI_PRIORITY_P0 = 'AI_PRIORITY_P0'
+    AI_PRIORITY_P1 = 'AI_PRIORITY_P1'
+    AI_PRIORITY_P2 = 'AI_PRIORITY_P2'
+    AI_PRIORITY_P3 = 'AI_PRIORITY_P3'
+
+
 class EntryPoint(BaseModel):
     """
     An HTTP route that reaches the code a finding sits in.
@@ -69,6 +90,54 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_CI_RUN = 'CONTEXT_TYPE_CI_RUN'
     CONTEXT_TYPE_SBOM = 'CONTEXT_TYPE_SBOM'
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
+
+
+class CryptoAssetPropertiesAssetType(StrEnum):
+    """
+    The CycloneDX cryptographic asset type.
+
+     - ASSET_TYPE_UNSPECIFIED: The asset type is not set.
+     - ASSET_TYPE_ALGORITHM: An algorithm, such as AES-256-GCM or RSA-2048.
+     - ASSET_TYPE_PROTOCOL: A protocol, such as TLSv1.2.
+    """
+
+    ASSET_TYPE_UNSPECIFIED = 'ASSET_TYPE_UNSPECIFIED'
+    ASSET_TYPE_ALGORITHM = 'ASSET_TYPE_ALGORITHM'
+    ASSET_TYPE_PROTOCOL = 'ASSET_TYPE_PROTOCOL'
+
+
+class CryptoAssetPropertiesPrimitive(StrEnum):
+    """
+    The CycloneDX cryptographic primitive of an algorithm.
+
+     - PRIMITIVE_UNSPECIFIED: The primitive is not set, for example for a protocol.
+     - PRIMITIVE_UNKNOWN: The registry cannot tell the primitive, for example for an unresolved value.
+     - PRIMITIVE_BLOCK_CIPHER: A block cipher without authentication, such as AES-CBC.
+     - PRIMITIVE_STREAM_CIPHER: A stream cipher, such as ChaCha20.
+     - PRIMITIVE_AE: Authenticated encryption, such as AES-GCM.
+     - PRIMITIVE_HASH: A hash function, such as SHA-256.
+     - PRIMITIVE_MAC: A message authentication code, such as HMAC-SHA-256.
+     - PRIMITIVE_SIGNATURE: A digital signature, such as ECDSA.
+     - PRIMITIVE_PKE: Public-key encryption, such as RSA-OAEP.
+     - PRIMITIVE_KEM: A key encapsulation mechanism, such as ML-KEM.
+     - PRIMITIVE_KEY_AGREE: Key agreement, such as ECDH.
+     - PRIMITIVE_KDF: A key derivation function, such as PBKDF2.
+     - PRIMITIVE_OTHER: A primitive that fits none of the other values.
+    """
+
+    PRIMITIVE_UNSPECIFIED = 'PRIMITIVE_UNSPECIFIED'
+    PRIMITIVE_UNKNOWN = 'PRIMITIVE_UNKNOWN'
+    PRIMITIVE_BLOCK_CIPHER = 'PRIMITIVE_BLOCK_CIPHER'
+    PRIMITIVE_STREAM_CIPHER = 'PRIMITIVE_STREAM_CIPHER'
+    PRIMITIVE_AE = 'PRIMITIVE_AE'
+    PRIMITIVE_HASH = 'PRIMITIVE_HASH'
+    PRIMITIVE_MAC = 'PRIMITIVE_MAC'
+    PRIMITIVE_SIGNATURE = 'PRIMITIVE_SIGNATURE'
+    PRIMITIVE_PKE = 'PRIMITIVE_PKE'
+    PRIMITIVE_KEM = 'PRIMITIVE_KEM'
+    PRIMITIVE_KEY_AGREE = 'PRIMITIVE_KEY_AGREE'
+    PRIMITIVE_KDF = 'PRIMITIVE_KDF'
+    PRIMITIVE_OTHER = 'PRIMITIVE_OTHER'
 
 
 class LinterCorrectnessAnalysisCodeFix(BaseModel):
@@ -190,6 +259,7 @@ class SpecLinterResultOrigin(StrEnum):
      - LINTER_RESULT_ORIGIN_SAST_SCANNER: The SAST scanner reported this result.
      - LINTER_RESULT_ORIGIN_LLM_SCANNER: The LLM scanner reported this result.
      - LINTER_RESULT_ORIGIN_AI_SAST_SCANNER: The AI SAST scanner reported this result.
+     - LINTER_RESULT_ORIGIN_CRYPTO: The cryptography inventory scanner reported this result.
     """
 
     LINTER_RESULT_ORIGIN_UNSPECIFIED = 'LINTER_RESULT_ORIGIN_UNSPECIFIED'
@@ -198,9 +268,10 @@ class SpecLinterResultOrigin(StrEnum):
     LINTER_RESULT_ORIGIN_SAST_SCANNER = 'LINTER_RESULT_ORIGIN_SAST_SCANNER'
     LINTER_RESULT_ORIGIN_LLM_SCANNER = 'LINTER_RESULT_ORIGIN_LLM_SCANNER'
     LINTER_RESULT_ORIGIN_AI_SAST_SCANNER = 'LINTER_RESULT_ORIGIN_AI_SAST_SCANNER'
+    LINTER_RESULT_ORIGIN_CRYPTO = 'LINTER_RESULT_ORIGIN_CRYPTO'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -417,6 +488,28 @@ class V1CountResponse(BaseModel):
     """
     Number of objects matching the given list parameters.
     """
+
+
+class V1CryptoAssetPropertiesStatus(StrEnum):
+    """
+    The status of an asset. Statuses follow NIST SP 800-131A Rev. 2 and NIST IR 8547.
+
+     - STATUS_UNSPECIFIED: The status is not set.
+     - STATUS_UNKNOWN: The registry cannot tell, for example because the value was not resolved.
+     - STATUS_APPROVED: Acceptable for new use.
+     - STATUS_LEGACY: Allowed for existing use, not recommended for new use.
+     - STATUS_WEAK: Has a known practical weakness, or is below the minimum strength.
+     - STATUS_DISALLOWED: NIST disallows it.
+     - STATUS_QUANTUM_VULNERABLE: A cryptographically relevant quantum computer breaks it. Used only in status.
+    """
+
+    STATUS_UNSPECIFIED = 'STATUS_UNSPECIFIED'
+    STATUS_UNKNOWN = 'STATUS_UNKNOWN'
+    STATUS_APPROVED = 'STATUS_APPROVED'
+    STATUS_LEGACY = 'STATUS_LEGACY'
+    STATUS_WEAK = 'STATUS_WEAK'
+    STATUS_DISALLOWED = 'STATUS_DISALLOWED'
+    STATUS_QUANTUM_VULNERABLE = 'STATUS_QUANTUM_VULNERABLE'
 
 
 class V1DistributionFormatType(StrEnum):
@@ -651,6 +744,98 @@ class V1LinterCorrectnessAnalysis(BaseModel):
     """
 
 
+class CryptoAsset(BaseModel):
+    """
+    One cryptographic asset (an algorithm or a protocol) that the code uses. The
+    fields follow the CycloneDX 1.6 cryptoProperties object. The values come from
+    the algorithm registry; they never hold key material.
+    """
+
+    api: str | None = None
+    """
+    The API group that the rule matched, for example jca-cipher.
+    """
+    asset_type: CryptoAssetPropertiesAssetType | None = 'ASSET_TYPE_UNSPECIFIED'
+    """
+    The CycloneDX asset type.
+    """
+    classical_security_level: int | None = None
+    """
+    The classical security strength in bits, when known.
+    """
+    classical_status: V1CryptoAssetPropertiesStatus | None = 'STATUS_UNSPECIFIED'
+    """
+    The status without quantum considerations.
+    """
+    curve: str | None = None
+    """
+    The elliptic curve, for example P-256.
+    """
+    family: str | None = None
+    """
+    The algorithm or protocol family, for example AES, RSA or TLS.
+    """
+    hash: str | None = None
+    """
+    The hash that a signature, MAC or KDF uses, for example SHA-256.
+    """
+    key_size: int | None = None
+    """
+    The key size in bits, when known.
+    """
+    mode: str | None = None
+    """
+    The block cipher mode, for example GCM.
+    """
+    name: str | None = None
+    """
+    The canonical name, for example AES-256-GCM, RSA-2048 or TLSv1.2.
+    """
+    nist_quantum_security_level: int | None = None
+    """
+    The NIST post-quantum security category from 1 to 5, or 0 for a
+    quantum-vulnerable asset. Not set when unknown.
+    """
+    oid: str | None = None
+    """
+    The object identifier, when one applies.
+    """
+    padding: str | None = None
+    """
+    The padding scheme, for example OAEP.
+    """
+    primitive: CryptoAssetPropertiesPrimitive | None = 'PRIMITIVE_UNSPECIFIED'
+    """
+    The CycloneDX primitive of an algorithm.
+    """
+    protocol_version: str | None = None
+    """
+    The protocol version, for example 1.2.
+    """
+    quantum_vulnerable: bool | None = None
+    """
+    True when a cryptographically relevant quantum computer breaks the asset.
+    """
+    raw_value: str | None = None
+    """
+    The value as the rule captured it, for example "AES/GCM/NoPadding".
+    """
+    registry_version: str | None = None
+    """
+    The version of the algorithm registry that produced this record.
+    """
+    status: V1CryptoAssetPropertiesStatus | None = 'STATUS_UNSPECIFIED'
+    """
+    The combined status: weak or disallowed first, then quantum-vulnerable, then
+    the classical status.
+    """
+    unresolved_fields: list[str] | None = None
+    """
+    The captured fields that were not literal values, for example alg. A
+    non-empty list means the asset is only partly known.
+    """
+
+
 class LinterCorrectnessAnalyse(BaseModel):
     """
     LinterCorrectnessAnalysis represents an analysis of a linter result.
@@ -806,7 +991,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -1150,15 +1335,52 @@ class V1ValidationVerdict(StrEnum):
      - VALIDATION_VERDICT_TRUE_POSITIVE: Validation confirmed the finding.
      - VALIDATION_VERDICT_FALSE_POSITIVE: Validation refuted the finding.
      - VALIDATION_VERDICT_UNKNOWN: Validation could not determine whether the finding is real.
+     - VALIDATION_VERDICT_WEAK: Validation confirmed the weakness but found it low value, for example
+    hardening only or harm that reaches only the actor who triggers it.
+     - VALIDATION_VERDICT_DUPLICATE: Validation found the same root flaw as another finding and folded this
+    finding into that one.
     """
 
     VALIDATION_VERDICT_UNSPECIFIED = 'VALIDATION_VERDICT_UNSPECIFIED'
     VALIDATION_VERDICT_TRUE_POSITIVE = 'VALIDATION_VERDICT_TRUE_POSITIVE'
     VALIDATION_VERDICT_FALSE_POSITIVE = 'VALIDATION_VERDICT_FALSE_POSITIVE'
     VALIDATION_VERDICT_UNKNOWN = 'VALIDATION_VERDICT_UNKNOWN'
+    VALIDATION_VERDICT_WEAK = 'VALIDATION_VERDICT_WEAK'
+    VALIDATION_VERDICT_DUPLICATE = 'VALIDATION_VERDICT_DUPLICATE'
 
 
 class DataflowItem(BaseModel):
+    description: str | None = None
+    """
+    Human-readable description of what happens at this dataflow step.
+    """
+    end_column: int | None = Field(None, title='Ending column number in the file')
+    end_line: int | None = Field(None, title='Ending line number in the file')
+    function_name: str | None = None
+    """
+    The name of the function for this location if available.
+    """
+    relative_path: str | None = None
+    """
+    The relative path to the file where the issue was found.
+    """
+    scm_link: str | None = None
+    """
+    Permalink to this location in the SCM (GitHub/GitLab/Azure/Bitbucket). Displayed in the UI.
+    """
+    snippet: str | None = None
+    """
+    Code snippet containing the issue.
+    """
+    start_column: int | None = Field(None, title='Starting column number in the file')
+    start_line: int | None = Field(None, title='Starting line number in the file')
+    type: V1LocationType | None = 'LOCATION_TYPE_UNSPECIFIED'
+    """
+    The type of the location.
+    """
+
+
+class RelatedLocation(BaseModel):
     description: str | None = None
     """
     Human-readable description of what happens at this dataflow step.
@@ -1293,6 +1515,98 @@ class V1AISASTContextRegion(BaseModel):
     delimit the hashed source. Regions are not always whole functions (e.g. a
     dataflow step); when the region is or sits inside a function,
     function_name carries its fully qualified name.
+    """
+
+
+class V1CryptoAssetProperties(BaseModel):
+    """
+    One cryptographic asset (an algorithm or a protocol) that the code uses. The
+    fields follow the CycloneDX 1.6 cryptoProperties object. The values come from
+    the algorithm registry; they never hold key material.
+    """
+
+    api: str | None = None
+    """
+    The API group that the rule matched, for example jca-cipher.
+    """
+    asset_type: CryptoAssetPropertiesAssetType | None = 'ASSET_TYPE_UNSPECIFIED'
+    """
+    The CycloneDX asset type.
+    """
+    classical_security_level: int | None = None
+    """
+    The classical security strength in bits, when known.
+    """
+    classical_status: V1CryptoAssetPropertiesStatus | None = 'STATUS_UNSPECIFIED'
+    """
+    The status without quantum considerations.
+    """
+    curve: str | None = None
+    """
+    The elliptic curve, for example P-256.
+    """
+    family: str | None = None
+    """
+    The algorithm or protocol family, for example AES, RSA or TLS.
+    """
+    hash: str | None = None
+    """
+    The hash that a signature, MAC or KDF uses, for example SHA-256.
+    """
+    key_size: int | None = None
+    """
+    The key size in bits, when known.
+    """
+    mode: str | None = None
+    """
+    The block cipher mode, for example GCM.
+    """
+    name: str | None = None
+    """
+    The canonical name, for example AES-256-GCM, RSA-2048 or TLSv1.2.
+    """
+    nist_quantum_security_level: int | None = None
+    """
+    The NIST post-quantum security category from 1 to 5, or 0 for a
+    quantum-vulnerable asset. Not set when unknown.
+    """
+    oid: str | None = None
+    """
+    The object identifier, when one applies.
+    """
+    padding: str | None = None
+    """
+    The padding scheme, for example OAEP.
+    """
+    primitive: CryptoAssetPropertiesPrimitive | None = 'PRIMITIVE_UNSPECIFIED'
+    """
+    The CycloneDX primitive of an algorithm.
+    """
+    protocol_version: str | None = None
+    """
+    The protocol version, for example 1.2.
+    """
+    quantum_vulnerable: bool | None = None
+    """
+    True when a cryptographically relevant quantum computer breaks the asset.
+    """
+    raw_value: str | None = None
+    """
+    The value as the rule captured it, for example "AES/GCM/NoPadding".
+    """
+    registry_version: str | None = None
+    """
+    The version of the algorithm registry that produced this record.
+    """
+    status: V1CryptoAssetPropertiesStatus | None = 'STATUS_UNSPECIFIED'
+    """
+    The combined status: weak or disallowed first, then quantum-vulnerable, then
+    the classical status.
+    """
+    unresolved_fields: list[str] | None = None
+    """
+    The captured fields that were not literal values, for example alg. A
+    non-empty list means the asset is only partly known.
     """
 
 
@@ -1833,11 +2147,21 @@ class AIResultSAST(BaseModel):
     """
     The main location of the vulnerability.
     """
+    priority: AIResultAIPriority | None = 'AI_PRIORITY_UNSPECIFIED'
+    """
+    The priority AI SAST validation gave the finding. Unset for findings
+    recorded before priority tracking or not validated.
+    """
     refresh_attempts: int | None = None
     """
     Consecutive inconclusive scheduled-refresh attempts (agent error or
     UNKNOWN verdict); at the retry cap the refresh re-baselines last_scan
     instead of retrying forever. Reset on a definitive verdict.
+    """
+    related_locations: list[RelatedLocation] | None = None
+    """
+    Other locations of the same root flaw. Each location is a duplicate
+    finding that the validation folded into this one.
     """
     remediation: str | None = None
     """
@@ -2112,6 +2436,12 @@ class V1LinterResult(BaseModel):
 class V1LinterResultSpec(BaseModel):
     ai_result: V1AIResult | None = None
     aisast: V1AISastSummary | None = None
+    crypto_assets: list[CryptoAsset] | None = None
+    """
+    The cryptographic assets that a cryptography inventory result names. Most
+    results name one asset. A list of protocols names one asset per protocol.
+    Set only when the origin is LINTER_RESULT_ORIGIN_CRYPTO.
+    """
     distribution_format: V1DistributionFormatType | None = (
         'DISTRIBUTION_FORMAT_TYPE_UNSPECIFIED'
     )

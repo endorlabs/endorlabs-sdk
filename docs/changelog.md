@@ -8,11 +8,46 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
+  namespace (`NotFoundError` / `AmbiguousError`). Prefer over
+  `search_by_name(...)[0]` for write targets.
+- `RouteResult.first()` and `RouteResult.exactly_one()`; `.single` deprecated.
+- `FacadeDescription.route_selection` exposes relationship selection bases
+  (e.g. context vs UUID vs package-match).
+- `Client.VectorStoreQuery.create()` accepts `query_embedding` for a precomputed
+  query vector (`list[float]`). Flat `query_embedding=` merges into an existing
+  `spec=`; invalid types raise before transport.
+
 ### Changed
+
+- Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
+  JS; respects `prefers-reduced-motion`) instead of a static forest raster.
+- README quick start uses a known project UUID + `Finding.list_by_project` in the
+  owning namespace; rescan/first-match examples moved to the scan-results guide.
+- Shipped agent entry (`INDEX.md` / wheel `AGENTS.md`) uses a task index instead
+  of requiring a full `bootstrap_paths` read before `Client()`.
+- Repo-root `AGENTS.md` is contributor-focused; consumers use the wheel guide.
+- `WhoamiResult` field order is `identity`, `authentication_source`, then
+  `tenant` so `WhoamiResult("alice", "github")` still binds the IdP source.
 
 ### Fixed
 
+- Raise optional `igraph` floor to `>=0.11.8` so lowest-direct CI on Python 3.13
+  does not resolve the broken `0.11.6` wheel (`Graph.degree` SystemError).
+- `promote_create_kwargs` / `VectorStoreQuery.create`: flat `spec_fields` merge
+  into an existing `spec=` (no silent drop); `query_embedding` must be
+  `list[float]`.
+- List/count parsers raise on malformed `list.objects` (non-array) instead of
+  reporting a complete empty page or a silent `0` count.
+- Grouped list pagination reuses list cursor guards (repeated `next_page_id`
+  stops; honor `max_pages`).
+- Concurrent `list(traverse=True)` dedupes namespace names before fan-out.
+
 ### Breaking
+
+- `PackageManager.create(..., tenant_meta=…)` is rejected (`TypeError`). The
+  create body no longer accepts `tenant_meta` (OpenAPI). Pass `namespace=` (or
+  set `Client(tenant=…)`) for the wire namespace instead.
 
 ## 0.7.6
 

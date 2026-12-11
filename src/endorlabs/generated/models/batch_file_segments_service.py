@@ -37,7 +37,7 @@ class ContextContextType(StrEnum):
     CONTEXT_TYPE_REF = 'CONTEXT_TYPE_REF'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -307,7 +307,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -520,12 +520,6 @@ class BatchFileSegmentsServiceCreateBatchFileSegmentsBody(BaseModel):
     spec: V1BatchFileSegmentsSpec | None = None
     """
     Resource kind specific data.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Namespace of the file segments.'
-    )
-    """
-    Namespace of the file segments.
     """
     uuid: str | None = None
 

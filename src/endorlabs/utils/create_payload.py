@@ -22,8 +22,10 @@ def promote_create_kwargs(
 ) -> dict[str, Any]:
     """Promote flat kwargs into ``meta`` / ``spec`` for create payload builders.
 
-    If ``spec`` is already provided, flat ``spec_fields`` keys are not merged from
-    the top level. Unknown keys after promotion raise ``TypeError``.
+    Flat ``spec_fields`` merge into ``spec`` even when ``spec=`` is already a
+    dict (raise ``TypeError`` on key conflict). Orphan top-level ``spec_fields``
+    are never left on the result. Unknown keys after promotion raise
+    ``TypeError``.
     """
     if "payload" in payload_kwargs:
         return dict(payload_kwargs)
@@ -31,13 +33,38 @@ def promote_create_kwargs(
     result = dict(payload_kwargs)
     aliases = dict(meta_flat_aliases or {})
 
-    if "spec" not in result:
-        spec: dict[str, Any] = {}
-        for field in spec_fields:
-            if field in result:
-                spec[field] = result.pop(field)
-        if spec:
-            result["spec"] = spec
+    flat_spec: dict[str, Any] = {}
+    for field in spec_fields:
+        if field in result:
+            flat_spec[field] = result.pop(field)
+
+    existing_spec = result.get("spec")
+    if flat_spec:
+        if existing_spec is None:
+            result["spec"] = flat_spec
+        else:
+            if isinstance(existing_spec, BaseModel):
+                merged_spec = existing_spec.model_dump(exclude_none=False)
+            elif isinstance(existing_spec, Mapping):
+                merged_spec = dict(existing_spec)
+            else:
+                raise TypeError(
+                    f"Invalid create kwargs for {resource_label}: cannot merge "
+                    f"flat spec fields {sorted(flat_spec)} into non-mapping spec=."
+                )
+            conflicts = sorted(
+                key
+                for key in flat_spec
+                if key in merged_spec and merged_spec[key] is not None
+            )
+            if conflicts:
+                raise TypeError(
+                    f"Conflicting create kwargs for {resource_label}: "
+                    f"flat keys {conflicts} also present in spec=. "
+                    "Pass the field once (flat or inside spec=)."
+                )
+            merged_spec.update(flat_spec)
+            result["spec"] = merged_spec
 
     if "meta" not in result:
         meta: dict[str, Any] = {}
@@ -60,7 +87,7 @@ def promote_create_kwargs(
             meta_value.setdefault("name", meta_name_default)
             result["meta"] = meta_value
 
-    allowed = set(spec_fields) | set(aliases) | {"meta", "spec"}
+    allowed = set(aliases) | {"meta", "spec"}
     unknown = sorted(
         key
         for key in result
@@ -69,7 +96,8 @@ def promote_create_kwargs(
     if unknown:
         raise TypeError(
             f"Invalid create kwargs for {resource_label}: {unknown}. "
-            f"Allowed flat keys: {sorted(allowed | set(RESERVED_CREATE_KWARGS))}. "
+            f"Allowed flat keys: "
+            f"{sorted(set(spec_fields) | allowed | set(RESERVED_CREATE_KWARGS))}. "
             "Use payload= or spec= for full control."
         )
     return result

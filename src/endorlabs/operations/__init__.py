@@ -864,6 +864,19 @@ class BaseResourceOperations[T: BaseModel]:
             if raw_count is not None:
                 return int(raw_count)
             list_block = nested_dict(data, "list")
+            if "objects" in list_block and not isinstance(
+                list_block.get("objects"), list
+            ):
+                from ..core.exceptions import ServerError
+
+                raise ServerError(
+                    message=(
+                        "Malformed count response: list.objects must be an "
+                        f"array, got {type(list_block.get('objects')).__name__}."
+                    ),
+                    operation="count",
+                    namespace=tenant_meta_namespace,
+                )
             response_meta = nested_dict(list_block, "response")
             total = response_meta.get("total")
             if total is not None:
@@ -871,6 +884,20 @@ class BaseResourceOperations[T: BaseModel]:
             total_top = data.get("total")
             if total_top is not None:
                 return int(total_top)
+            # Explicit empty list page without totals → zero matches.
+            if isinstance(list_block.get("objects"), list):
+                return 0
+            if count_response or list_block or "total" in data:
+                from ..core.exceptions import ServerError
+
+                raise ServerError(
+                    message=(
+                        "Malformed count response: missing count_response.count "
+                        "and list.response.total."
+                    ),
+                    operation="count",
+                    namespace=tenant_meta_namespace,
+                )
             return 0
 
         except EndorAPIError:
@@ -899,16 +926,39 @@ class BaseResourceOperations[T: BaseModel]:
         max_pages: int | None = None,
         **kwargs: Any,
     ) -> Iterator[dict[str, Any]]:
-        """Yield raw API JSON pages that contain ``group_response``."""
+        """Yield raw API JSON pages that contain ``group_response``.
+
+        Applies the same repeated-cursor and ``max_pages`` guards as ordinary
+        list pagination so a sticky ``next_page_id`` cannot inflate buckets.
+        """
         ns = validate_namespace(tenant_meta_namespace)
         url = f"v1/namespaces/{ns}/{self.resource_name}"
         params = self._build_params(list_params, **kwargs)
         page_id: str | None = None
         pages = 0
+        seen_cursors: set[str] = set()
 
         while True:
             if max_pages is not None and pages >= max_pages:
+                self.logger.warning(
+                    "Reached max_pages limit (%s) for grouped %s in %s.",
+                    max_pages,
+                    self.resource_name,
+                    tenant_meta_namespace,
+                )
                 break
+            if page_id is not None:
+                cursor_key = f"id:{page_id}"
+                if cursor_key in seen_cursors:
+                    self.logger.warning(
+                        "Repeated grouped pagination cursor %s for %s in %s; "
+                        "stopping to avoid loop.",
+                        cursor_key,
+                        self.resource_name,
+                        tenant_meta_namespace,
+                    )
+                    break
+                seen_cursors.add(cursor_key)
             request_params = dict(params)
             if page_id:
                 from .pagination import raise_if_page_id_with_sort

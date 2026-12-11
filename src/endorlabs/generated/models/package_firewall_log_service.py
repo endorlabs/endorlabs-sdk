@@ -24,7 +24,7 @@ class SpecCVSSSeverityLevel(StrEnum):
     CVSS_SEVERITY_LEVEL_CRITICAL = 'CVSS_SEVERITY_LEVEL_CRITICAL'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -326,7 +326,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -498,6 +498,25 @@ class PackageFirewallLogFilteredVersion(BaseModel):
     during a package curation event.
     """
 
+    cvss_severity_level: SpecCVSSSeverityLevel | None = (
+        'CVSS_SEVERITY_LEVEL_UNSPECIFIED'
+    )
+    """
+    CVSS severity level of that vulnerability at suppression time (populated when
+    reason = CVSS_SEVERITY_DETECTED).
+    """
+    cvss_severity_threshold: SpecCVSSSeverityLevel | None = (
+        'CVSS_SEVERITY_LEVEL_UNSPECIFIED'
+    )
+    """
+    Configured minimum CVSS severity threshold, snapshotted from the firewall policy at
+    suppression time (populated when reason = CVSS_SEVERITY_DETECTED).
+    """
+    cvss_vuln_uuid: str | None = None
+    """
+    UUID of the Vuln object for the highest-severity vulnerability that curated this version
+    (populated when reason = CVSS_SEVERITY_DETECTED).
+    """
     malware_uuid: str | None = None
     """
     UUID of detected malware (populated when reason = MALWARE_DETECTED).
@@ -541,6 +560,25 @@ class FilteredVersion(BaseModel):
     during a package curation event.
     """
 
+    cvss_severity_level: SpecCVSSSeverityLevel | None = (
+        'CVSS_SEVERITY_LEVEL_UNSPECIFIED'
+    )
+    """
+    CVSS severity level of that vulnerability at suppression time (populated when
+    reason = CVSS_SEVERITY_DETECTED).
+    """
+    cvss_severity_threshold: SpecCVSSSeverityLevel | None = (
+        'CVSS_SEVERITY_LEVEL_UNSPECIFIED'
+    )
+    """
+    Configured minimum CVSS severity threshold, snapshotted from the firewall policy at
+    suppression time (populated when reason = CVSS_SEVERITY_DETECTED).
+    """
+    cvss_vuln_uuid: str | None = None
+    """
+    UUID of the Vuln object for the highest-severity vulnerability that curated this version
+    (populated when reason = CVSS_SEVERITY_DETECTED).
+    """
     malware_uuid: str | None = None
     """
     UUID of detected malware (populated when reason = MALWARE_DETECTED).
@@ -648,6 +686,10 @@ class V1PackageFirewallLogSpec(BaseModel):
     package_name: str
     """
     Name of the blocked package.
+    """
+    package_purl: str | None = None
+    """
+    Canonical purl of the package, with no version when the request had none, and unset when no purl can be built.
     """
     package_version: str | None = None
     """

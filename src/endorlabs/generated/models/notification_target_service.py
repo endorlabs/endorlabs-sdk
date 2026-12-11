@@ -151,7 +151,7 @@ class WebhookConfigWebhookHeader(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -509,7 +509,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -665,6 +665,9 @@ class V1WebhookConfig(BaseModel):
     disable_hmac: bool | None = None
     hmac_shared_secret: str | None = None
     url: str
+    """
+    An update cannot change this URL. Create a new notification target to use a different URL.
+    """
 
 
 class V1WebhookTemplate(BaseModel):
@@ -837,12 +840,6 @@ class NotificationTargetServiceCreateNotificationTargetBody(BaseModel):
     """
     The project specification.
     """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Notification Targets are associated with a tenant.'
-    )
-    """
-    Notification Targets are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the notification target.
@@ -854,7 +851,7 @@ class Object(BaseModel):
     Indicates actions taken when a corresponding notification is raised.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
@@ -862,15 +859,9 @@ class Object(BaseModel):
     """
     Indicates whether the object should be visible in the child namespaces or not.
     """
-    spec: V1NotificationTargetSpec | None = None
+    spec: V1NotificationTargetSpec
     """
     The project specification.
-    """
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Notification Targets are associated with a tenant.'
-    )
-    """
-    Notification Targets are associated with a tenant.
     """
     uuid: str | None = None
     """

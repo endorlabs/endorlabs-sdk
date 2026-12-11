@@ -23,7 +23,8 @@ permissions:
 
 env:
   PYTHON_VERSION: "3.13"
-  UV_VERSION: "0.13.6"
+  UV_VERSION: "0.13.13"
+  UV_EXCLUDE_NEWER: "48 hours"
 
 jobs:
   build:

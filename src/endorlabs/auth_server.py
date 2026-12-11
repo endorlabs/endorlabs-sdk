@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import mimetypes
 import os
 import secrets
 import time
@@ -38,6 +39,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from importlib import resources
 from typing import Any, cast, override
 from urllib.parse import parse_qs, urlencode, urlparse, urlsplit, urlunsplit
 from webbrowser import get as get_browser
@@ -134,7 +136,158 @@ def _resolve_auth_type_label(
     return method_label
 
 
-# HTML template; long attribute lines are intentional (noqa on block via per-line).
+# Atmosphere for localhost OAuth pages: procedural canvas forest (marketing
+# CTA ``Vt`` / ``.em-forest-cv`` port). Optional soft-noise raster kept for
+# future overlays — not referenced by default CSS.
+_AUTH_ASSET_NAMES = frozenset({"auth-noise.webp"})
+_AUTH_ASSET_PREFIX = "/auth-assets/"
+
+# Shared chrome for localhost auth pages (public-site design language).
+# Colors follow ``prefers-color-scheme`` so OS dark mode is inherited.
+_AUTH_PAGE_CSS = """
+:root {
+  color-scheme: light dark;
+  --ink: #040404;
+  --muted: #6b6c70;
+  --muted-soft: #8a8b90;
+  --page: #f7f7f9;
+  --card: #ffffff;
+  --border: #e0e1e5;
+  --chip-bg: color-mix(in srgb, var(--mint) 22%, white);
+  --shadow: 0 8px 28px rgba(4, 4, 4, 0.06);
+  --mint: #1aed76;
+  --mint-hover: #17d66b;
+  --lavender: #d2c0ff;
+  --radius: 8px;
+  --font: Inter, system-ui, sans-serif;
+  --page-base: #f7f7f9;
+  --forest-hot: 15,143,72;
+  --forest-cool: 90,110,105;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f7f7f9;
+    --muted: #b4b4bc;
+    --muted-soft: #8a8b90;
+    --page: #121213;
+    --card: #1a1a1c;
+    --border: #3d3e40;
+    --chip-bg: color-mix(in srgb, var(--mint) 18%, #121213);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --page-base: #040404;
+    --forest-hot: 26,237,118;
+    --forest-cool: 170,190,182;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: flex; align-items: center;
+  justify-content: center; padding: 1.5rem; position: relative;
+  overflow: hidden;
+  font-family: var(--font); color: var(--ink);
+  background-color: var(--page-base);
+}
+.forest-layer {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: min(340px, 42vh); pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 45%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 45%, #000 100%);
+  opacity: 0.9;
+}
+.forest-layer canvas.forest-cv {
+  width: 100%; height: 100%; display: block;
+}
+.card {
+  position: relative; z-index: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem; max-width: 28rem; width: 100%;
+  box-shadow: var(--shadow);
+}
+.brand {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; margin: 0 0 0.75rem; color: var(--ink);
+}
+h1 {
+  font-size: 1.35rem; font-weight: 500; letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+}
+.sub {
+  color: var(--muted); margin: 0 0 1.25rem;
+  line-height: 1.45; font-size: 0.95rem;
+}
+.sub code {
+  font-size: 0.85em; background: var(--page); border: 1px solid var(--border);
+  border-radius: 4px; padding: 0.1rem 0.35rem;
+}
+.chip {
+  display: inline-block; margin: 0 0 1rem; padding: 0.25rem 0.65rem;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+  background: var(--chip-bg);
+  border: 1px solid color-mix(in srgb, var(--mint) 55%, var(--border));
+  color: var(--ink);
+}
+.stack { display: flex; flex-direction: column; gap: 0.5rem; }
+button, .btn {
+  display: block; width: 100%; padding: 0.75rem 1rem; border-radius: var(--radius);
+  font-family: var(--font); font-size: 0.95rem; font-weight: 500;
+  cursor: pointer; text-align: center; text-decoration: none;
+  border: 1px solid transparent; transition: background 0.15s, border-color 0.15s;
+}
+button.secondary, .btn.secondary {
+  background: var(--ink); color: var(--page); border-color: var(--ink);
+}
+button.secondary:hover, .btn.secondary:hover {
+  filter: brightness(1.08);
+}
+button.primary, .btn.primary {
+  background: var(--mint); color: #040404; border-color: var(--mint);
+}
+button.primary:hover, .btn.primary:hover { background: var(--mint-hover); }
+button.ghost {
+  background: var(--card); color: var(--ink); border-color: var(--border);
+  text-align: left;
+}
+button.ghost:hover { border-color: var(--ink); }
+input {
+  width: 100%; padding: 0.7rem 0.85rem; margin: 0 0 0.5rem;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--page); color: var(--ink); font-family: var(--font);
+  font-size: 0.95rem;
+}
+input:focus {
+  outline: 2px solid color-mix(in srgb, var(--lavender) 70%, var(--mint));
+  outline-offset: 1px;
+}
+.hidden { display: none; }
+.panel {
+  margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border);
+}
+dl {
+  margin: 0 0 1.5rem; display: grid;
+  grid-template-columns: auto 1fr; gap: 0.45rem 1rem; font-size: 0.92rem;
+}
+dt { color: var(--muted-soft); font-weight: 500; }
+dd { margin: 0; word-break: break-word; }
+.note {
+  color: var(--muted-soft); font-size: 0.82rem;
+  margin: 1rem 0 0; line-height: 1.4;
+}
+"""
+
+
+# Procedural glyph forest (marketing CTA canvas port; reduced-motion safe).
+def _auth_forest_js() -> str:
+    """Return the procedural forest canvas script (marketing CTA port)."""
+    try:
+        root = resources.files("endorlabs.auth_assets")
+        return (root / "forest-canvas.js").read_text(encoding="utf-8")
+    except (FileNotFoundError, OSError, TypeError, ValueError):
+        return ""
+
+
+# HTML templates; long attribute lines are intentional (noqa on block via per-line).
 _AUTH_SELECTOR_HTML = """\
 <!DOCTYPE html>
 <html lang="en">
@@ -143,52 +296,45 @@ _AUTH_SELECTOR_HTML = """\
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Select Authentication Method</title>
   <style>
-    body {{
-      font-family: system-ui, sans-serif; background: #0a0a0a; color: #fff;
-      min-height: 100vh; display: flex; align-items: center;
-      justify-content: center;
-    }}
-    .box {{
-      background: #1a1a1a; border-radius: 12px; padding: 2rem;
-      max-width: 28rem; width: 100%; border: 1px solid #333;
-    }}
-    h1 {{ font-size: 1.25rem; margin: 0 0 1rem; color: #00eb91; }}
-    p {{ color: #aaa; margin: 0 0 1.25rem; }}
-    button, .row {{
-      display: block; width: 100%; margin: 0.5rem 0; padding: 0.75rem 1rem;
-      border-radius: 8px; border: 1px solid #444; background: #2a2a2a;
-      color: #fff; font-size: 1rem; cursor: pointer; text-align: left;
-    }}
-    button:hover {{ border-color: #00eb91; }}
-    input {{
-      width: 100%; padding: 0.6rem; margin: 0.4rem 0; border-radius: 6px;
-      border: 1px solid #444; background: #111; color: #fff;
-      box-sizing: border-box;
-    }}
-    .hidden {{ display: none; }}
+{css}
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>Endor Labs</h1>
-    <p>Choose how to authenticate (same flow as <code>endorctl init</code>).</p>
-    <button type="button" onclick="openAuth('google')">Continue with Google</button>
-    <button type="button" onclick="openAuth('github')">Continue with GitHub</button>
-    <button type="button" onclick="openAuth('gitlab')">Continue with GitLab</button>
-    <button type="button" onclick="openAuth('azureadv2')">
-      Continue with Microsoft
-    </button>
-    <button type="button" onclick="show('emailForm')">Continue with Email</button>
-    <button type="button" onclick="show('ssoForm')">Continue with SSO</button>
-    <div id="emailForm" class="hidden">
+  <div class="card">
+    <p class="brand">Endor Labs</p>
+    <h1>Sign in</h1>
+    <p class="sub">
+      Choose how to authenticate (same flow as <code>endorctl init</code>).
+    </p>
+    <div class="stack">
+      <button type="button" class="ghost" onclick="openAuth('google')">
+        Continue with Google
+      </button>
+      <button type="button" class="ghost" onclick="openAuth('github')">
+        Continue with GitHub
+      </button>
+      <button type="button" class="ghost" onclick="openAuth('gitlab')">
+        Continue with GitLab
+      </button>
+      <button type="button" class="ghost" onclick="openAuth('azureadv2')">
+        Continue with Microsoft
+      </button>
+      <button type="button" class="secondary" onclick="show('emailForm')">
+        Continue with Email
+      </button>
+      <button type="button" class="secondary" onclick="show('ssoForm')">
+        Continue with SSO
+      </button>
+    </div>
+    <div id="emailForm" class="panel hidden">
       <input id="emailInput" type="email" placeholder="Email address"
              autocomplete="email"/>
-      <button type="button" onclick="openEmail()">Continue</button>
+      <button type="button" class="primary" onclick="openEmail()">Continue</button>
     </div>
-    <div id="ssoForm" class="hidden">
+    <div id="ssoForm" class="panel hidden">
       <input id="tenantInput" type="text" placeholder="Tenant name"
              autocomplete="off"/>
-      <button type="button" onclick="openSSO()">Continue</button>
+      <button type="button" class="primary" onclick="openSSO()">Continue</button>
     </div>
   </div>
   <script>
@@ -214,6 +360,9 @@ _AUTH_SELECTOR_HTML = """\
         + '&redirect=cli';
     }}
   </script>
+  <script>
+{forest_js}
+  </script>
 </body>
 </html>
 """
@@ -221,7 +370,47 @@ _AUTH_SELECTOR_HTML = """\
 
 def _auth_selector_page(environment: str) -> bytes:
     api_base = f"https://api.{environment}"
-    return _AUTH_SELECTOR_HTML.format(api_base=api_base).encode("utf-8")
+    return _AUTH_SELECTOR_HTML.format(
+        css=_AUTH_PAGE_CSS,
+        api_base=api_base,
+        forest_js=_auth_forest_js(),
+    ).encode("utf-8")
+
+
+def _auth_asset_bytes(name: str) -> bytes | None:
+    """Load a whitelisted vendored auth background asset, or ``None``."""
+    if name not in _AUTH_ASSET_NAMES:
+        return None
+    try:
+        root = resources.files("endorlabs.auth_assets")
+        return (root / name).read_bytes()
+    except (FileNotFoundError, OSError, TypeError, ValueError):
+        return None
+
+
+def _content_type_for_auth_asset(name: str) -> str:
+    guessed, _ = mimetypes.guess_type(name)
+    return guessed or "application/octet-stream"
+
+
+def _write_auth_asset_response(handler: BaseHTTPRequestHandler, path: str) -> bool:
+    """Serve a vendored ``/auth-assets/…`` file. Return True when handled."""
+    if not path.startswith(_AUTH_ASSET_PREFIX):
+        return False
+    asset_name = path[len(_AUTH_ASSET_PREFIX) :]
+    payload = _auth_asset_bytes(asset_name)
+    if payload is None:
+        handler.send_response(404)
+        handler.end_headers()
+        return True
+    handler.send_response(200)
+    handler.send_header("Content-Type", _content_type_for_auth_asset(asset_name))
+    handler.send_header("Cache-Control", "public, max-age=86400")
+    handler.send_header("Content-Length", str(len(payload)))
+    handler.end_headers()
+    with contextlib.suppress(Exception):
+        _ = handler.wfile.write(payload)
+    return True
 
 
 @dataclass(frozen=True)
@@ -233,12 +422,14 @@ class CallbackSessionSummary:
     expiration_time: str | None = None
     expires_in_label: str | None = None
     tenant_count: int | None = None
+    namespace: str | None = None
 
 
 def session_summary_from_auth_payload(
     payload: dict[str, object],
     *,
     now: datetime | None = None,
+    namespace: str | None = None,
 ) -> CallbackSessionSummary:
     """Extract display fields from a ``GET /v1/auth`` JSON body."""
     identity = identity_from_auth_payload(payload)
@@ -270,6 +461,7 @@ def session_summary_from_auth_payload(
         expiration_time=expiration_display,
         expires_in_label=expires_in_label,
         tenant_count=tenant_count,
+        namespace=namespace,
     )
 
 
@@ -335,39 +527,22 @@ _SUCCESS_PAGE_HTML = """\
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Authentication Successful</title>
   <style>
-    body {{
-      font-family: system-ui, sans-serif; background: #0a0a0a; color: #fff;
-      min-height: 100vh; display: flex; align-items: center;
-      justify-content: center; margin: 0;
-    }}
-    .box {{
-      background: #1a1a1a; border-radius: 12px; padding: 2rem;
-      max-width: 28rem; width: 100%; border: 1px solid #333;
-    }}
-    h1 {{ font-size: 1.25rem; margin: 0 0 0.5rem; color: #00eb91; }}
-    .sub {{ color: #aaa; margin: 0 0 1.25rem; }}
-    dl {{
-      margin: 0 0 1.5rem; display: grid;
-      grid-template-columns: auto 1fr; gap: 0.4rem 1rem;
-    }}
-    dt {{ color: #888; }}
-    dd {{ margin: 0; word-break: break-word; }}
-    a.btn {{
-      display: inline-block; padding: 0.75rem 1rem; border-radius: 8px;
-      border: 1px solid #00eb91; color: #00eb91; text-decoration: none;
-    }}
-    a.btn:hover {{ background: #0f2a20; }}
-    .note {{ color: #666; font-size: 0.85rem; margin: 1rem 0 0; }}
+{css}
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>Authentication successful</h1>
+  <div class="card">
+    <p class="brand">Endor Labs</p>
+    <span class="chip">Authenticated</span>
+    <h1>You're signed in</h1>
     <p class="sub">You can close this tab and return to the terminal.</p>
     {details}
-    <a class="btn" href="{app_url}">Open Endor Labs</a>
+    <a class="btn primary" href="{app_url}">Open Endor Labs</a>
     <p class="note">The bearer token was captured locally and is not shown here.</p>
   </div>
+  <script>
+{forest_js}
+  </script>
 </body>
 </html>
 """
@@ -378,41 +553,50 @@ def _success_page(
     summary: CallbackSessionSummary | None = None,
     *,
     auth_method: str | None = None,
+    namespace: str | None = None,
 ) -> bytes:
     """Render the localhost callback success page (identity + TTL, never the token)."""
     app_url = f"https://app.{environment}"
     rows: list[str] = []
     auth_source = summary.auth_source if summary is not None else None
     type_label = _resolve_auth_type_label(auth_method, auth_source)
+    ns = namespace
+    if summary is not None and summary.namespace:
+        ns = summary.namespace
+    if summary is not None and summary.identity:
+        rows.append(f"<dt>Identity</dt><dd>{escape(summary.identity)}</dd>")
+    if ns:
+        rows.append(f"<dt>Namespace</dt><dd>{escape(ns)}</dd>")
     if type_label:
         rows.append(f"<dt>Auth type</dt><dd>{escape(type_label)}</dd>")
+    elif summary is not None and summary.auth_source:
+        rows.append(f"<dt>Auth source</dt><dd>{escape(summary.auth_source)}</dd>")
     if summary is not None:
-        if summary.identity:
-            rows.append(f"<dt>Identity</dt><dd>{escape(summary.identity)}</dd>")
-        if summary.auth_source:
-            rows.append(f"<dt>Auth source</dt><dd>{escape(summary.auth_source)}</dd>")
         if summary.expires_in_label:
             rows.append(
                 f"<dt>Token TTL</dt><dd>{escape(summary.expires_in_label)} remaining"
                 "</dd>"
             )
-        if summary.expiration_time:
+        elif summary.expiration_time:
             rows.append(f"<dt>Expires</dt><dd>{escape(summary.expiration_time)}</dd>")
-        if summary.tenant_count is not None:
+        if not ns and summary.tenant_count is not None:
             rows.append(f"<dt>Tenants</dt><dd>{summary.tenant_count}</dd>")
     details = f"<dl>{''.join(rows)}</dl>" if rows else ""
     return _SUCCESS_PAGE_HTML.format(
+        css=_AUTH_PAGE_CSS,
         details=details,
         app_url=escape(app_url, quote=True),
+        forest_js=_auth_forest_js(),
     ).encode("utf-8")
 
 
-def _make_token_handler(
+def _make_token_handler(  # noqa: C901
     expected_state: str,
     *,
     environment: str = DEFAULT_ENV,
     serve_selector: bool = False,
     auth_method: str | None = None,
+    namespace: str | None = None,
 ) -> type[BaseHTTPRequestHandler]:
     """Build a callback handler that validates OAuth CSRF state before capture."""
 
@@ -429,6 +613,9 @@ def _make_token_handler(
                 if path == "/favicon.ico":
                     self.send_response(404)
                     self.end_headers()
+                    return
+
+                if _write_auth_asset_response(self, path):
                     return
 
                 if (
@@ -478,6 +665,7 @@ def _make_token_handler(
                                 environment,
                                 summary=summary,
                                 auth_method=auth_method,
+                                namespace=namespace,
                             )
                         )
                 else:
@@ -529,6 +717,7 @@ def _bind_callback_server(
     environment: str = DEFAULT_ENV,
     serve_selector: bool = False,
     auth_method: str | None = None,
+    namespace: str | None = None,
 ) -> tuple[HTTPServer, int]:
     """Bind localhost callback server on the first free port in the CLI range."""
     last_error: OSError | None = None
@@ -537,6 +726,7 @@ def _bind_callback_server(
         environment=environment,
         serve_selector=serve_selector,
         auth_method=auth_method,
+        namespace=namespace,
     )
     for offset in range(OAUTH_CALLBACK_PORT_COUNT):
         port = OAUTH_CALLBACK_PORT_START + offset
@@ -622,6 +812,7 @@ def get_token(  # noqa: C901
                 environment=environment,
                 serve_selector=True,
                 auth_method=normalized_method,
+                namespace=auth_tenant,
             )
             server.timeout = timeout
             browser = get_browser(browser_name)
@@ -701,6 +892,7 @@ def get_token(  # noqa: C901
             environment=environment,
             serve_selector=False,
             auth_method=normalized_method,
+            namespace=auth_tenant,
         )
         server.timeout = timeout
 

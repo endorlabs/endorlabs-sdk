@@ -11,9 +11,29 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
+class GitHubConfigNamespaceRouting(BaseModel):
+    """
+    Routes each repository of this installation into a managed child
+    namespace keyed by a GitHub custom property.
+    """
+
+    enabled: bool | None = None
+    """
+    Enables namespace routing. Cannot be changed after the installation is created.
+    """
+    property_name: str | None = None
+    """
+    Name of the custom property whose value selects the namespace.
+    Must be a single select or free-text string property.
+    Cannot be changed after the installation is created.
+    """
+
+
 class SpecEnabledFeatureType(StrEnum):
     """
-    - ENABLED_FEATURE_TYPE_AI_SAST_SCAN: Enables AI-powered SAST scanning of source code for security vulnerabilities.
+     - ENABLED_FEATURE_TYPE_AI_SAST_SCAN: Enables AI-powered SAST scanning of source code for security vulnerabilities.
+     - ENABLED_FEATURE_TYPE_CRYPTO_SCAN: Enables the cryptography inventory scan, which finds the algorithms and
+    protocols the code uses. It needs only the SCA license.
     """
 
     ENABLED_FEATURE_TYPE_UNSPECIFIED = 'ENABLED_FEATURE_TYPE_UNSPECIFIED'
@@ -25,6 +45,7 @@ class SpecEnabledFeatureType(StrEnum):
     ENABLED_FEATURE_TYPE_SAST_SCAN = 'ENABLED_FEATURE_TYPE_SAST_SCAN'
     ENABLED_FEATURE_TYPE_AI_MODELS_SCAN = 'ENABLED_FEATURE_TYPE_AI_MODELS_SCAN'
     ENABLED_FEATURE_TYPE_AI_SAST_SCAN = 'ENABLED_FEATURE_TYPE_AI_SAST_SCAN'
+    ENABLED_FEATURE_TYPE_CRYPTO_SCAN = 'ENABLED_FEATURE_TYPE_CRYPTO_SCAN'
 
 
 class SpecPlatformSourceType(StrEnum):
@@ -39,7 +60,7 @@ class SpecPlatformSourceType(StrEnum):
     PLATFORM_SOURCE_TYPE_GITLAB = 'PLATFORM_SOURCE_TYPE_GITLAB'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -287,6 +308,10 @@ class V1GitHubConfig(BaseModel):
         None,
         title='installation_github_user is the Github user that initiated the installation',
     )
+    namespace_routing: GitHubConfigNamespaceRouting | None = None
+    """
+    Namespace routing configuration for this installation.
+    """
 
 
 class V1GitLabConfig(BaseModel):
@@ -429,7 +454,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -798,12 +823,6 @@ class InstallationServiceCreateInstallationBody(BaseModel):
     Propagate indicates that the object should be visible in child namespaces.
     """
     spec: V1InstallationSpec | None = None
-    tenant_meta: dict[str, Any] = Field(
-        ..., title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the installation.
@@ -815,7 +834,7 @@ class Object(BaseModel):
     Installation represents an installation request in the system.
     """
 
-    meta: V1Meta | None = None
+    meta: V1Meta
     """
     Metadata is generic for any object.
     """
@@ -825,12 +844,6 @@ class Object(BaseModel):
     Propagate indicates that the object should be visible in child namespaces.
     """
     spec: V1InstallationSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='Namespaces are associated with a tenant.'
-    )
-    """
-    Namespaces are associated with a tenant.
-    """
     uuid: str | None = None
     """
     The UUID of the installation.

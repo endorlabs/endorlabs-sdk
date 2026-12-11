@@ -4,7 +4,7 @@ Verifies identity resolution via AuthorizationPolicy filtering
 by spec.clause containing the API key.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 
 import pytest
@@ -13,7 +13,7 @@ import endorlabs
 from endorlabs.api_client import APIClient
 from endorlabs.client_surface import Client
 from endorlabs.core.exceptions import ValidationError
-from endorlabs.core.whoami import identity_from_auth_payload
+from endorlabs.core.whoami import WhoamiResult, identity_from_auth_payload
 from tests.conftest import TEST_NAMESPACE_DEFAULT
 
 
@@ -36,6 +36,14 @@ def test_identity_from_auth_payload_meta_name() -> None:
         identity_from_auth_payload({"user": {"meta": {"name": "user@endor.ai@endor"}}})
         == "user@endor.ai@endor"
     )
+
+
+def test_whoami_result_second_positional_is_authentication_source() -> None:
+    """Positional arg 2 remains authentication_source (tenant is keyword-only-ish)."""
+    result = WhoamiResult("alice", "github")
+    assert result.identity == "alice"
+    assert result.authentication_source == "github"
+    assert result.tenant is None
 
 
 @pytest.fixture
@@ -76,6 +84,7 @@ class TestWhoAmI:
         result = client_with_api_key.whoami()
         assert result == "user@example.com"
         assert result.identity == "user@example.com"
+        assert result.tenant == TEST_NAMESPACE_DEFAULT
 
     def test_whoami_returns_none_when_no_match(
         self,
@@ -111,8 +120,10 @@ class TestWhoAmI:
         import base64
         import json
 
+        expired_at = datetime.now(UTC) - timedelta(hours=1)
+        exp_unix = int(expired_at.timestamp())
         payload = (
-            base64.urlsafe_b64encode(json.dumps({"exp": 1783045085}).encode())
+            base64.urlsafe_b64encode(json.dumps({"exp": exp_unix}).encode())
             .decode()
             .rstrip("=")
         )
@@ -130,22 +141,23 @@ class TestWhoAmI:
         result = client.whoami()
         assert result.identity is None
         assert result.expiration_source == "jwt"
-        assert result.expiration_time == datetime.fromtimestamp(1783045085, tz=UTC)
+        assert result.expiration_time == datetime.fromtimestamp(exp_unix, tz=UTC)
         assert result.is_expired is True
 
     def test_whoami_includes_v1_auth_expiration(
         self, client_with_api_key: Client
     ) -> None:
         """whoami surfaces expiration_time from /v1/auth."""
+        future = datetime.now(UTC).replace(microsecond=0) + timedelta(days=30)
         client_with_api_key._client.get_user_info.return_value = {
             "authentication_source": "api-key",
-            "expiration_time": "2026-12-01T12:00:00Z",
+            "expiration_time": future.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "user": {"spec": {"email": "sdk-user@endor.ai"}},
         }
         result = client_with_api_key.whoami()
         assert result.identity == "sdk-user@endor.ai"
         assert result.expiration_source == "v1_auth"
-        assert result.expiration_time == datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+        assert result.expiration_time == future
         assert result.is_expired is False
 
     def test_whoami_returns_none_when_meta_is_none(

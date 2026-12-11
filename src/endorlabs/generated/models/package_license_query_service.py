@@ -185,7 +185,7 @@ class PackageLicenseQueryMergedNoticeEntry(BaseModel):
     """
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -408,7 +408,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -647,7 +647,6 @@ class PackageLicenseQueryServiceCreatePackageLicenseQueryBody(BaseModel):
 
     meta: V1Meta | None = Field(None, title='metadata')
     spec: V1PackageLicenseQuerySpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(None, title='tenant metadata')
     uuid: str | None = None
     """
     The uuid of the resource.

@@ -17,6 +17,16 @@ Guidance for SDK users and contributors when choosing **namespace scope**, **`tr
 - Avoid relying on **list + filter** for fields that are poor list keys or are known to stress the backend for a given resource; confirm behavior in the OpenAPI spec and, when debugging, compare with `endorctl api list` for the same namespace and filter.
 - **Filter** selects rows; **mask** (`list_params.mask`) reduces returned fields. Do not conflate them; see [guides/consumer-ux-list-update.md](../guides/consumer-ux-list-update.md). A **non-empty** mask also changes the SDK row type to **`dict`** (see [contracts.md](../contracts.md)); omit `mask` when you need full models end-to-end.
 
+### String search (`==` / `in` vs `matches`)
+
+Normative agent rule: `agent-knowledge/rules/endor-list-query-performance.md` § **String search conventions**. Summary for contributors:
+
+- For **any** string field (not only package names), if the exact value(s) are known, use **`==`** or **`in […]`**. Reserve **`matches`** for genuine substring/regex search.
+- Same rule on **Query** node `list_parameters.filter` as on facade `list` / `count` / `list_groups`.
+- Prefer one grouped `in` filter (often with `list_groups`) over N× `matches` counts for catalog/presence scans.
+- Docs and examples: **placeholders only** (`<tenant>`, `pypi://<package>`) — no customer literals.
+- `count` / `list_groups` with `traverse=True` are a **single** wire traverse; they do not concurrent-fan-out like `list(traverse=True)`.
+
 ## Pagination: client bounds vs server work
 
 - **`max_pages`** caps how many pages the SDK will fetch in a loop. It does **not** cap backend work for a single page—one page can still be slow if the query is broad or heavy.

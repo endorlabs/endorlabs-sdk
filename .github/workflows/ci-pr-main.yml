@@ -73,7 +73,8 @@ env:
   PYTHON_VERSIONS: '["3.13"]'
   PYTEST_MAXFAIL: "2"
   COVERAGE_PACKAGE: "endorlabs"
-  UV_VERSION: "0.13.6"
+  UV_VERSION: "0.13.13"
+  UV_EXCLUDE_NEWER: "48 hours"
   VERIFYTYPES_RATCHET_MODE: "observe"
   VERIFYTYPES_MIN_COMPLETENESS: "0.0"
 
@@ -343,7 +344,14 @@ jobs:
 
       - name: Run unit tests at ${{ matrix.resolution }} bounds
         run: |
-          uv run pytest tests/unit/ --maxfail=${{ env.PYTEST_MAXFAIL }} --durations=15 -m "not interactive and not long"
+          set -euo pipefail
+          # --no-sync keeps the resolution from the previous step; plain
+          # `uv run` can re-resolve from uv.lock and flip lowest-direct → highest.
+          echo "::group::Interpreter package pins (pre-pytest)"
+          uv run --no-sync python -c "import importlib.metadata as m; pkgs=('pydantic','httpx','pyyaml','tenacity','zstandard','defusedxml');
+          print('\n'.join(f'{p}=={m.version(p)}' for p in pkgs))"
+          echo "::endgroup::"
+          uv run --no-sync pytest tests/unit/ --maxfail=${{ env.PYTEST_MAXFAIL }} --durations=15 -m "not interactive and not long"
 
   # ---------------------------------------------------------------------------
   # Integration tests — slower, requires secrets.

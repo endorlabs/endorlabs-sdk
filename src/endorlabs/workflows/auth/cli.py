@@ -117,6 +117,12 @@ def _run_check(args: argparse.Namespace) -> int:
         )
         if result.whoami and result.whoami.identity:
             print(f"whoami: {result.whoami.identity}")
+            if result.whoami.tenant:
+                print(f"namespace: {result.whoami.tenant}")
+            if result.whoami.auth_type:
+                print(f"auth_type: {result.whoami.auth_type}")
+            if result.whoami.authentication_source:
+                print(f"auth_source: {result.whoami.authentication_source}")
             if result.whoami.expires_in_seconds is not None:
                 print(
                     f"expires_in: {format_ttl_label(result.whoami.expires_in_seconds)}"
@@ -181,6 +187,10 @@ def _run_refresh(args: argparse.Namespace) -> int:
 
     if result.identity:
         print(f"whoami: {result.identity}")
+    if result.namespace:
+        print(f"namespace: {result.namespace}")
+    if result.auth_type:
+        print(f"auth_type: {result.auth_type}")
     if result.auth_source:
         print(f"auth_source: {result.auth_source}")
     if result.expires_in_label:

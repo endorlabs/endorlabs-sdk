@@ -7,6 +7,7 @@ configuration including toolchains and scan parameters.
 import pytest
 
 import endorlabs
+from endorlabs.core.exceptions import PermissionDeniedError
 from endorlabs.core.types import ListParameters
 from endorlabs.resources.scan_profile import (
     CreateScanProfilePayload,
@@ -137,7 +138,7 @@ class TestScanProfile:
         created = None
         try:
             created = client.ScanProfile.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Scan profile create not allowed in this environment: {e}")
         try:
             assert created is not None
@@ -170,7 +171,7 @@ class TestScanProfile:
                 is_default=False,
                 namespace=self.parent_namespace,
             )
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Scan profile create not allowed in this environment: {e}")
         try:
             assert created is not None
@@ -205,7 +206,7 @@ class TestScanProfile:
         created = None
         try:
             created = client.ScanProfile.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Scan profile create not allowed in this environment: {e}")
         try:
             if not created:
@@ -227,7 +228,7 @@ class TestScanProfile:
                     update_mask="meta.description",
                     namespace=self.parent_namespace,
                 )
-            except Exception as e:
+            except PermissionDeniedError as e:
                 pytest.skip(f"Scan profile update not allowed in this environment: {e}")
             assert updated is not None
             restore_payload = UpdateScanProfilePayload(
@@ -270,7 +271,7 @@ class TestScanProfile:
         )
         try:
             created = client.ScanProfile.create(payload)
-        except Exception as e:
+        except PermissionDeniedError as e:
             pytest.skip(f"Scan profile create not allowed in this environment: {e}")
         if not created:
             pytest.skip("Failed to create scan profile for delete test")

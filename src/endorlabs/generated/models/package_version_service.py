@@ -639,12 +639,17 @@ class ResolutionStatusStatusError(StrEnum):
 class SpecErrorCategory(StrEnum):
     """
     The type of error that the rule is for.
+
+     - ERROR_CATEGORY_BUILD: The project files are valid, but the build failed or did not run before
+    the scan. The customer fixes the build or the CI pipeline. Examples are a
+    compile error, or a module of the same build that was not built.
     """
 
     ERROR_CATEGORY_UNSPECIFIED = 'ERROR_CATEGORY_UNSPECIFIED'
     ERROR_CATEGORY_PRIVATE_REGISTRY = 'ERROR_CATEGORY_PRIVATE_REGISTRY'
     ERROR_CATEGORY_TOOLCHAIN = 'ERROR_CATEGORY_TOOLCHAIN'
     ERROR_CATEGORY_REPOSITORY = 'ERROR_CATEGORY_REPOSITORY'
+    ERROR_CATEGORY_BUILD = 'ERROR_CATEGORY_BUILD'
     ERROR_CATEGORY_OTHER = 'ERROR_CATEGORY_OTHER'
 
 
@@ -663,7 +668,7 @@ class TargetTargetType(StrEnum):
     TARGET_TYPE_CPU_ARCH = 'TARGET_TYPE_CPU_ARCH'
 
 
-class GoogleprotobufAny(BaseModel):
+class GoogleProtobufAny(BaseModel):
     """
     `Any` contains an arbitrary serialized protocol buffer message along with a
     URL that describes the type of the serialized message.
@@ -1220,6 +1225,32 @@ class V1Ecosystem(StrEnum):
     ECOSYSTEM_VSCODE = 'ECOSYSTEM_VSCODE'
 
 
+class V1ExternalTagSourceType(StrEnum):
+    """
+    Kinds of external systems that write tags.
+
+     - EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED: No source type was set.
+     - EXTERNAL_TAG_SOURCE_TYPE_UPWIND: Upwind cloud security platform.
+    """
+
+    EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED = 'EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED'
+    EXTERNAL_TAG_SOURCE_TYPE_UPWIND = 'EXTERNAL_TAG_SOURCE_TYPE_UPWIND'
+
+
+class V1ExternalTagValue(StrEnum):
+    """
+    Facts an external system can report about a container image.
+
+     - EXTERNAL_TAG_VALUE_UNSPECIFIED: No value was set.
+     - EXTERNAL_TAG_VALUE_INTERNET_EXPOSED: A running workload of the image is reachable from the internet.
+     - EXTERNAL_TAG_VALUE_ACTIVE_INGRESS: A running workload of the image receives traffic through an active ingress.
+    """
+
+    EXTERNAL_TAG_VALUE_UNSPECIFIED = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    EXTERNAL_TAG_VALUE_INTERNET_EXPOSED = 'EXTERNAL_TAG_VALUE_INTERNET_EXPOSED'
+    EXTERNAL_TAG_VALUE_ACTIVE_INGRESS = 'EXTERNAL_TAG_VALUE_ACTIVE_INGRESS'
+
+
 class V1FileType(StrEnum):
     FILE_TYPE_UNSPECIFIED = 'FILE_TYPE_UNSPECIFIED'
     FILE_TYPE_FILE = 'FILE_TYPE_FILE'
@@ -1344,7 +1375,7 @@ class V1Meta(BaseModel):
     """
     Parent object UUID.
     """
-    references: dict[str, GoogleprotobufAny] | None = None
+    references: dict[str, GoogleProtobufAny] | None = None
     """
     Map of objects referenced in a query API.
     """
@@ -2115,106 +2146,6 @@ class V1ContainerCompositionMetadata(BaseModel):
     """
 
 
-class V1ContainerMetadata(BaseModel):
-    """
-    ContainerMetadata is the metadata of a container image.
-    """
-
-    architecture: V1ContainerArchitecture | None = 'CONTAINER_ARCHITECTURE_UNSPECIFIED'
-    """
-    The architecture of the container.
-    """
-    base_image: V1ContainerBaseImage | None = None
-    """
-    The base image of the container image.
-    """
-    chain_id: str | None = None
-    """
-    Chain ID for the image's layers.
-    """
-    command: list[str] | None = None
-    """
-    List of container command arguments.
-    """
-    context_diff: V1ContainerContextDiff | None = None
-    """
-    State of the context-diff suppression feature for this REF-context scan.
-    Written by `endorctl container diff` / `endorctl container scan --diff`,
-    never by the scan pipeline itself. Preserved across a rescan of this
-    PackageVersion because CreatePackageVersion reads the stored value and
-    carries it into the incoming object before the upsert
-    (carryForwardContextDiffMarker) — without that read the next full-object
-    scan upsert would silently drop this field.
-    """
-    digest: str | None = None
-    """
-    The SHA256 digest of the container image.
-    """
-    distribution: str | None = None
-    """
-    The OS distribution of the base image.
-    """
-    entrypoint: list[str] | None = None
-    """
-    List of container entrypoint arguments.
-    """
-    environment: list[str] | None = None
-    """
-    List of container environment variables.
-    """
-    exposed_ports: list[str] | None = None
-    """
-    List of container exposed ports.
-    """
-    labels: dict[str, str] | None = None
-    """
-    Map of container labels.
-    """
-    layers: list[Layer] | None = None
-    """
-    The list of layers of the container in the order they are applied to
-    assemble the container image. The layers are the SHA256 digest of the
-    container image layers. The list is equivalent to the output of `docker
-    inspect --format='{{.RootFS.Layers}}' <image>`.
-    """
-    previous_base_image: V1ContainerBaseImage | None = None
-    """
-    The base image detected on the immediately prior scan of this app image,
-    set only when it differs from the current base_image.
-    """
-    profile_details: V1ContainerProfileDetails | None = None
-    """
-    Addition details about the container profiling.
-    """
-    profile_error: V1ContainerProfileError | None = None
-    """
-    The error while profiling the container image.
-    It is only set when the container image profiling failed.
-    The container image reachability analysis will not be performed
-    and all the vulnerabilities will still be surfaced as findings.
-    """
-    profiled: bool | None = None
-    """
-    True if the container image has been profiled.
-    """
-    repo_digest: str | None = None
-    """
-    The repo digest of the container image (e.g., "your-image-name@sha256:...").
-    """
-    used_as_base: V1ContainerAsBase | None = None
-    """
-    Indicates if this image is ever been used as a base image in other images and if it's still in active use. It is not meant for exact usage tracking.
-    """
-    version: str | None = None
-    """
-    The version of the OS distribution of the base image.
-    """
-    working_directory: str | None = None
-    """
-    The working directory of the container.
-    """
-
-
 class V1ContainerRuntimeDependencyFile(BaseModel):
     """
     ContainerRuntimeDependencyFile is a file accessed in the container image at runtime.
@@ -2251,6 +2182,22 @@ class V1Digest(BaseModel):
     value: str
     """
     Digest value of the file.
+    """
+
+
+class V1ExternalTagSource(BaseModel):
+    """
+    Identifies the external system that wrote a tag.
+    """
+
+    config_uuid: str | None = None
+    """
+    UUID of the Endor object that holds the source's configuration, if any,
+    for example the importer that wrote the tag.
+    """
+    type: V1ExternalTagSourceType | None = 'EXTERNAL_TAG_SOURCE_TYPE_UNSPECIFIED'
+    """
+    The kind of external system.
     """
 
 
@@ -2696,6 +2643,152 @@ class V1Bom(BaseModel):
     resolution_timestamp: AwareDatetime
 
 
+class ExternalTag(BaseModel):
+    """
+    A fact about a resource that an external system reported, such as runtime
+    exposure from a cloud security platform.
+    """
+
+    observed_time: AwareDatetime | None = None
+    """
+    When the source last wrote this tag.
+    """
+    source: V1ExternalTagSource | None = None
+    """
+    The system that reported the fact.
+    """
+    value: V1ExternalTagValue | None = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    """
+    The fact the external system reported.
+    """
+
+
+class V1ContainerMetadata(BaseModel):
+    """
+    ContainerMetadata is the metadata of a container image.
+    """
+
+    architecture: V1ContainerArchitecture | None = 'CONTAINER_ARCHITECTURE_UNSPECIFIED'
+    """
+    The architecture of the container.
+    """
+    base_image: V1ContainerBaseImage | None = None
+    """
+    The base image of the container image.
+    """
+    chain_id: str | None = None
+    """
+    Chain ID for the image's layers.
+    """
+    command: list[str] | None = None
+    """
+    List of container command arguments.
+    """
+    context_diff: V1ContainerContextDiff | None = None
+    """
+    State of the context-diff suppression feature for this REF-context scan.
+    Written by `endorctl container diff` / `endorctl container scan --diff`,
+    never by the scan pipeline itself. Preserved across a rescan of this
+    PackageVersion because CreatePackageVersion reads the stored value and
+    carries it into the incoming object before the upsert
+    (carryForwardContextDiffMarker) — without that read the next full-object
+    scan upsert would silently drop this field.
+    """
+    digest: str | None = None
+    """
+    The SHA256 digest of the container image.
+    """
+    distribution: str | None = None
+    """
+    The OS distribution of the base image.
+    """
+    entrypoint: list[str] | None = None
+    """
+    List of container entrypoint arguments.
+    """
+    environment: list[str] | None = None
+    """
+    List of container environment variables.
+    """
+    exposed_ports: list[str] | None = None
+    """
+    List of container exposed ports.
+    """
+    external_tags: list[ExternalTag] | None = None
+    """
+    Facts about this image reported by external systems, such as Upwind.
+    Only those systems write this field, with an update that uses a field mask.
+    A full upsert from a container scan replaces it.
+    """
+    labels: dict[str, str] | None = None
+    """
+    Map of container labels.
+    """
+    layers: list[Layer] | None = None
+    """
+    The list of layers of the container in the order they are applied to
+    assemble the container image. The layers are the SHA256 digest of the
+    container image layers. The list is equivalent to the output of `docker
+    inspect --format='{{.RootFS.Layers}}' <image>`.
+    """
+    previous_base_image: V1ContainerBaseImage | None = None
+    """
+    The base image detected on the immediately prior scan of this app image,
+    set only when it differs from the current base_image.
+    """
+    profile_details: V1ContainerProfileDetails | None = None
+    """
+    Addition details about the container profiling.
+    """
+    profile_error: V1ContainerProfileError | None = None
+    """
+    The error while profiling the container image.
+    It is only set when the container image profiling failed.
+    The container image reachability analysis will not be performed
+    and all the vulnerabilities will still be surfaced as findings.
+    """
+    profiled: bool | None = None
+    """
+    True if the container image has been profiled.
+    """
+    repo_digest: str | None = None
+    """
+    The repo digest of the container image (e.g., "your-image-name@sha256:...").
+    """
+    used_as_base: V1ContainerAsBase | None = None
+    """
+    Indicates if this image is ever been used as a base image in other images and if it's still in active use. It is not meant for exact usage tracking.
+    """
+    version: str | None = None
+    """
+    The version of the OS distribution of the base image.
+    """
+    working_directory: str | None = None
+    """
+    The working directory of the container.
+    """
+
+
+class V1ExternalTag(BaseModel):
+    """
+    A fact about a resource that an external system reported, such as runtime
+    exposure from a cloud security platform.
+    """
+
+    observed_time: AwareDatetime | None = None
+    """
+    When the source last wrote this tag.
+    """
+    source: V1ExternalTagSource | None = None
+    """
+    The system that reported the fact.
+    """
+    value: V1ExternalTagValue | None = 'EXTERNAL_TAG_VALUE_UNSPECIFIED'
+    """
+    The fact the external system reported.
+    """
+
+
 class PackageVersionService(BaseModel):
     PackageVersionServiceUpdatePackageVersionBody_1: (
         PackageVersionServiceUpdatePackageVersionBody | None
@@ -2798,19 +2891,13 @@ class Object(BaseModel):
     PackageVersion represents a version of a package.
     """
 
-    context: V1Context | None = None
-    meta: V1Meta | None = None
+    context: V1Context
+    meta: V1Meta
     """
     Metadata required for all objects.
     """
     processing_status: V1ProcessingStatus | None = None
-    spec: V1PackageVersionSpec | None = None
-    tenant_meta: dict[str, Any] | None = Field(
-        None, title='PackageVersions are associated with a tenant.'
-    )
-    """
-    PackageVersions are associated with a tenant.
-    """
+    spec: V1PackageVersionSpec
     uuid: str | None = None
     """
     The UUID of the package version resource.

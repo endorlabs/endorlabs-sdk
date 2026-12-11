@@ -300,8 +300,11 @@ def test_verify_auth_includes_resolved_fields(
     mock_client = MagicMock()
     mock_client.whoami.return_value = WhoamiResult(
         identity="user@example.com",
+        tenant="tenant.child",
         auth_type="browser",
+        authentication_source="endor",
         expires_in_seconds=3600.0,
+        expiration_source="v1_auth",
     )
 
     with patch("endorlabs.Client", return_value=mock_client):
@@ -310,6 +313,9 @@ def test_verify_auth_includes_resolved_fields(
     payload = result.to_dict()
     assert payload["auth_mode_resolved"] == "bearer"
     assert payload["sso_tenant_resolved"] == "tenant"
+    assert payload["whoami"]["tenant"] == "tenant.child"
+    assert payload["whoami"]["authentication_source"] == "endor"
+    assert "expiration_source" not in payload["whoami"]
 
 
 def test_verify_auth_ready(monkeypatch: pytest.MonkeyPatch) -> None:

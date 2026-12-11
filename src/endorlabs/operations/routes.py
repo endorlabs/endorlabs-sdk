@@ -4,13 +4,14 @@
 from __future__ import annotations
 
 import re
+import warnings
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast
 
 from pydantic import BaseModel
 
-from ..core.exceptions import RouteNotApplicableError
+from ..core.exceptions import AmbiguousError, RouteNotApplicableError
 from ..core.filter import F
 from ..core.types import ListParameters
 from ..facade.context_partition import context_partition_filter
@@ -58,8 +59,8 @@ class RouteResult(Generic[T]):
     def __bool__(self) -> bool:
         return self.value is not None or bool(self.values)
 
-    @property
-    def single(self) -> T:
+    def first(self) -> T:
+        """Return the first candidate row (does not require uniqueness)."""
         if self.value is not None:
             return self.value
         if self.values:
@@ -68,6 +69,49 @@ class RouteResult(Generic[T]):
             "Route returned no value",
             edge_id=self.edge_used,
         )
+
+    def exactly_one(self) -> T:
+        """Return the sole row; reject empty, multiple, or truncated results."""
+        if self.truncated:
+            raise RouteNotApplicableError(
+                "Route result is truncated; cannot require exactly one row",
+                edge_id=self.edge_used,
+            )
+        if self.warnings:
+            raise RouteNotApplicableError(
+                "Route result has warnings; cannot require exactly one row: "
+                + "; ".join(self.warnings),
+                edge_id=self.edge_used,
+            )
+        if self.value is not None:
+            if self.values:
+                raise AmbiguousError(
+                    "Route returned both value and values; ambiguous singleton",
+                    operation="exactly_one",
+                )
+            return self.value
+        if not self.values:
+            raise RouteNotApplicableError(
+                "Route returned no value",
+                edge_id=self.edge_used,
+            )
+        if len(self.values) > 1:
+            raise AmbiguousError(
+                f"Route returned {len(self.values)} rows; expected exactly one",
+                operation="exactly_one",
+            )
+        return self.values[0]
+
+    @property
+    def single(self) -> T:
+        """Deprecated alias for :meth:`first` (first candidate, not uniqueness)."""
+        warnings.warn(
+            "RouteResult.single is deprecated; use first() for a candidate or "
+            "exactly_one() when uniqueness is required",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.first()
 
 
 def unwrap_route_list(result: RouteResult[T]) -> list[T]:

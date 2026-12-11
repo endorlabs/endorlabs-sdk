@@ -14,14 +14,21 @@ tags:
 
 | Operator | Typical field type | Example |
 | -------- | ------------------ | ------- |
-| `==` | Scalar | `meta.name == "my-rule"` |
-| `matches` | String (regex) | `meta.name matches "endor-sdk.*"` |
+| `==` | Scalar | `meta.name == "<exact-name>"` |
+| `in` | Scalar set | `meta.name in ["<a>", "<b>"]` |
+| `matches` | String (regex / open text) | `meta.name matches "<pattern>.*"` |
 | `contains` | Array / enum list | `spec.finding_tags contains [FINDING_TAGS_REACHABLE_FUNCTION]` |
 
-**String fields:** use **`F("field").matches(...)`** (or raw `field matches "pattern"`).
-Do **not** use `contains` for substring search on scalar strings —
-`meta.name contains "substring"` (without bracket list syntax) often returns
-**zero rows with no error**.
+**String fields — choose by intent:**
+
+- Exact known value(s): **`==`** / **`in […]`** (facade **and** Query node filters).
+- Open substring / regex: **`F("field").matches(...)`** (or raw `field matches "<pattern>"`).
+
+Do **not** use `matches` when the exact string is already known — see rule
+[endor-list-query-performance](../rules/endor-list-query-performance.md)
+(§ String search conventions). Do **not** use `contains` for substring search
+on scalar strings — `meta.name contains "substring"` (without bracket list
+syntax) often returns **zero rows with no error**.
 
 **Array fields:** use **`F("field").contains(...)`**, which emits bracket syntax
 (`field contains [VALUE]`).

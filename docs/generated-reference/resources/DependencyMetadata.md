@@ -41,7 +41,6 @@ Tenant **admin** (`SYSTEM_ROLE_ADMIN`) is the primary writer unless noted.
 
 - `context`
 - `meta`
-- `tenant_meta`
 
 ### Create convenience kwargs (flat)
 

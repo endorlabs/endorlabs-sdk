@@ -27,16 +27,18 @@ def test_build_create_payload_convenience_kwargs() -> None:
     assert payload.spec.query == "functions that sanitize input"
 
 
-def test_build_create_payload_metadata_filter() -> None:
-    """Flat metadata_filter is promoted into spec."""
+def test_build_create_payload_optional_spec_kwargs() -> None:
+    """Flat metadata and precomputed embeddings serialize inside spec."""
     payload = build_create_payload(
         vector_store_uuid="u1",
         query="q",
         metadata_filter={"language": "python"},
+        query_embedding=[0.25, -0.5],
     )
     assert payload.spec.metadata_filter == {"language": "python"}
     dumped = payload.model_dump()
     assert dumped["spec"]["metadata_filter"] == {"language": "python"}
+    assert dumped["spec"]["query_embedding"] == [0.25, -0.5]
 
 
 def test_build_create_payload_unknown_kwarg_raises() -> None:
@@ -70,6 +72,41 @@ def test_build_create_payload_explicit_meta_spec() -> None:
     assert payload.meta.name == "explicit"
     assert payload.spec.vector_store_uuid == "vs-2"
     assert payload.spec.query == "files related to auth"
+
+
+def test_build_create_payload_merges_flat_embedding_into_nested_spec() -> None:
+    """Flat query_embedding merges into an existing dict/spec= payload."""
+    payload = build_create_payload(
+        name="mixed",
+        spec=VectorStoreQuerySpec(
+            vector_store_uuid="vs-3",
+            query="auth entrypoints",
+        ),
+        query_embedding=[0.25],
+    )
+    assert payload.spec.query_embedding == [0.25]
+    assert payload.model_dump()["spec"]["query_embedding"] == [0.25]
+
+
+def test_build_create_payload_rejects_non_list_embedding() -> None:
+    """String embeddings fail validation before transport."""
+    with pytest.raises((TypeError, ValueError)):
+        build_create_payload(
+            vector_store_uuid="u1",
+            query="q",
+            query_embedding="not a vector",
+        )
+
+
+def test_build_create_payload_conflict_flat_and_spec_raises() -> None:
+    """Same field in flat kwargs and spec= raises TypeError."""
+    with pytest.raises(TypeError, match="Conflicting"):
+        build_create_payload(
+            spec=VectorStoreQuerySpec(vector_store_uuid="vs-4", query="q"),
+            query_embedding=[0.1],
+            # conflict: query also as flat after being in spec via model dump path
+            query="other",
+        )
 
 
 def test_create_payload_model_dump() -> None:
