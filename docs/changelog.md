@@ -8,6 +8,16 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Breaking
+
+## 0.7.7
+
+### Added
+
 - `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
   namespace (`NotFoundError` / `AmbiguousError`). Prefer over
   `search_by_name(...)[0]` for write targets.
@@ -20,6 +30,7 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
+- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1316).
 - Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
   JS; respects `prefers-reduced-motion`) instead of a static forest raster.
 - README quick start uses a known project UUID + `Finding.list_by_project` in the
