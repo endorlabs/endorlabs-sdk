@@ -2,10 +2,103 @@
 
 from __future__ import annotations
 
+A_I_SAST_CUSTOMER_CONTEXT_SPEC_FIELDS = (
+    "context",
+    "project_selector",
+    "project_exceptions",
+    "disable",
+)
+A_I_SAST_CUSTOMER_CONTEXT_SPEC_REQUIRED = ("context",)
+A_I_SAST_CUSTOMER_CONTEXT_META_FIELDS = ()
+A_I_SAST_CUSTOMER_CONTEXT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
+
 A_P_I_KEY_SPEC_FIELDS = ("permissions", "expiration_time")
 A_P_I_KEY_SPEC_REQUIRED = ("permissions", "expiration_time")
 A_P_I_KEY_META_FIELDS = ()
 A_P_I_KEY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
+
+AGENT_HOOK_EVENT_SPEC_FIELDS = (
+    "session_id",
+    "sub_session_id",
+    "agent",
+    "agent_version",
+    "model",
+    "repository",
+    "cwd",
+    "user",
+    "device_id",
+    "hook_event_category",
+    "hook_event_name",
+    "raw_hook_event_name",
+    "permission_mode",
+    "duration_msec",
+    "error_message",
+    "is_interrupted",
+    "mcp_tool",
+    "internal_tool",
+    "cmd_line",
+    "file",
+    "session",
+    "user_prompt",
+    "policy_matches",
+    "has_policy_violation",
+    "identity",
+    "os_user",
+    "user_kind",
+    "llm_judgments",
+    "tool_sandbox",
+    "no_sandbox_reason",
+    "deny_source",
+    "sandbox_confidence",
+    "sandbox_override_requested",
+    "command_risk_categories",
+    "command_risk_findings",
+    "sandbox_config_posture",
+    "reported_sandbox_config",
+    "tool_sandbox_basis",
+    "captured_at",
+    "device_id_source",
+    "endorctl_version",
+)
+AGENT_HOOK_EVENT_SPEC_REQUIRED = ()
+AGENT_HOOK_EVENT_META_FIELDS = ()
+AGENT_HOOK_EVENT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
+
+AGENT_HOOK_POLICY_DEFINITION_SPEC_FIELDS = ("policy",)
+AGENT_HOOK_POLICY_DEFINITION_SPEC_REQUIRED = ()
+AGENT_HOOK_POLICY_DEFINITION_META_FIELDS = ()
+AGENT_HOOK_POLICY_DEFINITION_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
+
+AGENT_HOOK_SETTINGS_SPEC_FIELDS = (
+    "enforcement_mode",
+    "cmd_categories",
+    "fail_closed",
+    "system_policy_defaults",
+)
+AGENT_HOOK_SETTINGS_SPEC_REQUIRED = ()
+AGENT_HOOK_SETTINGS_META_FIELDS = ()
+AGENT_HOOK_SETTINGS_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
+
+ARTIFACT_SIGNATURE_SPEC_FIELDS = (
+    "signature",
+    "artifact_type",
+    "artifact_digest",
+    "artifact_name",
+    "certificate",
+    "timestamp",
+    "simple_container_image",
+    "revoked",
+    "source_repository_ref",
+    "provenance",
+)
+ARTIFACT_SIGNATURE_SPEC_REQUIRED = (
+    "signature",
+    "artifact_type",
+    "artifact_digest",
+    "artifact_name",
+)
+ARTIFACT_SIGNATURE_META_FIELDS = ()
+ARTIFACT_SIGNATURE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
 ASYNC_JOB_SPEC_FIELDS = ("sbom", "vex", "sbom_report", "vex_report")
 ASYNC_JOB_SPEC_REQUIRED = ()
@@ -63,6 +156,19 @@ DEPENDENCY_METADATA_SPEC_FIELDS = ("dependency_data", "importer_data")
 DEPENDENCY_METADATA_SPEC_REQUIRED = ()
 DEPENDENCY_METADATA_META_FIELDS = ()
 DEPENDENCY_METADATA_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
+
+ENDOR_IGNORE_ENTRY_SPEC_FIELDS = (
+    "ignore_params",
+    "finding_name",
+    "parent_name",
+    "dependency_name",
+    "vuln_id",
+    "extra_key",
+    "project_uuid",
+)
+ENDOR_IGNORE_ENTRY_SPEC_REQUIRED = ("ignore_params",)
+ENDOR_IGNORE_ENTRY_META_FIELDS = ()
+ENDOR_IGNORE_ENTRY_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 ENDOR_LICENSE_SPEC_FIELDS = (
     "target_namespace",
@@ -346,6 +452,23 @@ PACKAGE_FIREWALL_LOG_SPEC_REQUIRED = ("ecosystem", "package_name")
 PACKAGE_FIREWALL_LOG_META_FIELDS = ()
 PACKAGE_FIREWALL_LOG_PAYLOAD_TOP_LEVEL_FIELDS = ("meta",)
 
+PACKAGE_FIREWALL_POLICY_SPEC_FIELDS = (
+    "min_age_hours",
+    "min_age_action",
+    "exceptions",
+    "malware_action",
+    "restricted_licenses",
+    "restricted_license_action",
+    "cvss_severity_threshold",
+    "cvss_severity_action",
+    "notification_rules",
+    "fail_closed",
+    "ecosystem_package_manager_uuid",
+)
+PACKAGE_FIREWALL_POLICY_SPEC_REQUIRED = ()
+PACKAGE_FIREWALL_POLICY_META_FIELDS = ()
+PACKAGE_FIREWALL_POLICY_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
+
 PACKAGE_LICENSE_SPEC_FIELDS = (
     "code_licenses",
     "package_manager_licenses",
@@ -458,6 +581,26 @@ PROJECT_SPEC_FIELDS = (
 PROJECT_SPEC_REQUIRED = ("platform_source",)
 PROJECT_META_FIELDS = ()
 PROJECT_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "processing_status")
+
+PROVISIONING_RESULT_SPEC_FIELDS = (
+    "os",
+    "arch",
+    "exit_code",
+    "project_url",
+    "error",
+    "languages_detected",
+    "provisioning_config",
+    "sandbox_config",
+    "auto_detect_result",
+    "tool_chains_source",
+    "tool_chains",
+    "automated_scan_parameters_source",
+    "automated_scan_parameters_config",
+    "scan_profile",
+)
+PROVISIONING_RESULT_SPEC_REQUIRED = ("os", "arch", "exit_code", "project_url")
+PROVISIONING_RESULT_META_FIELDS = ()
+PROVISIONING_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
 
 QUERY_SPEC_FIELDS = ("query_spec",)
 QUERY_SPEC_REQUIRED = ()
@@ -628,6 +771,24 @@ SCAN_WORKFLOW_RESULT_SPEC_FIELDS = (
 SCAN_WORKFLOW_RESULT_SPEC_REQUIRED = ("status",)
 SCAN_WORKFLOW_RESULT_META_FIELDS = ()
 SCAN_WORKFLOW_RESULT_PAYLOAD_TOP_LEVEL_FIELDS = ("context", "meta")
+
+SECRET_RULE_SPEC_FIELDS = (
+    "description",
+    "rule_id",
+    "entropy",
+    "secret_group",
+    "regex",
+    "path",
+    "tags",
+    "keywords",
+    "allowlist",
+    "disabled",
+    "validation",
+    "allowlists",
+)
+SECRET_RULE_SPEC_REQUIRED = ()
+SECRET_RULE_META_FIELDS = ()
+SECRET_RULE_PAYLOAD_TOP_LEVEL_FIELDS = ("meta", "propagate")
 
 SEMGREP_RULE_SPEC_FIELDS = ("rule", "disabled", "yaml")
 SEMGREP_RULE_SPEC_REQUIRED = ()

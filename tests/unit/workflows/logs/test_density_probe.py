@@ -13,13 +13,9 @@ from endorlabs.workflows.logs.sources import (
 )
 
 
-def test_count_agent_hook_events_parses_count_response() -> None:
+def test_count_agent_hook_events_uses_facade() -> None:
     client = MagicMock()
-    api = MagicMock()
-    client._client = api
-    res = MagicMock()
-    res.json.return_value = {"count_response": {"count": 42}}
-    api.get.return_value = res
+    client.AgentHookEvent.count.return_value = 42
     assert (
         count_agent_hook_events(
             client,
@@ -28,9 +24,10 @@ def test_count_agent_hook_events_parses_count_response() -> None:
         )
         == 42
     )
-    params: dict[str, Any] = api.get.call_args.kwargs["params"]
-    assert params["list_parameters.count"] == "true"
-    assert "list_parameters.filter" in params
+    kwargs: dict[str, Any] = client.AgentHookEvent.count.call_args.kwargs
+    assert kwargs.get("namespace") == "example-tenant"
+    assert kwargs.get("filter") == "meta.create_time >= date(x)"
+    assert kwargs.get("traverse") is False
 
 
 def test_probe_log_density_threshold_and_soft_fail() -> None:

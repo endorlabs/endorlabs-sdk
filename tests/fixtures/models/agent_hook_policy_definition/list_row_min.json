@@ -1,0 +1,9 @@
+{
+  "uuid": "000000000000000000000001",
+  "meta": {
+    "name": "wire-agent_hook_policy_definition"
+  },
+  "tenant_meta": {
+    "namespace": "tenant.example"
+  }
+}

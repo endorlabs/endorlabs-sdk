@@ -52,7 +52,14 @@ def test_validate_model_sync_fails_when_registry_entity_missing(
     for entry in stubgen.RESOURCE_REGISTRY:
         names.update(model_sync_entity_for_model(entry.model_class))
 
-    missing_model = stubgen.RESOURCE_REGISTRY[0].model_class
+    # Prefer a non-experimental primary entry so the sync-entity gate applies
+    # (EXPERIMENTAL_REGISTRY_ATTR_NAMES are skipped in this check).
+    missing_entry = next(
+        entry
+        for entry in stubgen.RESOURCE_REGISTRY
+        if entry.attr_name not in stubgen.EXPERIMENTAL_REGISTRY_ATTR_NAMES
+    )
+    missing_model = missing_entry.model_class
     names -= model_sync_entity_for_model(missing_model)
     contract = {
         entry.attr_name: {
