@@ -1,9 +1,29 @@
 {
-  "canonical_entity_count": 50,
-  "facade_contract_resource_count": 50,
+  "canonical_entity_count": 59,
+  "facade_contract_resource_count": 59,
   "registry_contract_path": "src/endorlabs/generated/registry_contract.py",
-  "resource_count": 50,
+  "resource_count": 59,
   "resources": [
+    {
+      "attr_name": "AISastCustomerContext",
+      "parent_kind": null,
+      "resource_name": "ai-sast-customer-contexts",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
     {
       "attr_name": "APIKey",
       "parent_kind": null,
@@ -19,6 +39,86 @@
       "supported_ops_spec": {
         "create": true,
         "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "AgentHookEvent",
+      "parent_kind": null,
+      "resource_name": "agent-hook-events",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": false,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "AgentHookPolicyDefinition",
+      "parent_kind": null,
+      "resource_name": "agent-hook-policy-definitions",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "AgentHookSettings",
+      "parent_kind": null,
+      "resource_name": "agent-hook-settings",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "ArtifactSignature",
+      "parent_kind": null,
+      "resource_name": "artifact-signatures",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": false,
         "get": true,
         "list": true,
         "update": false
@@ -132,6 +232,26 @@
       "supported_ops_sdk": {
         "create": true,
         "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "EndorIgnoreEntry",
+      "parent_kind": null,
+      "resource_name": "endor-ignore-entries",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
         "get": true,
         "list": true,
         "update": false
@@ -485,6 +605,26 @@
       }
     },
     {
+      "attr_name": "PackageFirewallPolicy",
+      "parent_kind": null,
+      "resource_name": "package-firewall-policies",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
       "attr_name": "PackageLicense",
       "parent_kind": null,
       "resource_name": "package-licenses",
@@ -595,6 +735,26 @@
         "get": true,
         "list": true,
         "update": true
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "ProvisioningResult",
+      "parent_kind": null,
+      "resource_name": "provisioning-results",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
+        "get": true,
+        "list": true,
+        "update": false
       },
       "supported_ops_spec": {
         "create": true,
@@ -852,6 +1012,26 @@
       "supported_ops_sdk": {
         "create": false,
         "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      },
+      "supported_ops_spec": {
+        "create": true,
+        "delete": true,
+        "get": true,
+        "list": true,
+        "update": false
+      }
+    },
+    {
+      "attr_name": "SecretRule",
+      "parent_kind": null,
+      "resource_name": "secret-rules",
+      "scope": "tenant",
+      "supported_ops_sdk": {
+        "create": false,
+        "delete": false,
         "get": true,
         "list": true,
         "update": false

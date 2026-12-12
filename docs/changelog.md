@@ -8,6 +8,15 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `client.AgentHookEvent` (list/get) for Agent Governance Policy Violations
+  (wire `agent-hook-events`). `endor-log-export --source policy-violations` uses
+  the facade. Related: `client.AgentHookPolicyDefinition`,
+  `client.AgentHookSettings` (list/get).
+- `client.PackageFirewallPolicy` (list/get) for namespace Package Firewall
+  policy config (distinct from `PackageFirewallLog` audit events).
+- Public gap facades (list/get): `SecretRule`, `EndorIgnoreEntry`,
+  `ProvisioningResult` (includes nested `spec.sandbox_config`),
+  `ArtifactSignature`, `AISastCustomerContext`.
 - `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
   namespace (`NotFoundError` / `AmbiguousError`). Prefer over
   `search_by_name(...)[0]` for write targets.

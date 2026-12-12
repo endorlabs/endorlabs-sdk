@@ -4,8 +4,8 @@ Auto-generated inventories for stable/public surfaces.
 
 ## Model-sync coverage snapshot
 
-- facade contract resources: `50`
-- canonical entities (union): `50`
+- facade contract resources: `59`
+- canonical entities (union): `59`
 
 Normative usage: [facade-helpers.md](../guides/facade-helpers.md).
 
@@ -146,13 +146,19 @@ Normative usage: [facade-helpers.md](../guides/facade-helpers.md).
 
 | Attr | Resource path | Scope | Parent kind | Supported ops |
 |------|---------------|-------|-------------|---------------|
+| AISastCustomerContext | ai-sast-customer-contexts | tenant | — | list, get |
 | APIKey | api-keys | tenant | — | list, get, create, delete |
+| AgentHookEvent | agent-hook-events | tenant | — | list, get |
+| AgentHookPolicyDefinition | agent-hook-policy-definitions | tenant | — | list, get |
+| AgentHookSettings | agent-hook-settings | tenant | — | list, get |
+| ArtifactSignature | artifact-signatures | tenant | — | list, get |
 | AsyncJob | async-jobs | tenant | — | get, create |
 | AuditLog | audit-logs | tenant | — | list, get |
 | AuthenticationLog | authentication-logs | tenant | — | list, get |
 | AuthorizationPolicy | authorization-policies | tenant | — | list, get, create, update, delete |
 | CodeOwners | codeowners | tenant | — | list, get, create, update, delete |
 | DependencyMetadata | dependency-metadata | tenant | — | list, get, create, delete |
+| EndorIgnoreEntry | endor-ignore-entries | tenant | — | list, get |
 | EndorLicense | endor-licenses | tenant | — | list, get |
 | Finding | findings | tenant | — | list, get, update, delete |
 | FindingLog | finding-logs | tenant | — | list, get |
@@ -170,12 +176,14 @@ Normative usage: [facade-helpers.md](../guides/facade-helpers.md).
 | NotificationTarget | notification-targets | tenant | — | list, get, create, update, delete |
 | PRCommentConfig | pr-comment-configs | tenant | — | list, get, create, update, delete |
 | PackageFirewallLog | package-firewall-logs | tenant | — | list, get |
+| PackageFirewallPolicy | package-firewall-policies | tenant | — | list, get |
 | PackageLicense | package-licenses | tenant | — | list, get, create, update, delete |
 | PackageManager | package-managers | tenant | — | list, get, create, update, delete |
 | PackageVersion | package-versions | tenant | — | list, get, update, delete |
 | Policy | policies | tenant | — | list, get, create, update, delete |
 | PolicyTemplate | policy-templates | tenant | — | list, get |
 | Project | projects | tenant | — | list, get, create, update, delete |
+| ProvisioningResult | provisioning-results | tenant | — | list, get |
 | Query | queries | tenant | — | create |
 | QueryMalware | queries/malware | oss | — | create |
 | QuerySimilarPackages | queries/similar-packages | tenant | — | create |
@@ -189,6 +197,7 @@ Normative usage: [facade-helpers.md](../guides/facade-helpers.md).
 | ScanResult | scan-results | tenant | project | list, get, update, delete |
 | ScanWorkflow | scan-workflows | tenant | — | list, get, delete |
 | ScanWorkflowResult | scan-workflow-results | tenant | — | list, get, delete |
+| SecretRule | secret-rules | tenant | — | list, get |
 | SemgrepRule | semgrep-rules | tenant | — | list, get, create, update, delete |
 | SystemConfig | system-config | tenant | — | list, get, update |
 | VEXExport | vex-export | tenant | — | create |
