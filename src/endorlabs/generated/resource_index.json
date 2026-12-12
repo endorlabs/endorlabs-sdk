@@ -1,6 +1,16 @@
 {
   "resources": [
     {
+      "attr_name": "AISastCustomerContext",
+      "doc_path": "docs/generated-reference/resources/AISastCustomerContext.md",
+      "resource_name": "ai-sast-customer-contexts",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ]
+    },
+    {
       "attr_name": "APIKey",
       "doc_path": "docs/generated-reference/resources/APIKey.md",
       "resource_name": "api-keys",
@@ -8,6 +18,46 @@
       "supported_ops": [
         "create",
         "delete",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "AgentHookEvent",
+      "doc_path": "docs/generated-reference/resources/AgentHookEvent.md",
+      "resource_name": "agent-hook-events",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "AgentHookPolicyDefinition",
+      "doc_path": "docs/generated-reference/resources/AgentHookPolicyDefinition.md",
+      "resource_name": "agent-hook-policy-definitions",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "AgentHookSettings",
+      "doc_path": "docs/generated-reference/resources/AgentHookSettings.md",
+      "resource_name": "agent-hook-settings",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "ArtifactSignature",
+      "doc_path": "docs/generated-reference/resources/ArtifactSignature.md",
+      "resource_name": "artifact-signatures",
+      "scope": "tenant",
+      "supported_ops": [
         "get",
         "list"
       ]
@@ -76,6 +126,16 @@
       "supported_ops": [
         "create",
         "delete",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "EndorIgnoreEntry",
+      "doc_path": "docs/generated-reference/resources/EndorIgnoreEntry.md",
+      "resource_name": "endor-ignore-entries",
+      "scope": "tenant",
+      "supported_ops": [
         "get",
         "list"
       ]
@@ -270,6 +330,16 @@
       ]
     },
     {
+      "attr_name": "PackageFirewallPolicy",
+      "doc_path": "docs/generated-reference/resources/PackageFirewallPolicy.md",
+      "resource_name": "package-firewall-policies",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ]
+    },
+    {
       "attr_name": "PackageLicense",
       "doc_path": "docs/generated-reference/resources/PackageLicense.md",
       "resource_name": "package-licenses",
@@ -341,6 +411,16 @@
         "get",
         "list",
         "update"
+      ]
+    },
+    {
+      "attr_name": "ProvisioningResult",
+      "doc_path": "docs/generated-reference/resources/ProvisioningResult.md",
+      "resource_name": "provisioning-results",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
       ]
     },
     {
@@ -472,6 +552,16 @@
       "scope": "tenant",
       "supported_ops": [
         "delete",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "attr_name": "SecretRule",
+      "doc_path": "docs/generated-reference/resources/SecretRule.md",
+      "resource_name": "secret-rules",
+      "scope": "tenant",
+      "supported_ops": [
         "get",
         "list"
       ]

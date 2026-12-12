@@ -12,8 +12,66 @@ import json
 
 RUNTIME_REGISTRY_CONTRACT = json.loads(
     r"""{
-  "resource_count": 50,
+  "resource_count": 59,
   "resources": [
+    {
+      "accepted_canonical_entities": [
+        "v1AISastCustomerContext"
+      ],
+      "attr_name": "AISastCustomerContext",
+      "build_create_payload_fn_import_path": "endorlabs.resources.ai_sast_customer_context:build_create_payload",
+      "build_create_payload_fn_name": "ai_sast_customer_context_build_create",
+      "canonical_entities": [
+        "v1AISastCustomerContext"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta",
+        "propagate"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "context",
+        "project_selector",
+        "project_exceptions",
+        "disable"
+      ],
+      "create_convenience_spec_required": [
+        "context"
+      ],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "AISastCustomerContextServiceCreateAISastCustomerContextBody"
+      ],
+      "description": "Consumer facade model for AISastCustomerContext.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "AISastCustomerContext",
+      "model_class_import_path": "endorlabs.resources.ai_sast_customer_context:AISastCustomerContext",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "ai-sast-customer-contexts",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "AISastCustomerContextServiceUpdateAISastCustomerContextBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
     {
       "accepted_canonical_entities": [
         "v1APIKey"
@@ -80,6 +138,272 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "list"
       ],
       "update_payload_entities": [],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1AgentHookEvent"
+      ],
+      "attr_name": "AgentHookEvent",
+      "build_create_payload_fn_import_path": "endorlabs.resources.agent_hook_event:build_create_payload",
+      "build_create_payload_fn_name": "agent_hook_event_build_create",
+      "canonical_entities": [
+        "v1AgentHookEvent"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "session_id",
+        "sub_session_id",
+        "agent",
+        "agent_version",
+        "model",
+        "repository",
+        "cwd",
+        "user",
+        "device_id",
+        "hook_event_category",
+        "hook_event_name",
+        "raw_hook_event_name",
+        "permission_mode",
+        "duration_msec",
+        "error_message",
+        "is_interrupted",
+        "mcp_tool",
+        "internal_tool",
+        "cmd_line",
+        "file",
+        "session",
+        "user_prompt",
+        "policy_matches",
+        "has_policy_violation",
+        "identity",
+        "os_user",
+        "user_kind",
+        "llm_judgments",
+        "tool_sandbox",
+        "no_sandbox_reason",
+        "deny_source",
+        "sandbox_confidence",
+        "sandbox_override_requested",
+        "command_risk_categories",
+        "command_risk_findings",
+        "sandbox_config_posture",
+        "reported_sandbox_config",
+        "tool_sandbox_basis",
+        "captured_at",
+        "device_id_source",
+        "endorctl_version"
+      ],
+      "create_convenience_spec_required": [],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "AgentHookEventServiceCreateAgentHookEventBody"
+      ],
+      "description": "Consumer facade model for AgentHookEvent (generated wire shape).",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "AgentHookEvent",
+      "model_class_import_path": "endorlabs.resources.agent_hook_event:AgentHookEvent",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "agent-hook-events",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "AgentHookEventServiceUpdateAgentHookEventBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1AgentHookPolicyDefinition"
+      ],
+      "attr_name": "AgentHookPolicyDefinition",
+      "build_create_payload_fn_import_path": "endorlabs.resources.agent_hook_policy_definition:build_create_payload",
+      "build_create_payload_fn_name": "agent_hook_policy_definition_build_create",
+      "canonical_entities": [
+        "v1AgentHookPolicyDefinition"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta",
+        "propagate"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "policy"
+      ],
+      "create_convenience_spec_required": [],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "AgentHookPolicyDefinitionServiceCreateAgentHookPolicyDefinitionBody"
+      ],
+      "description": "Consumer facade model for AgentHookPolicyDefinition.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "AgentHookPolicyDefinition",
+      "model_class_import_path": "endorlabs.resources.agent_hook_policy_definition:AgentHookPolicyDefinition",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "agent-hook-policy-definitions",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "AgentHookPolicyDefinitionServiceUpdateAgentHookPolicyDefinitionBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1AgentHookSettings"
+      ],
+      "attr_name": "AgentHookSettings",
+      "build_create_payload_fn_import_path": "endorlabs.resources.agent_hook_settings:build_create_payload",
+      "build_create_payload_fn_name": "agent_hook_settings_build_create",
+      "canonical_entities": [
+        "v1AgentHookSettings"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "enforcement_mode",
+        "cmd_categories",
+        "fail_closed",
+        "system_policy_defaults"
+      ],
+      "create_convenience_spec_required": [],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "AgentHookSettingsServiceCreateAgentHookSettingsBody"
+      ],
+      "description": "Consumer facade model for AgentHookSettings.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "AgentHookSettings",
+      "model_class_import_path": "endorlabs.resources.agent_hook_settings:AgentHookSettings",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "agent-hook-settings",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "AgentHookSettingsServiceUpdateAgentHookSettingsBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1ArtifactSignature"
+      ],
+      "attr_name": "ArtifactSignature",
+      "build_create_payload_fn_import_path": "endorlabs.resources.artifact_signature:build_create_payload",
+      "build_create_payload_fn_name": "artifact_signature_build_create",
+      "canonical_entities": [
+        "v1ArtifactSignature"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "signature",
+        "artifact_type",
+        "artifact_digest",
+        "artifact_name",
+        "certificate",
+        "timestamp",
+        "simple_container_image",
+        "revoked",
+        "source_repository_ref",
+        "provenance"
+      ],
+      "create_convenience_spec_required": [
+        "signature",
+        "artifact_type",
+        "artifact_digest",
+        "artifact_name"
+      ],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "ArtifactSignatureServiceCreateArtifactSignatureBody"
+      ],
+      "description": "Consumer facade model for ArtifactSignature.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "ArtifactSignature",
+      "model_class_import_path": "endorlabs.resources.artifact_signature:ArtifactSignature",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "artifact-signatures",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "ArtifactSignatureServiceUpdateArtifactSignatureBody"
+      ],
       "update_requires_mask": false,
       "workflow_flags": []
     },
@@ -476,6 +800,67 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       ],
       "update_payload_entities": [
         "DependencyMetadataServiceUpdateDependencyMetadataBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1EndorIgnoreEntry"
+      ],
+      "attr_name": "EndorIgnoreEntry",
+      "build_create_payload_fn_import_path": "endorlabs.resources.endor_ignore_entry:build_create_payload",
+      "build_create_payload_fn_name": "endor_ignore_entry_build_create",
+      "canonical_entities": [
+        "v1EndorIgnoreEntry"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "context",
+        "meta"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "ignore_params",
+        "finding_name",
+        "parent_name",
+        "dependency_name",
+        "vuln_id",
+        "extra_key",
+        "project_uuid"
+      ],
+      "create_convenience_spec_required": [
+        "ignore_params"
+      ],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "EndorIgnoreEntryServiceCreateEndorIgnoreEntryBody"
+      ],
+      "description": "Consumer facade model for EndorIgnoreEntry.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "EndorIgnoreEntry",
+      "model_class_import_path": "endorlabs.resources.endor_ignore_entry:EndorIgnoreEntry",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "endor-ignore-entries",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "EndorIgnoreEntryServiceUpdateEndorIgnoreEntryBody"
       ],
       "update_requires_mask": false,
       "workflow_flags": []
@@ -1749,6 +2134,69 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
     },
     {
       "accepted_canonical_entities": [
+        "v1PackageFirewallPolicy"
+      ],
+      "attr_name": "PackageFirewallPolicy",
+      "build_create_payload_fn_import_path": "endorlabs.resources.package_firewall_policy:build_create_payload",
+      "build_create_payload_fn_name": "package_firewall_policy_build_create",
+      "canonical_entities": [
+        "v1PackageFirewallPolicy"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta",
+        "propagate"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "min_age_hours",
+        "min_age_action",
+        "exceptions",
+        "malware_action",
+        "restricted_licenses",
+        "restricted_license_action",
+        "cvss_severity_threshold",
+        "cvss_severity_action",
+        "notification_rules",
+        "fail_closed",
+        "ecosystem_package_manager_uuid"
+      ],
+      "create_convenience_spec_required": [],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "PackageFirewallPolicyServiceCreatePackageFirewallPolicyBody"
+      ],
+      "description": "Consumer facade model for PackageFirewallPolicy.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "PackageFirewallPolicy",
+      "model_class_import_path": "endorlabs.resources.package_firewall_policy:PackageFirewallPolicy",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "package-firewall-policies",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "PackageFirewallPolicyServiceUpdatePackageFirewallPolicyBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
         "v1PackageLicense"
       ],
       "attr_name": "PackageLicense",
@@ -2243,6 +2691,77 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "ProjectServiceUpdateProjectBody"
       ],
       "update_requires_mask": true,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1ProvisioningResult"
+      ],
+      "attr_name": "ProvisioningResult",
+      "build_create_payload_fn_import_path": "endorlabs.resources.provisioning_result:build_create_payload",
+      "build_create_payload_fn_name": "provisioning_result_build_create",
+      "canonical_entities": [
+        "v1ProvisioningResult"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "context",
+        "meta"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "os",
+        "arch",
+        "exit_code",
+        "project_url",
+        "error",
+        "languages_detected",
+        "provisioning_config",
+        "sandbox_config",
+        "auto_detect_result",
+        "tool_chains_source",
+        "tool_chains",
+        "automated_scan_parameters_source",
+        "automated_scan_parameters_config",
+        "scan_profile"
+      ],
+      "create_convenience_spec_required": [
+        "os",
+        "arch",
+        "exit_code",
+        "project_url"
+      ],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "ProvisioningResultServiceCreateProvisioningResultBody"
+      ],
+      "description": "Consumer facade model for ProvisioningResult.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "ProvisioningResult",
+      "model_class_import_path": "endorlabs.resources.provisioning_result:ProvisioningResult",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "provisioning-results",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "ProvisioningResultServiceUpdateProvisioningResultBody"
+      ],
+      "update_requires_mask": false,
       "workflow_flags": []
     },
     {
@@ -3116,6 +3635,70 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       ],
       "update_payload_entities": [
         "ScanWorkflowResultServiceUpdateScanWorkflowResultBody"
+      ],
+      "update_requires_mask": false,
+      "workflow_flags": []
+    },
+    {
+      "accepted_canonical_entities": [
+        "v1SecretRule"
+      ],
+      "attr_name": "SecretRule",
+      "build_create_payload_fn_import_path": "endorlabs.resources.secret_rule:build_create_payload",
+      "build_create_payload_fn_name": "secret_rule_build_create",
+      "canonical_entities": [
+        "v1SecretRule"
+      ],
+      "convenience_skip_reason": null,
+      "create_convenience_meta_fields": [],
+      "create_convenience_payload_top_level_fields": [
+        "meta",
+        "propagate"
+      ],
+      "create_convenience_read_only_spec_fields": [],
+      "create_convenience_spec_fields": [
+        "description",
+        "rule_id",
+        "entropy",
+        "secret_group",
+        "regex",
+        "path",
+        "tags",
+        "keywords",
+        "allowlist",
+        "disabled",
+        "validation",
+        "allowlists"
+      ],
+      "create_convenience_spec_required": [],
+      "create_mode": "unsupported",
+      "create_payload_entities": [
+        "SecretRuleServiceCreateSecretRuleBody"
+      ],
+      "description": "Consumer facade model for SecretRule.",
+      "filter_kwarg_map": {
+        "name": "meta.name"
+      },
+      "has_tag_methods": false,
+      "identity_filter_fields": [
+        "name"
+      ],
+      "immutable_fields": [],
+      "model_class": "SecretRule",
+      "model_class_import_path": "endorlabs.resources.secret_rule:SecretRule",
+      "mutable_fields": [
+        "meta.description",
+        "meta.tags"
+      ],
+      "parent_kind": null,
+      "resource_name": "secret-rules",
+      "scope": "tenant",
+      "supported_ops": [
+        "get",
+        "list"
+      ],
+      "update_payload_entities": [
+        "SecretRuleServiceUpdateSecretRuleBody"
       ],
       "update_requires_mask": false,
       "workflow_flags": []

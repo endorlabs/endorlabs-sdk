@@ -236,6 +236,96 @@
       "delete": "not-supported"
     }
   },
+  "PackageFirewallPolicy": {
+    "limitations_short": "Package Firewall policy for a namespace",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "AgentHookEvent": {
+    "limitations_short": "Agent Governance Policy Violations (agent-hook-events)",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "AgentHookPolicyDefinition": {
+    "limitations_short": "Agent Governance policy definitions",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "AgentHookSettings": {
+    "limitations_short": "Agent Governance settings",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "SecretRule": {
+    "limitations_short": "Secret detection rules",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "EndorIgnoreEntry": {
+    "limitations_short": "Endor ignore entries",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "ProvisioningResult": {
+    "limitations_short": "Provisioning results (sandbox_config nested)",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "ArtifactSignature": {
+    "limitations_short": "Artifact signature attestations",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "AISastCustomerContext": {
+    "limitations_short": "AI-SAST customer context",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
   "PackageLicense": {
     "limitations_short": "Package license metadata",
     "customer_ops": {

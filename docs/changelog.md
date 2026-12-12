@@ -18,6 +18,19 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `client.AgentHookEvent` (list/get) for Agent Governance Policy Violations
+  (wire `agent-hook-events`). `endor-log-export --source policy-violations` uses
+  the facade. Related: `client.AgentHookPolicyDefinition`,
+  `client.AgentHookSettings`.
+- `client.PackageFirewallPolicy` for namespace Package Firewall policy config
+  (distinct from `PackageFirewallLog` audit events).
+- Public gap facades: `SecretRule`, `EndorIgnoreEntry`,
+  `ProvisioningResult` (includes nested `spec.sandbox_config`),
+  `ArtifactSignature`, `AISastCustomerContext`.
+- Write ops (create/update/delete) on `PackageFirewallPolicy`,
+  `AgentHookPolicyDefinition`, `AgentHookSettings`, `SecretRule`,
+  `EndorIgnoreEntry`, and `AISastCustomerContext`. `AgentHookEvent`,
+  `ProvisioningResult`, and `ArtifactSignature` remain list/get.
 - `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
   namespace (`NotFoundError` / `AmbiguousError`). Prefer over
   `search_by_name(...)[0]` for write targets.
@@ -40,9 +53,17 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 - Repo-root `AGENTS.md` is contributor-focused; consumers use the wheel guide.
 - `WhoamiResult` field order is `identity`, `authentication_source`, then
   `tenant` so `WhoamiResult("alice", "github")` still binds the IdP source.
+- Maintainer release guide: cut PR already bumps version; merge to `main` then
+  one `release-tag-publish` dispatch with `publish: true` (TestPyPI / legacy
+  dry-run workflows out of the routine path).
 
 ### Fixed
 
+- `Client.<Kind>.update(..., update_mask=..., meta_description=...)` no longer
+  silently ignores field kwargs; combining an explicit mask with convenience
+  kwargs raises `TypeError` (use one style or the other).
+- Resources with empty generated `immutable_fields` (e.g. new write facades)
+  can `update()` again — empty list is not treated as missing metadata.
 - Raise optional `igraph` floor to `>=0.11.8` so lowest-direct CI on Python 3.13
   does not resolve the broken `0.11.6` wheel (`Graph.degree` SystemError).
 - `promote_create_kwargs` / `VectorStoreQuery.create`: flat `spec_fields` merge

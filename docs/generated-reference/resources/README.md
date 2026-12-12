@@ -4,13 +4,19 @@ One page per SDK facade resource (`client.<AttrName>`).
 
 | Resource | API segment | Scope | Operations | Page |
 |----------|-------------|-------|------------|------|
+| `AISastCustomerContext` | `ai-sast-customer-contexts` | `tenant` | get, list | [AISastCustomerContext.md](AISastCustomerContext.md) |
 | `APIKey` | `api-keys` | `tenant` | create, delete, get, list | [APIKey.md](APIKey.md) |
+| `AgentHookEvent` | `agent-hook-events` | `tenant` | get, list | [AgentHookEvent.md](AgentHookEvent.md) |
+| `AgentHookPolicyDefinition` | `agent-hook-policy-definitions` | `tenant` | get, list | [AgentHookPolicyDefinition.md](AgentHookPolicyDefinition.md) |
+| `AgentHookSettings` | `agent-hook-settings` | `tenant` | get, list | [AgentHookSettings.md](AgentHookSettings.md) |
+| `ArtifactSignature` | `artifact-signatures` | `tenant` | get, list | [ArtifactSignature.md](ArtifactSignature.md) |
 | `AsyncJob` | `async-jobs` | `tenant` | create, get | [AsyncJob.md](AsyncJob.md) |
 | `AuditLog` | `audit-logs` | `tenant` | get, list | [AuditLog.md](AuditLog.md) |
 | `AuthenticationLog` | `authentication-logs` | `tenant` | get, list | [AuthenticationLog.md](AuthenticationLog.md) |
 | `AuthorizationPolicy` | `authorization-policies` | `tenant` | create, delete, get, list, update | [AuthorizationPolicy.md](AuthorizationPolicy.md) |
 | `CodeOwners` | `codeowners` | `tenant` | create, delete, get, list, update | [CodeOwners.md](CodeOwners.md) |
 | `DependencyMetadata` | `dependency-metadata` | `tenant` | create, delete, get, list | [DependencyMetadata.md](DependencyMetadata.md) |
+| `EndorIgnoreEntry` | `endor-ignore-entries` | `tenant` | get, list | [EndorIgnoreEntry.md](EndorIgnoreEntry.md) |
 | `EndorLicense` | `endor-licenses` | `tenant` | get, list | [EndorLicense.md](EndorLicense.md) |
 | `Finding` | `findings` | `tenant` | delete, get, list, update | [Finding.md](Finding.md) |
 | `FindingLog` | `finding-logs` | `tenant` | get, list | [FindingLog.md](FindingLog.md) |
@@ -28,12 +34,14 @@ One page per SDK facade resource (`client.<AttrName>`).
 | `NotificationTarget` | `notification-targets` | `tenant` | create, delete, get, list, update | [NotificationTarget.md](NotificationTarget.md) |
 | `PRCommentConfig` | `pr-comment-configs` | `tenant` | create, delete, get, list, update | [PRCommentConfig.md](PRCommentConfig.md) |
 | `PackageFirewallLog` | `package-firewall-logs` | `tenant` | get, list | [PackageFirewallLog.md](PackageFirewallLog.md) |
+| `PackageFirewallPolicy` | `package-firewall-policies` | `tenant` | get, list | [PackageFirewallPolicy.md](PackageFirewallPolicy.md) |
 | `PackageLicense` | `package-licenses` | `tenant` | create, delete, get, list, update | [PackageLicense.md](PackageLicense.md) |
 | `PackageManager` | `package-managers` | `tenant` | create, delete, get, list, update | [PackageManager.md](PackageManager.md) |
 | `PackageVersion` | `package-versions` | `tenant` | delete, get, list, update | [PackageVersion.md](PackageVersion.md) |
 | `Policy` | `policies` | `tenant` | create, delete, get, list, update | [Policy.md](Policy.md) |
 | `PolicyTemplate` | `policy-templates` | `tenant` | get, list | [PolicyTemplate.md](PolicyTemplate.md) |
 | `Project` | `projects` | `tenant` | create, delete, get, list, update | [Project.md](Project.md) |
+| `ProvisioningResult` | `provisioning-results` | `tenant` | get, list | [ProvisioningResult.md](ProvisioningResult.md) |
 | `Query` | `queries` | `tenant` | create | [Query.md](Query.md) |
 | `QueryMalware` | `queries/malware` | `oss` | create | [QueryMalware.md](QueryMalware.md) |
 | `QuerySimilarPackages` | `queries/similar-packages` | `tenant` | create | [QuerySimilarPackages.md](QuerySimilarPackages.md) |
@@ -47,6 +55,7 @@ One page per SDK facade resource (`client.<AttrName>`).
 | `ScanResult` | `scan-results` | `tenant` | delete, get, list, update | [ScanResult.md](ScanResult.md) |
 | `ScanWorkflow` | `scan-workflows` | `tenant` | delete, get, list | [ScanWorkflow.md](ScanWorkflow.md) |
 | `ScanWorkflowResult` | `scan-workflow-results` | `tenant` | delete, get, list | [ScanWorkflowResult.md](ScanWorkflowResult.md) |
+| `SecretRule` | `secret-rules` | `tenant` | get, list | [SecretRule.md](SecretRule.md) |
 | `SemgrepRule` | `semgrep-rules` | `tenant` | create, delete, get, list, update | [SemgrepRule.md](SemgrepRule.md) |
 | `SystemConfig` | `system-config` | `tenant` | get, list, update | [SystemConfig.md](SystemConfig.md) |
 | `VEXExport` | `vex-export` | `tenant` | create | [VEXExport.md](VEXExport.md) |

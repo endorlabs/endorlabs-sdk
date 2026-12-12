@@ -1,7 +1,7 @@
 # Resources (SDK API Surface)
 
 Auto-generated from `src/endorlabs/registry.py` and OpenAPI spec.
-Model sync contract: `src/endorlabs/generated/registry_contract.py` (50 resources, 50 canonical entities).
+Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resources, 59 canonical entities).
 Each operation column is `sdk/spec` where spec is derived from OpenAPI
 collection and item paths.
 
@@ -23,18 +23,24 @@ gates (`IsCallerEndorAccount`) are additional field/route restrictions.
 
 ## Model-sync coverage snapshot
 
-- facade contract resources: `50`
-- canonical entities (union): `50`
+- facade contract resources: `59`
+- canonical entities (union): `59`
 
 | Resource | List (sdk/spec) | Get (sdk/spec) | Create (sdk/spec) | Update (sdk/spec) | Delete (sdk/spec) | Scope | Parent | Limitations |
 |----------|------------------|----------------|-------------------|-------------------|-------------------|-------|--------|-------------|
+| AISastCustomerContext | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | AI-SAST customer context |
 | APIKey | yes/yes | yes/yes | yes/yes | no/no | yes/yes | tenant | — | Admin-managed programmatic credentials |
+| AgentHookEvent | yes/yes | yes/no | no/yes | no/no | no/yes | tenant | — | Agent Governance Policy Violations (agent-hook-events) |
+| AgentHookPolicyDefinition | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Agent Governance policy definitions |
+| AgentHookSettings | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Agent Governance settings |
+| ArtifactSignature | yes/yes | yes/yes | no/yes | no/no | no/no | tenant | — | Artifact signature attestations |
 | AsyncJob | no/no | yes/yes | yes/yes | no/no | no/no | tenant | — | Async SBOM/VEX export jobs; create then get by UUID |
 | AuditLog | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Append-only audit trail |
 | AuthenticationLog | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Tenant-context read-only resource |
 | AuthorizationPolicy | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Permission grants for identities |
 | CodeOwners | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Project-scoped code ownership |
 | DependencyMetadata | yes/yes | yes/yes | yes/yes | no/no | yes/yes | tenant | — | Relationship resource; see dependency-metadata contract |
+| EndorIgnoreEntry | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Endor ignore entries |
 | EndorLicense | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Tenant-context read-only resource |
 | Finding | yes/yes | yes/yes | no/yes | yes/no | yes/yes | tenant | — | Scan-generated |
 | FindingLog | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Finding state history log |
@@ -52,12 +58,14 @@ gates (`IsCallerEndorAccount`) are additional field/route restrictions.
 | NotificationTarget | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Notification delivery endpoints |
 | PRCommentConfig | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | PR comment integration settings |
 | PackageFirewallLog | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Package firewall audit events |
+| PackageFirewallPolicy | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Package Firewall policy for a namespace |
 | PackageLicense | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Package license metadata |
 | PackageManager | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Package manager integration settings |
 | PackageVersion | yes/yes | yes/yes | no/yes | yes/no | yes/yes | tenant | — | Scan-discovered; API may return 501 for PATCH |
 | Policy | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Rego in payload |
 | PolicyTemplate | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Read-only policy templates |
 | Project | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Platform-managed registration; scan inventory is derived |
+| ProvisioningResult | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Provisioning results (sandbox_config nested) |
 | Query | no/no | no/no | yes/yes | no/no | no/no | tenant | — | Graph join query (create only) |
 | QueryMalware | no/no | no/no | yes/yes | no/no | no/no | oss | — | Request-based query endpoint (create only) |
 | QuerySimilarPackages | no/no | no/no | yes/yes | no/no | no/no | tenant | — | Similar-package query (create only) |
@@ -71,6 +79,7 @@ gates (`IsCallerEndorAccount`) are additional field/route restrictions.
 | ScanResult | yes/yes | yes/yes | no/yes | yes/no | yes/yes | tenant | project | Scan-generated |
 | ScanWorkflow | yes/yes | yes/yes | no/yes | no/no | yes/yes | tenant | — | Platform-managed |
 | ScanWorkflowResult | yes/yes | yes/yes | no/yes | no/no | yes/yes | tenant | — | Platform-managed |
+| SecretRule | yes/yes | yes/yes | no/yes | no/no | no/yes | tenant | — | Secret detection rules |
 | SemgrepRule | yes/yes | yes/yes | yes/yes | yes/no | yes/yes | tenant | — | Custom SAST rules |
 | SystemConfig | yes/yes | yes/yes | no/yes | yes/no | no/yes | tenant | — | Singleton per namespace; onboard-seeded; ADMIN update |
 | VEXExport | no/no | no/no | yes/yes | no/no | no/no | tenant | — | Create-only VEX export |

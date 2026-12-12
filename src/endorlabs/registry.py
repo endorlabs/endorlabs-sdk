@@ -379,6 +379,108 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
             "endorlabs.resources.async_job:build_create_payload"
         ),
     },
+    {
+        "attr_name": "AgentHookEvent",
+        "resource_name": "agent-hook-events",
+        "model_import_path": "endorlabs.resources.agent_hook_event:AgentHookEvent",
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.agent_hook_event:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "AgentHookPolicyDefinition",
+        "resource_name": "agent-hook-policy-definitions",
+        "model_import_path": (
+            "endorlabs.resources.agent_hook_policy_definition:AgentHookPolicyDefinition"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.agent_hook_policy_definition:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "AgentHookSettings",
+        "resource_name": "agent-hook-settings",
+        "model_import_path": (
+            "endorlabs.resources.agent_hook_settings:AgentHookSettings"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.agent_hook_settings:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "PackageFirewallPolicy",
+        "resource_name": "package-firewall-policies",
+        "model_import_path": (
+            "endorlabs.resources.package_firewall_policy:PackageFirewallPolicy"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.package_firewall_policy:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "SecretRule",
+        "resource_name": "secret-rules",
+        "model_import_path": "endorlabs.resources.secret_rule:SecretRule",
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.secret_rule:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "EndorIgnoreEntry",
+        "resource_name": "endor-ignore-entries",
+        "model_import_path": "endorlabs.resources.endor_ignore_entry:EndorIgnoreEntry",
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.endor_ignore_entry:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "ProvisioningResult",
+        "resource_name": "provisioning-results",
+        "model_import_path": (
+            "endorlabs.resources.provisioning_result:ProvisioningResult"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.provisioning_result:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "ArtifactSignature",
+        "resource_name": "artifact-signatures",
+        "model_import_path": (
+            "endorlabs.resources.artifact_signature:ArtifactSignature"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.artifact_signature:build_create_payload"
+        ),
+    },
+    {
+        "attr_name": "AISastCustomerContext",
+        "resource_name": "ai-sast-customer-contexts",
+        "model_import_path": (
+            "endorlabs.resources.ai_sast_customer_context:AISastCustomerContext"
+        ),
+        "supported_ops": frozenset({"list", "get"}),
+        "filter_kwarg_map": {"name": "meta.name"},
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.ai_sast_customer_context:build_create_payload"
+        ),
+    },
 ]
 
 EXPERIMENTAL_REGISTRY_ATTR_NAMES: frozenset[str] = frozenset(
