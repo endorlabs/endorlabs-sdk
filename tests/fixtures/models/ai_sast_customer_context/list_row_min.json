@@ -1,0 +1,9 @@
+{
+  "uuid": "000000000000000000000001",
+  "meta": {
+    "name": "wire-ai_sast_customer_context"
+  },
+  "tenant_meta": {
+    "namespace": "tenant.example"
+  }
+}
