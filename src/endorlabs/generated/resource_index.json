@@ -31,7 +31,6 @@
       "resource_name": "agent-hook-events",
       "scope": "tenant",
       "supported_ops": [
-        "get",
         "list"
       ]
     },

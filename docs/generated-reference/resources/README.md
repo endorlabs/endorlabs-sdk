@@ -6,7 +6,7 @@ One page per SDK facade resource (`client.<AttrName>`).
 |----------|-------------|-------|------------|------|
 | `AISastCustomerContext` | `ai-sast-customer-contexts` | `tenant` | create, delete, get, list, update | [AISastCustomerContext.md](AISastCustomerContext.md) |
 | `APIKey` | `api-keys` | `tenant` | create, delete, get, list | [APIKey.md](APIKey.md) |
-| `AgentHookEvent` | `agent-hook-events` | `tenant` | get, list | [AgentHookEvent.md](AgentHookEvent.md) |
+| `AgentHookEvent` | `agent-hook-events` | `tenant` | list | [AgentHookEvent.md](AgentHookEvent.md) |
 | `AgentHookPolicyDefinition` | `agent-hook-policy-definitions` | `tenant` | create, delete, get, list, update | [AgentHookPolicyDefinition.md](AgentHookPolicyDefinition.md) |
 | `AgentHookSettings` | `agent-hook-settings` | `tenant` | create, delete, get, list, update | [AgentHookSettings.md](AgentHookSettings.md) |
 | `ArtifactSignature` | `artifact-signatures` | `tenant` | get, list | [ArtifactSignature.md](ArtifactSignature.md) |

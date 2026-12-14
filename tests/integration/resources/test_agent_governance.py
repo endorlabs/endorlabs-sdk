@@ -44,13 +44,10 @@ class TestAgentGovernanceFacades:
             pytest.skip("No AgentHookEvent rows in tenant (empty inventory)")
         assert all(getattr(row, "uuid", None) for row in result)
 
-    def test_agent_hook_event_get(self) -> None:
-        items = self.endor_client.AgentHookEvent.list(**log_list_kwargs())
-        if not items:
-            pytest.skip("No AgentHookEvent rows in tenant (empty inventory)")
-        got = self.endor_client.AgentHookEvent.get(items[0])
-        assert got is not None
-        assert got.uuid == items[0].uuid
+    def test_agent_hook_event_get_unsupported(self) -> None:
+        # Live wire returns 501 for GET by UUID; overlay keeps list-only.
+        with pytest.raises(NotImplementedError):
+            self.endor_client.AgentHookEvent.get("000000000000000000000000")
 
     def test_agent_hook_policy_definition_list(self) -> None:
         result = self.endor_client.AgentHookPolicyDefinition.list(

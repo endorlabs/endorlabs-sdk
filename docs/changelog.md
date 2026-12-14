@@ -18,10 +18,10 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
-- `client.AgentHookEvent` (list/get) for Agent Governance Policy Violations
-  (wire `agent-hook-events`). `endor-log-export --source policy-violations` uses
-  the facade. Related: `client.AgentHookPolicyDefinition`,
-  `client.AgentHookSettings`.
+- `client.AgentHookEvent` (list-only) for Agent Governance Policy Violations
+  (wire `agent-hook-events`; live GET-by-UUID returns 501). `endor-log-export
+  --source policy-violations` uses the facade. Related:
+  `client.AgentHookPolicyDefinition`, `client.AgentHookSettings`.
 - `client.PackageFirewallPolicy` for namespace Package Firewall policy config
   (distinct from `PackageFirewallLog` audit events).
 - Public gap facades: `SecretRule`, `EndorIgnoreEntry`,
@@ -29,8 +29,8 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
   `ArtifactSignature`, `AISastCustomerContext`.
 - Write ops (create/update/delete) on `PackageFirewallPolicy`,
   `AgentHookPolicyDefinition`, `AgentHookSettings`, `SecretRule`,
-  `EndorIgnoreEntry`, and `AISastCustomerContext`. `AgentHookEvent`,
-  `ProvisioningResult`, and `ArtifactSignature` remain list/get.
+  `EndorIgnoreEntry`, and `AISastCustomerContext`. `AgentHookEvent` is
+  list-only; `ProvisioningResult` and `ArtifactSignature` remain list/get.
 - `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
   namespace (`NotFoundError` / `AmbiguousError`). Prefer over
   `search_by_name(...)[0]` for write targets.

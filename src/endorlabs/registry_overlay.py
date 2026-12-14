@@ -120,6 +120,13 @@ RESOURCE_CONTRACT_OVERLAY_BY_ATTR: dict[str, dict[str, Any]] = {
         "supported_ops": ["create", "delete", "get", "list", "update"],
         "create_mode": "both",
     },
+    # Live API returns 501 for GET by UUID; OpenAPI still advertises get.
+    "AgentHookEvent": {
+        "model_class_import_path": (
+            "endorlabs.resources.agent_hook_event:AgentHookEvent"
+        ),
+        "supported_ops": ["list"],
+    },
     "AgentHookPolicyDefinition": {
         "model_class_import_path": (
             "endorlabs.resources.agent_hook_policy_definition:AgentHookPolicyDefinition"

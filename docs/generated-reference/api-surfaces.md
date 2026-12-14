@@ -148,7 +148,7 @@ Normative usage: [facade-helpers.md](../guides/facade-helpers.md).
 |------|---------------|-------|-------------|---------------|
 | AISastCustomerContext | ai-sast-customer-contexts | tenant | — | list, get, create, update, delete |
 | APIKey | api-keys | tenant | — | list, get, create, delete |
-| AgentHookEvent | agent-hook-events | tenant | — | list, get |
+| AgentHookEvent | agent-hook-events | tenant | — | list |
 | AgentHookPolicyDefinition | agent-hook-policy-definitions | tenant | — | list, get, create, update, delete |
 | AgentHookSettings | agent-hook-settings | tenant | — | list, get, create, update, delete |
 | ArtifactSignature | artifact-signatures | tenant | — | list, get |

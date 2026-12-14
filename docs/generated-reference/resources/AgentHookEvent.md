@@ -13,7 +13,7 @@ Agent Governance Policy Violation event (agent-hook-events).
 | Operation | Supported |
 |-----------|-----------|
 | `list` | yes |
-| `get` | yes |
+| `get` | no |
 | `create` | no |
 | `update` | no |
 | `delete` | no |
@@ -26,7 +26,7 @@ Tenant **admin** (`SYSTEM_ROLE_ADMIN`) is the primary writer unless noted.
 | Operation | Customer user-space | SDK exposed |
 |-----------|---------------------|-------------|
 | `list` | read-only | yes |
-| `get` | read-only | yes |
+| `get` | read-only | no |
 | `create` | not-supported | no |
 | `update` | not-supported | no |
 | `delete` | not-supported | no |

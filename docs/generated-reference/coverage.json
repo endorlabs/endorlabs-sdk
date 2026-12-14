@@ -52,7 +52,7 @@
       "supported_ops_sdk": {
         "create": false,
         "delete": false,
-        "get": true,
+        "get": false,
         "list": true,
         "update": false
       },

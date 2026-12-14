@@ -1,0 +1,623 @@
+﻿2026-12-14T16:15:04.7721491Z Current runner version: '2.338.2'
+2026-12-14T16:15:04.7745375Z ##[group]Runner Image Provisioner
+2026-12-14T16:15:04.7746173Z Hosted Compute Agent
+2026-12-14T16:15:04.7746920Z Version: 20261111.635
+2026-12-14T16:15:04.7747601Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T16:15:04.7748310Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T16:15:04.7748937Z Worker ID: {04eda3e7-7162-40ae-ada2-0d3a546ca2f4}
+2026-12-14T16:15:04.7749574Z Region: eastus2
+2026-12-14T16:15:04.7750067Z Cloud: Azure
+2026-12-14T16:15:04.7750531Z ##[endgroup]
+2026-12-14T16:15:04.7751880Z ##[group]Operating System
+2026-12-14T16:15:04.7752409Z Ubuntu
+2026-12-14T16:15:04.7752910Z 26.04.1
+2026-12-14T16:15:04.7753373Z LTS
+2026-12-14T16:15:04.7753842Z ##[endgroup]
+2026-12-14T16:15:04.7754390Z ##[group]Runner Image
+2026-12-14T16:15:04.7754926Z Image: ubuntu-26.04
+2026-12-14T16:15:04.7755449Z Version: 20261129.15.1
+2026-12-14T16:15:04.7756506Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T16:15:04.7758121Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T16:15:04.7758931Z ##[endgroup]
+2026-12-14T16:15:04.7760037Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T16:15:04.7761863Z Actions: write
+2026-12-14T16:15:04.7762529Z Contents: read
+2026-12-14T16:15:04.7763016Z Metadata: read
+2026-12-14T16:15:04.7763540Z ##[endgroup]
+2026-12-14T16:15:04.7765564Z Secret source: Actions
+2026-12-14T16:15:04.7766492Z Cache mode: write
+2026-12-14T16:15:04.7767508Z Prepare workflow directory
+2026-12-14T16:15:04.8083436Z Prepare all required actions
+2026-12-14T16:15:04.8123540Z Getting action download info
+2026-12-14T16:15:05.0704940Z Download action repository 'actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10' (SHA:df4cb1c069e1874edd31b4311f1884172cec0e10)
+2026-12-14T16:15:05.2193759Z Complete job name: Integration Test Suite
+2026-12-14T16:15:05.2894571Z ##[group]Run actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+2026-12-14T16:15:05.2895435Z with:
+2026-12-14T16:15:05.2895875Z   repository: endorlabs/endorlabs-sdk
+2026-12-14T16:15:05.2899483Z   token: ***
+2026-12-14T16:15:05.2899888Z   ssh-strict: true
+2026-12-14T16:15:05.2900282Z   ssh-user: git
+2026-12-14T16:15:05.2900687Z   persist-credentials: true
+2026-12-14T16:15:05.2901118Z   clean: true
+2026-12-14T16:15:05.2901520Z   sparse-checkout-cone-mode: true
+2026-12-14T16:15:05.2901971Z   fetch-depth: 1
+2026-12-14T16:15:05.2902376Z   fetch-tags: false
+2026-12-14T16:15:05.2902779Z   show-progress: true
+2026-12-14T16:15:05.2903175Z   lfs: false
+2026-12-14T16:15:05.2903545Z   submodules: false
+2026-12-14T16:15:05.2903958Z   set-safe-directory: true
+2026-12-14T16:15:05.2904576Z env:
+2026-12-14T16:15:05.2904953Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:05.2905384Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:05.2905813Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:05.2906259Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:05.2906867Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:05.2907292Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:05.2907742Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:05.2908223Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:05.2908705Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:05.2909153Z ##[endgroup]
+2026-12-14T16:15:05.5786122Z Syncing repository: endorlabs/endorlabs-sdk
+2026-12-14T16:15:05.5788918Z ##[group]Getting Git version info
+2026-12-14T16:15:05.5790192Z Working directory is '/home/runner/work/endorlabs-sdk/endorlabs-sdk'
+2026-12-14T16:15:05.5792032Z [command]/usr/bin/git version
+2026-12-14T16:15:05.5800401Z git version 2.56.1
+2026-12-14T16:15:05.5817055Z ##[endgroup]
+2026-12-14T16:15:05.5827713Z Temporarily overriding HOME='/home/runner/work/_temp/13842124-7781-4331-ae0a-abcb7701be60' before making global git config changes
+2026-12-14T16:15:05.5829094Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T16:15:05.5832276Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:05.5886018Z Deleting the contents of '/home/runner/work/endorlabs-sdk/endorlabs-sdk'
+2026-12-14T16:15:05.5889147Z ##[group]Determining repository object format
+2026-12-14T16:15:05.5890797Z ##[endgroup]
+2026-12-14T16:15:05.5891596Z ##[group]Initializing the repository
+2026-12-14T16:15:05.5894050Z [command]/usr/bin/git init /home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:05.5989469Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T16:15:05.5990524Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T16:15:05.5991452Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T16:15:05.5992223Z hint: call:
+2026-12-14T16:15:05.5992709Z hint:
+2026-12-14T16:15:05.5993294Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T16:15:05.5994013Z hint:
+2026-12-14T16:15:05.5994659Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T16:15:05.5995581Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T16:15:05.5996321Z hint:
+2026-12-14T16:15:05.5997005Z hint: 	git branch -m <name>
+2026-12-14T16:15:05.5997552Z hint:
+2026-12-14T16:15:05.5998343Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T16:15:05.5999752Z Initialized empty Git repository in /home/runner/work/endorlabs-sdk/endorlabs-sdk/.git/
+2026-12-14T16:15:05.6006841Z [command]/usr/bin/git remote add origin https://github.com/endorlabs/endorlabs-sdk
+2026-12-14T16:15:05.6062476Z ##[endgroup]
+2026-12-14T16:15:05.6063248Z ##[group]Disabling automatic garbage collection
+2026-12-14T16:15:05.6063903Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T16:15:05.6107885Z ##[endgroup]
+2026-12-14T16:15:05.6109017Z ##[group]Setting up auth
+2026-12-14T16:15:05.6109919Z Removing SSH command configuration
+2026-12-14T16:15:05.6112592Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T16:15:05.6140155Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T16:15:05.6508419Z Removing HTTP extra header
+2026-12-14T16:15:05.6513805Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T16:15:05.6542570Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T16:15:05.6769193Z Removing includeIf entries pointing to credentials config files
+2026-12-14T16:15:05.6774673Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T16:15:05.6803853Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T16:15:05.7037485Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T16:15:05.7069914Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git.path /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:15:05.7098816Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:15:05.7127687Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:15:05.7153884Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:15:05.7178251Z ##[endgroup]
+2026-12-14T16:15:05.7179013Z ##[group]Fetching the repository
+2026-12-14T16:15:05.7184326Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +42db70f01dbb5555400f8b9db44f4422925c1d7b:refs/remotes/pull/203/merge
+2026-12-14T16:15:06.3929300Z From https://github.com/endorlabs/endorlabs-sdk
+2026-12-14T16:15:06.3931224Z  * [new ref]         42db70f01dbb5555400f8b9db44f4422925c1d7b -> pull/203/merge
+2026-12-14T16:15:06.3934562Z ##[endgroup]
+2026-12-14T16:15:06.3935900Z ##[group]Determining the checkout info
+2026-12-14T16:15:06.3937420Z ##[endgroup]
+2026-12-14T16:15:06.3938660Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T16:15:06.4006155Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T16:15:06.4032537Z ##[group]Checking out the ref
+2026-12-14T16:15:06.4034740Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/203/merge
+2026-12-14T16:15:06.4778317Z Note: switching to 'refs/remotes/pull/203/merge'.
+2026-12-14T16:15:06.4779184Z 
+2026-12-14T16:15:06.4780074Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-14T16:15:06.4781864Z changes and commit them, and you can discard any commits you make in this
+2026-12-14T16:15:06.4783650Z state without impacting any branches by switching back to a branch.
+2026-12-14T16:15:06.4784600Z 
+2026-12-14T16:15:06.4785498Z If you want to create a new branch to retain commits you create, you may
+2026-12-14T16:15:06.4787411Z do so (now or later) by using -c with the switch command. Example:
+2026-12-14T16:15:06.4788436Z 
+2026-12-14T16:15:06.4789206Z   git switch -c <new-branch-name>
+2026-12-14T16:15:06.4790027Z 
+2026-12-14T16:15:06.4790905Z Or undo this operation with:
+2026-12-14T16:15:06.4791843Z 
+2026-12-14T16:15:06.4792751Z   git switch -
+2026-12-14T16:15:06.4793920Z 
+2026-12-14T16:15:06.4795203Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-14T16:15:06.4796571Z 
+2026-12-14T16:15:06.4798568Z HEAD is now at 42db70f Merge 6cecaa58c8bd647ff5fec794d11767f2ea242eed into 64f2aea9dc819349e5ec127c1d13140fc2976a2d
+2026-12-14T16:15:06.4804039Z ##[endgroup]
+2026-12-14T16:15:06.4836170Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T16:15:06.4857937Z 42db70f01dbb5555400f8b9db44f4422925c1d7b
+2026-12-14T16:15:06.5199527Z Prepare all required actions
+2026-12-14T16:15:06.5201150Z Getting action download info
+2026-12-14T16:15:06.7157535Z Download action repository 'astral-sh/setup-uv@0192b6951893e558e24cfbd971d641a8cd336a95' (SHA:0192b6951893e558e24cfbd971d641a8cd336a95)
+2026-12-14T16:15:06.9694379Z ##[group]Run ./.github/actions/setup-python-uv
+2026-12-14T16:15:06.9695376Z with:
+2026-12-14T16:15:06.9696121Z   python-version: 3.13
+2026-12-14T16:15:06.9697058Z   uv-version: 0.13.13
+2026-12-14T16:15:06.9697933Z   install-dependencies: true
+2026-12-14T16:15:06.9698787Z env:
+2026-12-14T16:15:06.9699504Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:06.9700341Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:06.9701178Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:06.9701981Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:06.9702831Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:06.9703623Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:06.9704481Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:06.9705438Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:06.9706352Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:06.9707374Z ##[endgroup]
+2026-12-14T16:15:06.9757060Z ##[start-action display=Install UV;id=__self.__astral-sh_setup-uv]
+2026-12-14T16:15:06.9923770Z ##[group]Run astral-sh/setup-uv@0192b6951893e558e24cfbd971d641a8cd336a95
+2026-12-14T16:15:06.9924884Z with:
+2026-12-14T16:15:06.9925587Z   version: 0.13.13
+2026-12-14T16:15:06.9926345Z   python-version: 3.13
+2026-12-14T16:15:06.9927231Z   enable-cache: true
+2026-12-14T16:15:06.9928138Z   cache-dependency-glob: **/pyproject.toml
+**/uv.lock
+
+2026-12-14T16:15:06.9929199Z   activate-environment: false
+2026-12-14T16:15:06.9930203Z   no-project: false
+2026-12-14T16:15:06.9931186Z   working-directory: /home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:06.9938239Z   github-token: ***
+2026-12-14T16:15:06.9939016Z   restore-cache: true
+2026-12-14T16:15:06.9939796Z   save-cache: auto
+2026-12-14T16:15:06.9940546Z   prune-cache: false
+2026-12-14T16:15:06.9941348Z   cache-python: false
+2026-12-14T16:15:06.9942161Z   ignore-nothing-to-cache: false
+2026-12-14T16:15:06.9943041Z   ignore-empty-workdir: false
+2026-12-14T16:15:06.9943923Z   download-from-astral-mirror: true
+2026-12-14T16:15:06.9944836Z   add-problem-matchers: true
+2026-12-14T16:15:06.9945642Z   quiet: false
+2026-12-14T16:15:06.9946389Z   resolution-strategy: highest
+2026-12-14T16:15:06.9947319Z env:
+2026-12-14T16:15:06.9948012Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:06.9948792Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:06.9949592Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:06.9950358Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:06.9951190Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:06.9951966Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:06.9952803Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:06.9953700Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:06.9954632Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:06.9955481Z ##[endgroup]
+2026-12-14T16:15:07.1510449Z Fetching manifest data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+2026-12-14T16:15:07.2295494Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-14T16:15:07.4722367Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/ddb62f8e-6968-4a78-a4bc-648a13df72e8 -f /home/runner/work/_temp/6f6b8854-0c35-4768-9095-ea431c082126
+2026-12-14T16:15:08.0287354Z Added /home/runner/.local/bin to the path
+2026-12-14T16:15:08.0303546Z Added /opt/hostedtoolcache/uv/0.13.13/x86_64 to the path
+2026-12-14T16:15:08.0304148Z Set UV_PYTHON_INSTALL_DIR to /home/runner/work/_temp/uv-python-dir
+2026-12-14T16:15:08.0304699Z Added /home/runner/work/_temp/uv-python-dir to the path
+2026-12-14T16:15:08.0305115Z Set UV_PYTHON to 3.13
+2026-12-14T16:15:08.0321067Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2026-12-14T16:15:08.0321405Z Successfully installed uv version 0.13.13
+2026-12-14T16:15:08.0322210Z Searching files using cache dependency glob: /home/runner/work/endorlabs-sdk/endorlabs-sdk/**/pyproject.toml,/home/runner/work/endorlabs-sdk/endorlabs-sdk/**/uv.lock
+2026-12-14T16:15:08.0782062Z /home/runner/work/endorlabs-sdk/endorlabs-sdk/pyproject.toml
+2026-12-14T16:15:08.1397391Z /home/runner/work/endorlabs-sdk/endorlabs-sdk/uv.lock
+2026-12-14T16:15:08.1407854Z Found 2 files to hash.
+2026-12-14T16:15:08.1470004Z Trying to restore cache from GitHub Actions cache with key: setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-3.13-31413b22ff566df84c7cb869ab6818e60f6429b402406e46797cb52b3c370a12
+2026-12-14T16:15:08.2052250Z Cache hit for: setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-3.13-31413b22ff566df84c7cb869ab6818e60f6429b402406e46797cb52b3c370a12
+2026-12-14T16:15:08.8179484Z Received 129701383 of 129701383 (100.0%), 213.3 MBs/sec
+2026-12-14T16:15:08.8179967Z Cache Size: ~124 MB (129701383 B)
+2026-12-14T16:15:08.8234956Z [command]/usr/bin/tar -xf /home/runner/work/_temp/14aac52e-4a4c-45c1-98ac-309f87e08b83/cache.tzst -P -C /home/runner/work/endorlabs-sdk/endorlabs-sdk --use-compress-program unzstd
+2026-12-14T16:15:09.6284239Z Cache restored successfully
+2026-12-14T16:15:09.6338900Z cache restored from GitHub Actions cache with key: setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-3.13-31413b22ff566df84c7cb869ab6818e60f6429b402406e46797cb52b3c370a12
+2026-12-14T16:15:09.7642851Z ##[end-action id=__self.__astral-sh_setup-uv;outcome=success;conclusion=success;duration_ms=2788]
+2026-12-14T16:15:09.7645762Z ##[start-action display=Install dependencies (dev only);id=__self.__run]
+2026-12-14T16:15:09.8041962Z ##[group]Run set -euo pipefail
+2026-12-14T16:15:09.8042483Z [36;1mset -euo pipefail[0m
+2026-12-14T16:15:09.8042772Z [36;1mecho "Installing dependencies via PyPI..."[0m
+2026-12-14T16:15:09.8043050Z [36;1muv sync --dev[0m
+2026-12-14T16:15:09.8078384Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-14T16:15:09.8078683Z env:
+2026-12-14T16:15:09.8078862Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:09.8079080Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:09.8079292Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:09.8079491Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:09.8079706Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:09.8079896Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:09.8080109Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:09.8080344Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:09.8080562Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:09.8080841Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-14T16:15:09.8081121Z   UV_PYTHON: 3.13
+2026-12-14T16:15:09.8081350Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-14T16:15:09.8081608Z ##[endgroup]
+2026-12-14T16:15:09.8232299Z Installing dependencies via PyPI...
+2026-12-14T16:15:09.9450767Z Downloading cpython-3.13.18-linux-x86_64-gnu (download) (34.0MiB)
+2026-12-14T16:15:10.5141585Z  Downloaded cpython-3.13.18-linux-x86_64-gnu (download)
+2026-12-14T16:15:10.6362487Z Using CPython 3.13.18
+2026-12-14T16:15:10.6362974Z Creating virtual environment at: .venv
+2026-12-14T16:15:10.6394417Z Resolved 85 packages in 1ms
+2026-12-14T16:15:10.6434835Z    Building endorlabs @ file:///home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:11.1106235Z       Built endorlabs @ file:///home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:11.1118999Z Prepared 1 package in 469ms
+2026-12-14T16:15:11.3689416Z Installed 83 packages in 256ms
+2026-12-14T16:15:11.3689855Z  + annotated-types==0.8.0
+2026-12-14T16:15:11.3690153Z  + anyio==4.15.1
+2026-12-14T16:15:11.3690756Z  + argcomplete==3.8.0
+2026-12-14T16:15:11.3691200Z  + attrs==26.1.0
+2026-12-14T16:15:11.3691534Z  + black==26.12.0
+2026-12-14T16:15:11.3691817Z  + certifi==2026.11.20
+2026-12-14T16:15:11.3692161Z  + cffi==2.1.1
+2026-12-14T16:15:11.3692476Z  + cfgv==3.5.0
+2026-12-14T16:15:11.3692803Z  + charset-normalizer==3.5.3
+2026-12-14T16:15:11.3693296Z  + click==8.5.1
+2026-12-14T16:15:11.3693556Z  + coverage==7.18.0
+2026-12-14T16:15:11.3694206Z  + cryptography==51.0.1
+2026-12-14T16:15:11.3694425Z  + datamodel-code-generator==0.86.0
+2026-12-14T16:15:11.3694757Z  + defusedxml==0.7.1
+2026-12-14T16:15:11.3695128Z  + distlib==0.4.4
+2026-12-14T16:15:11.3695454Z  + docutils==0.23.1
+2026-12-14T16:15:11.3695961Z  + endorlabs==0.7.7 (from file:///home/runner/work/endorlabs-sdk/endorlabs-sdk)
+2026-12-14T16:15:11.3696397Z  + filelock==4.3.3
+2026-12-14T16:15:11.3696857Z  + genson==1.4.0
+2026-12-14T16:15:11.3697168Z  + h11==0.16.0
+2026-12-14T16:15:11.3697525Z  + httpcore==1.0.9
+2026-12-14T16:15:11.3697797Z  + httpx==0.29.0
+2026-12-14T16:15:11.3698106Z  + id==1.6.1
+2026-12-14T16:15:11.3698426Z  + identify==2.6.20
+2026-12-14T16:15:11.3698750Z  + idna==3.21
+2026-12-14T16:15:11.3699053Z  + igraph==1.0.0
+2026-12-14T16:15:11.3699366Z  + inflect==7.6.0
+2026-12-14T16:15:11.3699698Z  + iniconfig==2.3.1
+2026-12-14T16:15:11.3700018Z  + isort==8.0.1
+2026-12-14T16:15:11.3700359Z  + jaraco-classes==3.4.0
+2026-12-14T16:15:11.3700754Z  + jaraco-context==6.1.2
+2026-12-14T16:15:11.3701118Z  + jaraco-functools==4.6.0
+2026-12-14T16:15:11.3701492Z  + jeepney==0.9.0
+2026-12-14T16:15:11.3701836Z  + jinja2==3.1.6
+2026-12-14T16:15:11.3702145Z  + jsonschema==4.26.0
+2026-12-14T16:15:11.3702544Z  + jsonschema-specifications==2025.9.1
+2026-12-14T16:15:11.3702967Z  + keyring==25.7.0
+2026-12-14T16:15:11.3703288Z  + leidenalg==0.12.0
+2026-12-14T16:15:11.3703640Z  + markdown-it-py==4.3.0
+2026-12-14T16:15:11.3704004Z  + markupsafe==3.0.4
+2026-12-14T16:15:11.3705974Z  + mdurl==0.1.2
+2026-12-14T16:15:11.3706484Z  + more-itertools==11.2.1
+2026-12-14T16:15:11.3706970Z  + mypy-extensions==1.2.0
+2026-12-14T16:15:11.3707293Z  + nh3==0.3.8
+2026-12-14T16:15:11.3707871Z  + nodeenv==1.12.0
+2026-12-14T16:15:11.3708166Z  + numpy==2.5.5
+2026-12-14T16:15:11.3708429Z  + packaging==26.4
+2026-12-14T16:15:11.3708694Z  + pandas==3.1.2
+2026-12-14T16:15:11.3708951Z  + pathspec==1.1.1
+2026-12-14T16:15:11.3709221Z  + platformdirs==4.13.5
+2026-12-14T16:15:11.3709507Z  + pluggy==1.7.0
+2026-12-14T16:15:11.3709764Z  + pre-commit==4.7.0
+2026-12-14T16:15:11.3710063Z  + pyarrow==26.0.1
+2026-12-14T16:15:11.3710328Z  + pycparser==3.12
+2026-12-14T16:15:11.3710509Z  + pydantic==2.14.4
+2026-12-14T16:15:11.3710710Z  + pydantic-core==2.50.5
+2026-12-14T16:15:11.3710904Z  + pygments==2.21.0
+2026-12-14T16:15:11.3711078Z  + pyright==1.1.414
+2026-12-14T16:15:11.3711266Z  + pytest==9.2.0
+2026-12-14T16:15:11.3711442Z  + pytest-cov==7.1.0
+2026-12-14T16:15:11.3711639Z  + python-dateutil==4.0.0
+2026-12-14T16:15:11.3711844Z  + python-discovery==1.6.4
+2026-12-14T16:15:11.3712039Z  + pytokens==0.4.1
+2026-12-14T16:15:11.3712221Z  + pyyaml==6.0.4
+2026-12-14T16:15:11.3712413Z  + readme-renderer==46.0
+2026-12-14T16:15:11.3712695Z  + referencing==0.37.0
+2026-12-14T16:15:11.3712880Z  + requests==2.34.2
+2026-12-14T16:15:11.3713068Z  + requests-toolbelt==1.0.0
+2026-12-14T16:15:11.3713267Z  + rfc3986==2.0.0
+2026-12-14T16:15:11.3713435Z  + rich==15.0.0
+2026-12-14T16:15:11.3713611Z  + rpds-py==2026.9.1
+2026-12-14T16:15:11.3713788Z  + ruff==0.17.6
+2026-12-14T16:15:11.3713961Z  + secretstorage==3.5.0
+2026-12-14T16:15:11.3714155Z  + tenacity==9.2.1
+2026-12-14T16:15:11.3714348Z  + texttable==1.7.4
+2026-12-14T16:15:11.3714529Z  + twine==7.0.0
+2026-12-14T16:15:11.3714696Z  + typeguard==4.7.0
+2026-12-14T16:15:11.3714883Z  + typing-extensions==4.16.0
+2026-12-14T16:15:11.3715106Z  + typing-inspection==0.4.5
+2026-12-14T16:15:11.3715310Z  + tzdata==2026.6
+2026-12-14T16:15:11.3715489Z  + urllib3==2.8.0
+2026-12-14T16:15:11.3715663Z  + virtualenv==21.14.13
+2026-12-14T16:15:11.3715848Z  + zstandard==0.26.0
+2026-12-14T16:15:11.3821055Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=1617]
+2026-12-14T16:15:11.3890898Z ##[group]Run if [ -z "https://api.endorlabs.com" ]; then
+2026-12-14T16:15:11.3891312Z [36;1mif [ -z "https://api.endorlabs.com" ]; then[0m
+2026-12-14T16:15:11.3891642Z [36;1m  echo "ERROR: ENDOR_API variable is not set"[0m
+2026-12-14T16:15:11.3891998Z [36;1m  echo "Please configure the ENDOR_API variable in repository settings"[0m
+2026-12-14T16:15:11.3892323Z [36;1m  exit 1[0m
+2026-12-14T16:15:11.3892505Z [36;1mfi[0m
+2026-12-14T16:15:11.3892691Z [36;1mif [ -z "auri" ]; then[0m
+2026-12-14T16:15:11.3892967Z [36;1m  echo "ERROR: ENDOR_NAMESPACE variable is not set"[0m
+2026-12-14T16:15:11.3893347Z [36;1m  echo "Please configure the ENDOR_NAMESPACE variable in repository settings"[0m
+2026-12-14T16:15:11.3893703Z [36;1m  exit 1[0m
+2026-12-14T16:15:11.3893880Z [36;1mfi[0m
+2026-12-14T16:15:11.3894237Z [36;1mif [ -z "***" ]; then[0m
+2026-12-14T16:15:11.3894524Z [36;1m  echo "ERROR: ENDOR_API_CREDENTIALS_KEY secret is not set"[0m
+2026-12-14T16:15:11.3894989Z [36;1m  echo "Please configure the ENDOR_API_CREDENTIALS_KEY secret in repository settings"[0m
+2026-12-14T16:15:11.3895345Z [36;1m  exit 1[0m
+2026-12-14T16:15:11.3895527Z [36;1mfi[0m
+2026-12-14T16:15:11.3895756Z [36;1mif [ -z "***" ]; then[0m
+2026-12-14T16:15:11.3896031Z [36;1m  echo "ERROR: ENDOR_API_CREDENTIALS_SECRET secret is not set"[0m
+2026-12-14T16:15:11.3896458Z [36;1m  echo "Please configure the ENDOR_API_CREDENTIALS_SECRET secret in repository settings"[0m
+2026-12-14T16:15:11.3897028Z [36;1m  exit 1[0m
+2026-12-14T16:15:11.3897214Z [36;1mfi[0m
+2026-12-14T16:15:11.3897414Z [36;1mecho "All required secrets are present"[0m
+2026-12-14T16:15:11.3927218Z shell: /usr/bin/bash -e {0}
+2026-12-14T16:15:11.3927451Z env:
+2026-12-14T16:15:11.3927643Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:11.3927857Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:11.3928071Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:11.3928276Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:11.3928493Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:11.3928863Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:11.3929084Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:11.3929321Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:11.3929559Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:11.3929846Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-14T16:15:11.3930130Z   UV_PYTHON: 3.13
+2026-12-14T16:15:11.3930353Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-14T16:15:11.3930609Z ##[endgroup]
+2026-12-14T16:15:11.3977318Z All required secrets are present
+2026-12-14T16:15:11.4007496Z ##[group]Run uv run pytest tests/integration/ --maxfail=2 --disable-warnings -m "not long"
+2026-12-14T16:15:11.4008034Z [36;1muv run pytest tests/integration/ --maxfail=2 --disable-warnings -m "not long"[0m
+2026-12-14T16:15:11.4033401Z shell: /usr/bin/bash -e {0}
+2026-12-14T16:15:11.4033624Z env:
+2026-12-14T16:15:11.4033799Z   PYTHON_VERSION: 3.13
+2026-12-14T16:15:11.4033994Z   PYTHON_VERSIONS: ["3.13"]
+2026-12-14T16:15:11.4034215Z   PYTEST_MAXFAIL: 2
+2026-12-14T16:15:11.4034408Z   COVERAGE_PACKAGE: endorlabs
+2026-12-14T16:15:11.4034618Z   UV_VERSION: 0.13.13
+2026-12-14T16:15:11.4034821Z   UV_EXCLUDE_NEWER: 48 hours
+2026-12-14T16:15:11.4035035Z   VERIFYTYPES_RATCHET_MODE: observe
+2026-12-14T16:15:11.4035274Z   VERIFYTYPES_MIN_COMPLETENESS: 0.0
+2026-12-14T16:15:11.4035495Z   ACTIONS_CHECKOUT_VERSION: v6.0.3
+2026-12-14T16:15:11.4035770Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+2026-12-14T16:15:11.4036056Z   UV_PYTHON: 3.13
+2026-12-14T16:15:11.4036297Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-14T16:15:11.4036699Z   ENDOR_API: https://api.endorlabs.com
+2026-12-14T16:15:11.4037188Z   ENDOR_API_CREDENTIALS_KEY: ***
+2026-12-14T16:15:11.4037455Z   ENDOR_API_CREDENTIALS_SECRET: ***
+2026-12-14T16:15:11.4037680Z   ENDOR_NAMESPACE: auri
+2026-12-14T16:15:11.4037949Z   TEST_REPO_URL: https://github.com/endorlabs/endorlabs-sdk.git
+2026-12-14T16:15:11.4038243Z ##[endgroup]
+2026-12-14T16:15:14.1304742Z ============================= test session starts ==============================
+2026-12-14T16:15:14.1305365Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+2026-12-14T16:15:14.1305887Z rootdir: /home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:15:14.1306308Z configfile: pyproject.toml
+2026-12-14T16:15:14.1306898Z plugins: anyio-4.15.1, typeguard-4.7.0, cov-7.1.0, platformdirs-4.13.5
+2026-12-14T16:15:14.1307365Z collected 209 items / 24 deselected / 185 selected
+2026-12-14T16:15:14.1307551Z 
+2026-12-14T16:15:15.3906450Z tests/integration/client/test_concurrent_list.py ...                     [  1%]
+2026-12-14T16:15:23.5824438Z tests/integration/client/test_facade_wire_helpers.py ...                 [  3%]
+2026-12-14T16:15:24.5972656Z tests/integration/client/test_query_recipes.py ..                        [  4%]
+2026-12-14T16:15:39.6407761Z tests/integration/client/test_route_api.py ......                        [  7%]
+2026-12-14T16:15:50.6209486Z tests/integration/resources/test_agent_governance.py .F.s.........s..... [ 17%]
+2026-12-14T16:15:50.6215570Z                                                                          [ 17%]
+2026-12-14T16:15:51.4511136Z tests/integration/resources/test_api_key.py ..                           [ 18%]
+2026-12-14T16:16:07.3703069Z tests/integration/resources/test_audit_log.py ........                   [ 23%]
+2026-12-14T16:16:39.1971492Z tests/integration/resources/test_authentication_log.py .                 [ 23%]
+2026-12-14T16:16:41.6835481Z tests/integration/resources/test_authorization_policy.py .....           [ 26%]
+2026-12-14T16:16:42.7390638Z tests/integration/resources/test_code_owners.py .                        [ 27%]
+2026-12-14T16:16:43.2123240Z tests/integration/resources/test_endor_license.py ..                     [ 28%]
+2026-12-14T16:16:48.6923104Z tests/integration/resources/test_finding.py ....                         [ 30%]
+2026-12-14T16:17:02.9538606Z tests/integration/resources/test_finding_log.py ..                       [ 31%]
+2026-12-14T16:17:04.4407665Z tests/integration/resources/test_imported_sbom.py .....                  [ 34%]
+2026-12-14T16:17:06.1916402Z tests/integration/resources/test_installation.py ....                    [ 36%]
+2026-12-14T16:17:06.6363071Z tests/integration/resources/test_linter_result.py ..                     [ 37%]
+2026-12-14T16:17:07.6573965Z tests/integration/resources/test_malware_exposure.py ...                 [ 38%]
+2026-12-14T16:17:08.7684580Z tests/integration/resources/test_metric.py ...                           [ 40%]
+2026-12-14T16:17:12.8698393Z tests/integration/resources/test_namespace.py ......                     [ 43%]
+2026-12-14T16:17:13.0805254Z tests/integration/resources/test_notification_target.py .                [ 44%]
+2026-12-14T16:17:13.5476876Z tests/integration/resources/test_package_license.py ..                   [ 45%]
+2026-12-14T16:17:15.0472647Z tests/integration/resources/test_package_version.py ..                   [ 46%]
+2026-12-14T16:17:17.7893452Z tests/integration/resources/test_policy.py .......                       [ 50%]
+2026-12-14T16:17:18.0254428Z tests/integration/resources/test_policy_template.py .                    [ 50%]
+2026-12-14T16:17:18.3560142Z tests/integration/resources/test_pr_comment_config.py .                  [ 51%]
+2026-12-14T16:17:20.9886374Z tests/integration/resources/test_project.py ......                       [ 54%]
+2026-12-14T16:17:22.1119673Z tests/integration/resources/test_repository.py ...                       [ 56%]
+2026-12-14T16:17:23.8838311Z tests/integration/resources/test_repository_version.py ......            [ 59%]
+2026-12-14T16:17:28.2471823Z tests/integration/resources/test_resource_list_get_roundtrip.py ....ss.. [ 63%]
+2026-12-14T16:17:48.3993762Z .....s...............ss.......s...........                               [ 86%]
+2026-12-14T16:18:25.7144406Z tests/integration/resources/test_scan_log_request.py ....                [ 88%]
+2026-12-14T16:18:27.9790390Z tests/integration/resources/test_scan_profile.py ......                  [ 91%]
+2026-12-14T16:18:29.3304050Z tests/integration/resources/test_scan_result.py ....                     [ 94%]
+2026-12-14T16:18:30.1538300Z tests/integration/resources/test_semgrep_rule.py ...                     [ 95%]
+2026-12-14T16:18:31.1652374Z tests/integration/resources/test_vector_store_query.py ..                [ 96%]
+2026-12-14T16:18:32.9918886Z tests/integration/resources/test_vulnerability_malware.py .....          [ 99%]
+2026-12-14T16:18:33.5415295Z tests/integration/workflows/test_vector_search_workflow.py .             [100%]
+2026-12-14T16:18:33.5416817Z 
+2026-12-14T16:18:33.5417513Z =================================== FAILURES ===================================
+2026-12-14T16:18:33.5418133Z _____________ TestAgentGovernanceFacades.test_agent_hook_event_get _____________
+2026-12-14T16:18:33.5418536Z 
+2026-12-14T16:18:33.5418822Z self = <endorlabs.operations.BaseResourceOperations object at 0x76381c0cba10>
+2026-12-14T16:18:33.5419477Z tenant_meta_namespace = 'auri', resource_uuid = '6afa56b72cb3b52f185fbbe1'
+2026-12-14T16:18:33.5419848Z 
+2026-12-14T16:18:33.5420099Z     def get(self, tenant_meta_namespace: str, resource_uuid: str) -> T:
+2026-12-14T16:18:33.5420602Z         """Universal get operation with fallback to list+filter.
+2026-12-14T16:18:33.5420969Z     
+2026-12-14T16:18:33.5421161Z         Raises:
+2026-12-14T16:18:33.5421474Z             NotFoundError: If resource doesn't exist
+2026-12-14T16:18:33.5421892Z             PermissionDeniedError: If user lacks permission
+2026-12-14T16:18:33.5422288Z             ServerError: If server error occurs
+2026-12-14T16:18:33.5422721Z     
+2026-12-14T16:18:33.5422913Z         """
+2026-12-14T16:18:33.5423175Z         ns = validate_namespace(tenant_meta_namespace)
+2026-12-14T16:18:33.5423513Z         try:
+2026-12-14T16:18:33.5423826Z             # Method 1: Try direct UUID access first (fastest if it works)
+2026-12-14T16:18:33.5424231Z >           res = self.client.get(
+2026-12-14T16:18:33.5424619Z                 f"v1/namespaces/{ns}/{self.resource_name}/{resource_uuid}"
+2026-12-14T16:18:33.5425379Z             )
+2026-12-14T16:18:33.5425513Z 
+2026-12-14T16:18:33.5425642Z src/endorlabs/operations/__init__.py:448: 
+2026-12-14T16:18:33.5426028Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-14T16:18:33.5426441Z src/endorlabs/api_client.py:1518: in get
+2026-12-14T16:18:33.5427042Z     return self._request("GET", url, params=params, data=data, json=json, **kwargs)
+2026-12-14T16:18:33.5427726Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-14T16:18:33.5428128Z src/endorlabs/api_client.py:1497: in _request
+2026-12-14T16:18:33.5428471Z     return self._request_with_retry(
+2026-12-14T16:18:33.5428847Z src/endorlabs/api_client.py:1087: in _request_with_retry
+2026-12-14T16:18:33.5429220Z     handled = self._handle_response(
+2026-12-14T16:18:33.5429564Z src/endorlabs/api_client.py:1363: in _handle_response
+2026-12-14T16:18:33.5429936Z     _ = response.raise_for_status()
+2026-12-14T16:18:33.5430234Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-14T16:18:33.5430581Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-14T16:18:33.5430858Z 
+2026-12-14T16:18:33.5430981Z self = <Response [501 Not Implemented]>
+2026-12-14T16:18:33.5431201Z 
+2026-12-14T16:18:33.5431338Z     def raise_for_status(self) -> Response:
+2026-12-14T16:18:33.5431646Z         """
+2026-12-14T16:18:33.5431907Z         Raise the `HTTPStatusError` if one occurred.
+2026-12-14T16:18:33.5432245Z         """
+2026-12-14T16:18:33.5432471Z         request = self._request
+2026-12-14T16:18:33.5432746Z         if request is None:
+2026-12-14T16:18:33.5433029Z             raise RuntimeError(
+2026-12-14T16:18:33.5433353Z                 "Cannot call `raise_for_status` as the request "
+2026-12-14T16:18:33.5433779Z                 "instance has not been set on this response."
+2026-12-14T16:18:33.5434130Z             )
+2026-12-14T16:18:33.5434333Z     
+2026-12-14T16:18:33.5434553Z         if self.is_success:
+2026-12-14T16:18:33.5434811Z             return self
+2026-12-14T16:18:33.5435057Z     
+2026-12-14T16:18:33.5435282Z         if self.has_redirect_location:
+2026-12-14T16:18:33.5435580Z             message = (
+2026-12-14T16:18:33.5435967Z                 "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+2026-12-14T16:18:33.5436457Z                 "Redirect location: '{0.headers[location]}'\n"
+2026-12-14T16:18:33.5437262Z                 "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+2026-12-14T16:18:33.5437849Z             )
+2026-12-14T16:18:33.5438054Z         else:
+2026-12-14T16:18:33.5438281Z             message = (
+2026-12-14T16:18:33.5438637Z                 "{error_type} '{0.status_code} {0.reason_phrase}' for url '{0.url}'\n"
+2026-12-14T16:18:33.5439339Z                 "For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/{0.status_code}"
+2026-12-14T16:18:33.5439913Z             )
+2026-12-14T16:18:33.5440117Z     
+2026-12-14T16:18:33.5440363Z         status_class = self.status_code // 100
+2026-12-14T16:18:33.5440686Z         error_types = {
+2026-12-14T16:18:33.5440951Z             1: "Informational response",
+2026-12-14T16:18:33.5441271Z             3: "Redirect response",
+2026-12-14T16:18:33.5441566Z             4: "Client error",
+2026-12-14T16:18:33.5441842Z             5: "Server error",
+2026-12-14T16:18:33.5442094Z         }
+2026-12-14T16:18:33.5442433Z         error_type = error_types.get(status_class, "Invalid status code")
+2026-12-14T16:18:33.5442926Z         message = message.format(self, error_type=error_type)
+2026-12-14T16:18:33.5443404Z >       raise HTTPStatusError(message, request=request, response=self)
+2026-12-14T16:18:33.5444328Z E       httpx.HTTPStatusError: Server error '501 Not Implemented' for url 'https://api.endorlabs.com/v1/namespaces/auri/agent-hook-events/6afa56b72cb3b52f185fbbe1'
+2026-12-14T16:18:33.5445333Z E       For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/501
+2026-12-14T16:18:33.5445971Z 
+2026-12-14T16:18:33.5446203Z .venv/lib/python3.13/site-packages/httpx/_models.py:829: HTTPStatusError
+2026-12-14T16:18:33.5446806Z 
+2026-12-14T16:18:33.5447016Z The above exception was the direct cause of the following exception:
+2026-12-14T16:18:33.5447347Z 
+2026-12-14T16:18:33.5447763Z self = <tests.integration.resources.test_agent_governance.TestAgentGovernanceFacades object at 0x76381c5be710>
+2026-12-14T16:18:33.5448285Z 
+2026-12-14T16:18:33.5448576Z     def test_agent_hook_event_get(self) -> None:
+2026-12-14T16:18:33.5449053Z         items = self.endor_client.AgentHookEvent.list(**log_list_kwargs())
+2026-12-14T16:18:33.5449471Z         if not items:
+2026-12-14T16:18:33.5449857Z             pytest.skip("No AgentHookEvent rows in tenant (empty inventory)")
+2026-12-14T16:18:33.5450345Z >       got = self.endor_client.AgentHookEvent.get(items[0])
+2026-12-14T16:18:33.5450737Z               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-14T16:18:33.5450977Z 
+2026-12-14T16:18:33.5451158Z tests/integration/resources/test_agent_governance.py:51: 
+2026-12-14T16:18:33.5451595Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-14T16:18:33.5451998Z src/endorlabs/facade/runtime.py:136: in get
+2026-12-14T16:18:33.5452361Z     return self._ops.get(ns, cast("str", uuid))
+2026-12-14T16:18:33.5452693Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-14T16:18:33.5453062Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-12-14T16:18:33.5453347Z 
+2026-12-14T16:18:33.5453610Z self = <endorlabs.operations.BaseResourceOperations object at 0x76381c0cba10>
+2026-12-14T16:18:33.5454250Z tenant_meta_namespace = 'auri', resource_uuid = '6afa56b72cb3b52f185fbbe1'
+2026-12-14T16:18:33.5454735Z 
+2026-12-14T16:18:33.5454949Z     def get(self, tenant_meta_namespace: str, resource_uuid: str) -> T:
+2026-12-14T16:18:33.5455464Z         """Universal get operation with fallback to list+filter.
+2026-12-14T16:18:33.5455844Z     
+2026-12-14T16:18:33.5456045Z         Raises:
+2026-12-14T16:18:33.5456318Z             NotFoundError: If resource doesn't exist
+2026-12-14T16:18:33.5456821Z             PermissionDeniedError: If user lacks permission
+2026-12-14T16:18:33.5457224Z             ServerError: If server error occurs
+2026-12-14T16:18:33.5457526Z     
+2026-12-14T16:18:33.5457718Z         """
+2026-12-14T16:18:33.5457984Z         ns = validate_namespace(tenant_meta_namespace)
+2026-12-14T16:18:33.5458307Z         try:
+2026-12-14T16:18:33.5458626Z             # Method 1: Try direct UUID access first (fastest if it works)
+2026-12-14T16:18:33.5459047Z             res = self.client.get(
+2026-12-14T16:18:33.5459421Z                 f"v1/namespaces/{ns}/{self.resource_name}/{resource_uuid}"
+2026-12-14T16:18:33.5459795Z             )
+2026-12-14T16:18:33.5460019Z             data = res.json()
+2026-12-14T16:18:33.5460320Z             return self._parse_response(data)
+2026-12-14T16:18:33.5460663Z         except EndorAPIError as e:
+2026-12-14T16:18:33.5460979Z             # Re-raise our custom exceptions
+2026-12-14T16:18:33.5461302Z             raise e from None
+2026-12-14T16:18:33.5461603Z         except httpx.HTTPStatusError as e:
+2026-12-14T16:18:33.5462041Z             # For 404, try fallback method; for other errors, raise immediately
+2026-12-14T16:18:33.5462487Z             if e.response.status_code == 404:
+2026-12-14T16:18:33.5462868Z                 # 404 is expected when falling back, use debug level
+2026-12-14T16:18:33.5463267Z                 self.logger.debug(
+2026-12-14T16:18:33.5463615Z                     "Direct %s access returned an error for UUID "
+2026-12-14T16:18:33.5464095Z                     "'%s' in namespace '%s'. Falling back to list+filter approach.",
+2026-12-14T16:18:33.5464521Z                     self.resource_name,
+2026-12-14T16:18:33.5464821Z                     resource_uuid,
+2026-12-14T16:18:33.5465116Z                     tenant_meta_namespace,
+2026-12-14T16:18:33.5465729Z                 )
+2026-12-14T16:18:33.5465958Z             else:
+2026-12-14T16:18:33.5466223Z                 # Other HTTP errors - raise immediately
+2026-12-14T16:18:33.5466744Z >               raise self.client.map_http_error_to_exception(
+2026-12-14T16:18:33.5467215Z                     e, "get", tenant_meta_namespace, resource_uuid=resource_uuid
+2026-12-14T16:18:33.5467611Z                 ) from e
+2026-12-14T16:18:33.5468711Z E               endorlabs.core.exceptions.MethodNotSupportedError: Method Not Allowed | Status: 501 | Operation: get | Resource UUID: 6afa56b72cb3b52f185fbbe1 | Namespace: auri
+2026-12-14T16:18:33.5469475Z 
+2026-12-14T16:18:33.5469699Z src/endorlabs/operations/__init__.py:469: MethodNotSupportedError
+2026-12-14T16:18:33.5470244Z ------------------------------ Captured log call -------------------------------
+2026-12-14T16:18:33.5471099Z INFO     endorlabs.operations.agent-hook-events:__init__.py:287 Listing agent-hook-events in namespace auri (traverse=None, max_pages=1).
+2026-12-14T16:18:33.5472416Z WARNING  endorlabs:pagination.py:163 Reached max_pages limit (1). Stopping pagination after 1 pages for https://api.endorlabs.com/v1/namespaces/auri/agent-hook-events.
+2026-12-14T16:18:33.5473469Z INFO     endorlabs.operations.agent-hook-events:__init__.py:307 Listed 100 agent-hook-events.
+2026-12-14T16:18:33.5474511Z ERROR    endorlabs:api_client.py:1305 Operation not supported (501) for https://api.endorlabs.com/v1/namespaces/auri/agent-hook-events/6afa56b72cb3b52f185fbbe1.
+2026-12-14T16:18:33.5475396Z =========================== short test summary info ============================
+2026-12-14T16:18:33.5476065Z SKIPPED [1] tests/integration/resources/test_agent_governance.py:68: No AgentHookSettings rows in tenant
+2026-12-14T16:18:33.5477223Z SKIPPED [1] tests/integration/resources/test_agent_governance.py:154: No {root}.scratch child for PackageFirewallPolicy ephemeral create
+2026-12-14T16:18:33.5478295Z SKIPPED [3] tests/integration/resources/test_resource_list_get_roundtrip.py:79: No resources in scope (empty inventory)
+2026-12-14T16:18:33.5479284Z SKIPPED [3] tests/integration/resources/test_resource_list_get_roundtrip.py:100: No resources in scope (empty inventory)
+2026-12-14T16:18:33.5481140Z FAILED tests/integration/resources/test_agent_governance.py::TestAgentGovernanceFacades::test_agent_hook_event_get - endorlabs.core.exceptions.MethodNotSupportedError: Method Not Allowed | Status: 501 | Operation: get | Resource UUID: 6afa56b72cb3b52f185fbbe1 | Namespace: auri
+2026-12-14T16:18:33.5482732Z ===== 1 failed, 176 passed, 8 skipped, 24 deselected in 199.34s (0:03:19) ======
+2026-12-14T16:18:34.3508247Z ##[error]Process completed with exit code 1.
+2026-12-14T16:18:34.3594344Z Post job cleanup.
+2026-12-14T16:18:34.3597471Z ##[start-action display=Install UV;id=__20adc165-4512-4518-9b47-10f83a2bbc23.__astral-sh_setup-uv]
+2026-12-14T16:18:34.3600020Z ##[end-action id=__20adc165-4512-4518-9b47-10f83a2bbc23.__astral-sh_setup-uv;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-14T16:18:34.3679396Z Post job cleanup.
+2026-12-14T16:18:34.4398075Z [command]/usr/bin/git version
+2026-12-14T16:18:34.4431216Z git version 2.56.1
+2026-12-14T16:18:34.4460032Z Temporarily overriding HOME='/home/runner/work/_temp/84db84df-3cb8-4354-99b6-5df9e15a20e9' before making global git config changes
+2026-12-14T16:18:34.4464836Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T16:18:34.4465745Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/endorlabs-sdk/endorlabs-sdk
+2026-12-14T16:18:34.4491393Z Removing SSH command configuration
+2026-12-14T16:18:34.4496048Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T16:18:34.4525497Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T16:18:34.4769182Z Removing HTTP extra header
+2026-12-14T16:18:34.4773576Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T16:18:34.4803041Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T16:18:34.5031662Z Removing includeIf entries pointing to credentials config files
+2026-12-14T16:18:34.5037757Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T16:18:34.5060972Z includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git.path
+2026-12-14T16:18:34.5061646Z includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git/worktrees/*.path
+2026-12-14T16:18:34.5062045Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T16:18:34.5062433Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T16:18:34.5069204Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git.path
+2026-12-14T16:18:34.5089922Z /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.5099310Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git.path /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.5411092Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git/worktrees/*.path
+2026-12-14T16:18:34.5433945Z /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.5442144Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/endorlabs-sdk/endorlabs-sdk/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.6105749Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T16:18:34.6131483Z /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.6137917Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.6168673Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T16:18:34.6194600Z /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.6199396Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config
+2026-12-14T16:18:34.6229268Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T16:18:34.6471323Z Removing credentials config '/home/runner/work/_temp/git-credentials-35e4a902-f122-43a2-a7b1-6d6a52b0f8b9.config'
+2026-12-14T16:18:34.6629396Z Cleaning up orphan processes
