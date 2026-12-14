@@ -254,14 +254,17 @@
     ]
   },
   "AgentHookEvent": {
-    "limitations_short": "Agent Governance Policy Violations (agent-hook-events)",
+    "limitations_short": "Agent Governance Policy Violations (agent-hook-events); live GET-by-UUID returns 501",
     "customer_ops": {
       "list": "read-only",
-      "get": "read-only",
+      "get": "not-supported",
       "create": "not-supported",
       "update": "not-supported",
       "delete": "not-supported"
-    }
+    },
+    "sdk_ops": [
+      "list"
+    ]
   },
   "AgentHookPolicyDefinition": {
     "limitations_short": "Agent Governance policy definitions",

@@ -221,6 +221,7 @@ class _AgentHookEventFacade(ListableFacade[AgentHookEvent]):
     """Agent Governance Policy Violation event (agent-hook-events).
 
     Identity kwargs: name (-> meta.name).
+    Workflow flags: list-only.
     """
 
     def list(
@@ -249,12 +250,6 @@ class _AgentHookEventFacade(ListableFacade[AgentHookEvent]):
     ) -> list[AgentHookEvent] | list[dict[str, Any]]:
         """List resources with full pagination and optional concurrent mode."""
         ...
-
-    def get(
-        self,
-        id_or_resource: str | AgentHookEvent,
-        namespace: str | None = ...,
-    ) -> AgentHookEvent: ...
 
 class _AgentHookPolicyDefinitionFacade(
     ResourceRuntimeFacade[AgentHookPolicyDefinition]

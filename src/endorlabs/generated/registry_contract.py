@@ -227,14 +227,15 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "agent-hook-events",
       "scope": "tenant",
       "supported_ops": [
-        "get",
         "list"
       ],
       "update_payload_entities": [
         "AgentHookEventServiceUpdateAgentHookEventBody"
       ],
       "update_requires_mask": false,
-      "workflow_flags": []
+      "workflow_flags": [
+        "list-only"
+      ]
     },
     {
       "accepted_canonical_entities": [

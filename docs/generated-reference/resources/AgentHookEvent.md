@@ -26,7 +26,7 @@ Tenant **admin** (`SYSTEM_ROLE_ADMIN`) is the primary writer unless noted.
 | Operation | Customer user-space | SDK exposed |
 |-----------|---------------------|-------------|
 | `list` | read-only | yes |
-| `get` | read-only | no |
+| `get` | not-supported | no |
 | `create` | not-supported | no |
 | `update` | not-supported | no |
 | `delete` | not-supported | no |

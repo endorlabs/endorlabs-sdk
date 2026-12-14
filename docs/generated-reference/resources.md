@@ -30,7 +30,7 @@ gates (`IsCallerEndorAccount`) are additional field/route restrictions.
 |----------|------------------|----------------|-------------------|-------------------|-------------------|-------|--------|-------------|
 | AISastCustomerContext | yes/yes | yes/yes | yes/yes | yes/yes | yes/yes | tenant | — | AI-SAST customer context |
 | APIKey | yes/yes | yes/yes | yes/yes | no/no | yes/yes | tenant | — | Admin-managed programmatic credentials |
-| AgentHookEvent | yes/yes | no/no | no/yes | no/yes | no/yes | tenant | — | Agent Governance Policy Violations (agent-hook-events) |
+| AgentHookEvent | yes/yes | no/no | no/yes | no/yes | no/yes | tenant | — | Agent Governance Policy Violations (agent-hook-events); live GET-by-UUID returns 501 |
 | AgentHookPolicyDefinition | yes/yes | yes/yes | yes/yes | yes/yes | yes/yes | tenant | — | Agent Governance policy definitions |
 | AgentHookSettings | yes/yes | yes/yes | yes/yes | yes/yes | yes/yes | tenant | — | Agent Governance settings |
 | ArtifactSignature | yes/yes | yes/yes | no/yes | no/yes | no/no | tenant | — | Artifact signature attestations |
