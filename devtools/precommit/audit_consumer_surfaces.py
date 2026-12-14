@@ -16,6 +16,7 @@ FIXTURES_ROOT = REPO_ROOT / "tests" / "fixtures" / "models"
 FIXTURE_NAME = "list_row_min.json"
 
 REGISTRY_DIRECT_ATTRS = {
+    "AISastCustomerContext": "ai_sast_customer_context",
     "IdentityProvider": "identity_provider",
     "PackageFirewallLog": "package_firewall_log",
     "Query": "query",
@@ -24,7 +25,14 @@ REGISTRY_DIRECT_ATTRS = {
 }
 
 
+_MODULE_KIND_OVERRIDES = {
+    "ai_sast_customer_context": "AISastCustomerContext",
+}
+
+
 def _kind_from_module(module: str) -> str:
+    if module in _MODULE_KIND_OVERRIDES:
+        return _MODULE_KIND_OVERRIDES[module]
     parts = module.split("_")
     return "".join(p[:1].upper() + p[1:] for p in parts)
 
