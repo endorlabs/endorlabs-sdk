@@ -164,7 +164,8 @@ def test_export_logs_agent_hook_events_uses_facade(tmp_path: Path) -> None:
     client.AgentHookEvent.list.assert_called()
     kwargs: dict[str, Any] = client.AgentHookEvent.list.call_args.kwargs
     assert kwargs.get("namespace") == "example-tenant"
-    assert "filter" in kwargs
+    filt = kwargs.get("filter") or ""
+    assert "spec.has_policy_violation==true" in filt
 
 
 def test_export_logs_for_namespaces(tmp_path: Path) -> None:

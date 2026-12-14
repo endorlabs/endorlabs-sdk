@@ -26,7 +26,9 @@ def test_count_agent_hook_events_uses_facade() -> None:
     )
     kwargs: dict[str, Any] = client.AgentHookEvent.count.call_args.kwargs
     assert kwargs.get("namespace") == "example-tenant"
-    assert kwargs.get("filter") == "meta.create_time >= date(x)"
+    filt = kwargs.get("filter") or ""
+    assert "spec.has_policy_violation==true" in filt
+    assert "meta.create_time >= date(x)" in filt
     assert kwargs.get("traverse") is False
 
 

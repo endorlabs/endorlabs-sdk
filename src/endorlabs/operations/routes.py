@@ -84,11 +84,17 @@ class RouteResult(Generic[T]):
                 edge_id=self.edge_used,
             )
         if self.value is not None:
+            # Package-match style stitches set value= and values=[same]; accept
+            # that as a singleton. Reject only when values holds additional
+            # distinct rows.
             if self.values:
-                raise AmbiguousError(
-                    "Route returned both value and values; ambiguous singleton",
-                    operation="exactly_one",
-                )
+                others = [row for row in self.values if row is not self.value]
+                if others and any(row != self.value for row in others):
+                    raise AmbiguousError(
+                        "Route returned both value and additional distinct "
+                        "values; ambiguous singleton",
+                        operation="exactly_one",
+                    )
             return self.value
         if not self.values:
             raise RouteNotApplicableError(

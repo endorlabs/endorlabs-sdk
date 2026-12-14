@@ -444,8 +444,11 @@ class V1AuthorizationPolicySpec(BaseModel):
     an AND operator. User claims must match all the
     criteria in the clause for the policy to match.
 
-    For example, ["group=X", "email=user@endor.ai"] will match
-    users of group X with this email.
+    The clause must include the identity provider, as a provider name such as
+    google or as the ID of an identity provider, and at least one identity claim.
+
+    For example, ["email=user@endor.ai", "google"] will match
+    the user with this email who signs in with Google.
 
     Clause strings must contain only allowed characters to prevent XSS attacks
     and ensure exact matching with incoming JWT claims. Allowed characters:

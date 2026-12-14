@@ -117,6 +117,17 @@ def test_describe_resource_unknown_raises() -> None:
         describe_resource("NotARealKind")
 
 
+def test_describe_agent_hook_event_list_only() -> None:
+    from endorlabs.facade.description import describe_resource
+
+    desc = describe_resource("AgentHookEvent")
+    assert "list" in desc.methods
+    assert "get" not in desc.methods
+    assert "create" not in desc.methods
+    assert "update" not in desc.methods
+    assert "delete" not in desc.methods
+
+
 def test_client_api_without_credentials_raises(clear_auth_env: None) -> None:
     client = endorlabs.Client(tenant="example-tenant")
     with pytest.raises(ValidationError, match="ENDOR_TOKEN"):

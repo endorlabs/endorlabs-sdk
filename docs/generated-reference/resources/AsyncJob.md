@@ -59,7 +59,7 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.AsyncJob.create(name='example', namespace='tenant.ns')
+client.AsyncJob.create(payload=CreateAsyncJobPayload(meta={...}, spec={...}), namespace='tenant.ns')
 ```
 
 **endorctl:**

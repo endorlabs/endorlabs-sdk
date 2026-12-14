@@ -43,7 +43,15 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
-- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1316).
+- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1319).
+- `endor-log-export --source policy-violations` / density probes filter with
+  `spec.has_policy_violation==true` (true violation subset, not the full
+  AgentHookEvent stream). Archival export keeps wire JSON keys (no
+  model_dump drop) and writes via temp sibling → replace.
+- `describe_resource` / `facade.describe()` method lists intersect registry
+  `supported_ops` (list-only kinds no longer advertise get/create/update/delete).
+- Generated create reference examples use nested `payload=Create…Payload(…)`
+  only (no invented flat `name=` one-liners).
 - Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
   JS; respects `prefers-reduced-motion`) instead of a static forest raster.
 - README quick start uses a known project UUID + `Finding.list_by_project` in the
@@ -59,6 +67,16 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Fixed
 
+- Sparse PATCH prefers the explicit target UUID; mismatched payload `uuid` raises
+  before transport. Field-kwarg `update(..., namespace=…)` is forwarded.
+- Pass-through create builders promote flat `spec`/`meta` kwargs (six write
+  facades) so `fail_closed=True` with `spec={}` is not dropped by Pydantic.
+- `RouteResult.exactly_one()` accepts package-match stitches where `value` and
+  a one-element `values` list are the same singleton.
+- `Project.get_by_name` rejects caller page caps / nested traverse and paginates
+  internally until exhausted or a second match.
+- Count responses with a non-empty `list.objects` but no `total`/`count` raise
+  `ServerError` instead of returning `0`.
 - `Client.<Kind>.update(..., update_mask=..., meta_description=...)` no longer
   silently ignores field kwargs; combining an explicit mask with convenience
   kwargs raises `TypeError` (use one style or the other).

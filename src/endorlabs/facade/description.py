@@ -251,6 +251,9 @@ def build_facade_description(
     filter_kwarg_map: dict[str, str],
     scope: str | None,
     route_contract: Any,
+    supported_ops: (
+        frozenset[str] | set[str] | tuple[str, ...] | list[str] | None
+    ) = None,
 ) -> FacadeDescription:
     """Build a description from live signature + registry + route contract."""
     list_route_methods = _route_list_method_names(attr_name, route_contract)
@@ -266,9 +269,12 @@ def build_facade_description(
         if "list_for_context" in list_route_methods
         else {"list_for_context", "list_pages_for_context"}
     )
-    # Advertise only effective public ops: CRUD-ish + discovered routes +
-    # facade-specific helpers (search/get_by_name), not every mixin symbol.
-    effective_allow = {
+    ops = set(supported_ops or ())
+    listable = (not ops) or ("list" in ops)
+    # Advertise only effective public ops: CRUD-ish ∩ supported_ops + discovered
+    # routes + facade-specific helpers (search/get_by_name). When supported_ops
+    # is omitted (tests), fall back to the historical allow-list.
+    crud_allow = {
         "list",
         "list_iter",
         "list_pages",
@@ -278,6 +284,18 @@ def build_facade_description(
         "delete",
         "count",
         "list_groups",
+    }
+    if ops:
+        crud_allow = {
+            name
+            for name in crud_allow
+            if name in ops
+            or (
+                listable and name in {"list_iter", "list_pages", "count", "list_groups"}
+            )
+        }
+    effective_allow = {
+        *crud_allow,
         "search_by_name",
         "get_by_name",
         *list_route_methods,
@@ -350,6 +368,7 @@ def describe_resource(attr_name: str) -> FacadeDescription:
         filter_kwarg_map=dict(entry.filter_kwarg_map),
         scope=scope,
         route_contract=ROUTE_CONTRACT,
+        supported_ops=getattr(entry, "supported_ops", None),
     )
 
 

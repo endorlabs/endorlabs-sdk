@@ -15,6 +15,10 @@ SOURCE_RESOURCE: dict[LogSource, str] = {
     "policy-violations": "agent-hook-events",
 }
 
+# Product token ``policy-violations`` means the filtered true subset, not the
+# full AgentHookEvent stream (events without a violation judgment exist).
+POLICY_VIOLATION_FILTER = "spec.has_policy_violation==true"
+
 
 def row_to_dict(row: Any) -> dict[str, Any]:
     """Serialize a facade model or dict row to a plain JSON-compatible dict."""
@@ -26,6 +30,34 @@ def row_to_dict(row: Any) -> dict[str, Any]:
         if isinstance(data, dict):
             return cast("dict[str, Any]", data)
     raise TypeError(f"Unsupported log row type: {type(row)!r}")
+
+
+def _combine_filters(*parts: str | None) -> str | None:
+    cleaned = [p.strip() for p in parts if p and p.strip()]
+    if not cleaned:
+        return None
+    if len(cleaned) == 1:
+        return cleaned[0]
+    return " and ".join(f"({p})" for p in cleaned)
+
+
+def _list_wire_dicts(
+    facade: Any,
+    *,
+    namespace: str,
+    filter_expr: str | None,
+    traverse: bool = False,
+) -> list[dict[str, Any]]:
+    """List returning shallow copies of wire JSON (preserves unknown keys)."""
+    kwargs: dict[str, Any] = {
+        "namespace": namespace,
+        "traverse": traverse,
+        "return_raw_dicts": True,
+    }
+    if filter_expr:
+        kwargs["filter"] = filter_expr
+    rows = facade.list(**kwargs)
+    return [cast("dict[str, Any]", row) for row in rows]
 
 
 def count_package_firewall(
@@ -47,10 +79,12 @@ def count_agent_hook_events(
     namespace: str,
     filter_expr: str | None,
 ) -> int:
-    """Count AgentHookEvent (Policy Violations) rows in one namespace."""
-    kwargs: dict[str, Any] = {"namespace": namespace, "traverse": False}
-    if filter_expr:
-        kwargs["filter"] = filter_expr
+    """Count AgentHookEvent policy-violation rows in one namespace."""
+    kwargs: dict[str, Any] = {
+        "namespace": namespace,
+        "traverse": False,
+        "filter": _combine_filters(POLICY_VIOLATION_FILTER, filter_expr),
+    }
     return int(client.AgentHookEvent.count(**kwargs))
 
 
@@ -80,12 +114,13 @@ def list_package_firewall(
     filter_expr: str | None,
     traverse: bool = False,
 ) -> list[dict[str, Any]]:
-    """List PackageFirewallLog rows as dicts."""
-    kwargs: dict[str, Any] = {"namespace": namespace, "traverse": traverse}
-    if filter_expr:
-        kwargs["filter"] = filter_expr
-    rows = client.PackageFirewallLog.list(**kwargs)
-    return [row_to_dict(row) for row in rows]
+    """List PackageFirewallLog rows as wire dicts (unknown keys preserved)."""
+    return _list_wire_dicts(
+        client.PackageFirewallLog,
+        namespace=namespace,
+        filter_expr=filter_expr,
+        traverse=traverse,
+    )
 
 
 def list_agent_hook_events(
@@ -95,12 +130,13 @@ def list_agent_hook_events(
     filter_expr: str | None,
     traverse: bool = False,
 ) -> list[dict[str, Any]]:
-    """List AgentHookEvent (Policy Violations) rows as dicts."""
-    kwargs: dict[str, Any] = {"namespace": namespace, "traverse": traverse}
-    if filter_expr:
-        kwargs["filter"] = filter_expr
-    rows = client.AgentHookEvent.list(**kwargs)
-    return [row_to_dict(row) for row in rows]
+    """List AgentHookEvent policy-violation rows as wire dicts."""
+    return _list_wire_dicts(
+        client.AgentHookEvent,
+        namespace=namespace,
+        filter_expr=_combine_filters(POLICY_VIOLATION_FILTER, filter_expr),
+        traverse=traverse,
+    )
 
 
 def list_log_events(

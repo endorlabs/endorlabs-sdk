@@ -72,7 +72,7 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.ScanLogRequest.create(max_entries="...", namespace='tenant.ns')
+client.ScanLogRequest.create(payload=CreateScanLogRequestPayload(meta={...}, spec={...}), namespace='tenant.ns')
 ```
 
 **endorctl:**

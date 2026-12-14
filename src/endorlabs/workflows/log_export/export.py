@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -151,11 +153,17 @@ def export_logs(
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    if out.exists():
-        out.unlink()
 
     state = _ExportState()
+    tmp_path: Path | None = None
     try:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{out.name}.",
+            suffix=".tmp",
+            dir=out.parent,
+        )
+        os.close(fd)
+        tmp_path = Path(tmp_name)
         for start, end in iter_time_slices(since_dt, until_dt, slice_hours=slice_hours):
             state.slice_count += 1
             window = time_window_filter(start, end)
@@ -171,13 +179,17 @@ def export_logs(
                 continue
             append = state.row_count > 0
             if export_format == "jsonl":
-                _write_jsonl(out, rows, append=append)
+                _write_jsonl(tmp_path, rows, append=append)
             elif export_format == "csv":
-                _write_csv(out, rows, append=append)
+                _write_csv(tmp_path, rows, append=append)
             else:
                 raise ValueError(f"Unsupported format: {export_format!r}")
             state.row_count += len(rows)
+        os.replace(tmp_path, out)
+        tmp_path = None
     except Exception as exc:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
         return LogExportResult(
             status="error",
             message=f"Export failed: {exc}",
@@ -189,13 +201,10 @@ def export_logs(
             format=export_format,
         )
 
-    if not out.exists():
-        # Empty window: still create an empty artifact for schedulers.
-        if export_format == "jsonl":
-            out.write_text("", encoding="utf-8")
-        else:
-            with out.open("w", encoding="utf-8", newline="") as handle:
-                csv.DictWriter(handle, fieldnames=["payload"]).writeheader()
+    # Empty window still leaves a (possibly header-only) artifact via temp replace.
+    if export_format == "csv" and state.row_count == 0 and out.exists():
+        with out.open("w", encoding="utf-8", newline="") as handle:
+            csv.DictWriter(handle, fieldnames=["payload"]).writeheader()
 
     return LogExportResult(
         status="success",

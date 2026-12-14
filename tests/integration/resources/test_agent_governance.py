@@ -221,8 +221,6 @@ class TestAgentGovernanceWrites:
             created = self.endor_client.AgentHookPolicyDefinition.create(payload)
         except PermissionDeniedError as exc:
             pytest.skip(f"AgentHookPolicyDefinition create denied: {exc}")
-        except Exception as exc:  # noqa: BLE001
-            pytest.skip(f"AgentHookPolicyDefinition create failed: {exc}")
         assert created is not None and created.uuid
         self._track("AgentHookPolicyDefinition", created.uuid, self.endor_client)
         got = self.endor_client.AgentHookPolicyDefinition.get(created.uuid)
@@ -261,8 +259,6 @@ class TestAgentGovernanceWrites:
             row = root_client.AgentHookSettings.create(payload)
         except PermissionDeniedError as exc:
             pytest.skip(f"AgentHookSettings create denied: {exc}")
-        except Exception as exc:  # noqa: BLE001
-            pytest.skip(f"AgentHookSettings create failed: {exc}")
         assert row is not None and row.uuid
         self._track("AgentHookSettings", row.uuid, root_client)
         got = root_client.AgentHookSettings.get(row.uuid)
@@ -294,8 +290,6 @@ class TestAgentGovernanceWrites:
             created = self.endor_client.SecretRule.create(payload)
         except PermissionDeniedError as exc:
             pytest.skip(f"SecretRule create denied: {exc}")
-        except Exception as exc:  # noqa: BLE001
-            pytest.skip(f"SecretRule create failed: {exc}")
         assert created is not None and created.uuid
         self._track("SecretRule", created.uuid, self.endor_client)
         got = self.endor_client.SecretRule.get(created.uuid)
@@ -354,8 +348,6 @@ class TestAgentGovernanceWrites:
             created = ignore_client.EndorIgnoreEntry.create(payload)
         except PermissionDeniedError as exc:
             pytest.skip(f"EndorIgnoreEntry create denied: {exc}")
-        except Exception as exc:  # noqa: BLE001
-            pytest.skip(f"EndorIgnoreEntry create failed: {exc}")
         assert created is not None and created.uuid
         self._track("EndorIgnoreEntry", created.uuid, ignore_client)
         got = ignore_client.EndorIgnoreEntry.get(created.uuid)
@@ -384,8 +376,6 @@ class TestAgentGovernanceWrites:
             created = self.endor_client.AISastCustomerContext.create(payload)
         except PermissionDeniedError as exc:
             pytest.skip(f"AISastCustomerContext create denied: {exc}")
-        except Exception as exc:  # noqa: BLE001
-            pytest.skip(f"AISastCustomerContext create failed: {exc}")
         assert created is not None and created.uuid
         self._track("AISastCustomerContext", created.uuid, self.endor_client)
         got = self.endor_client.AISastCustomerContext.get(created.uuid)

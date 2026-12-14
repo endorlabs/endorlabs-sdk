@@ -136,7 +136,12 @@ def pass_through_create_payload(
     *,
     attr_name: str,
 ) -> T:
-    """Validate flat kwargs and construct a pass-through create payload model."""
+    """Validate flat kwargs, promote into ``meta``/``spec``, then build the model.
+
+    Flat ``spec_fields`` / ``meta_fields`` are nested before construction so
+    callers can pass ``fail_closed=True`` (etc.) alongside ``spec={}`` without
+    Pydantic dropping unknown top-level keys.
+    """
     from ..generated import create_convenience as cc
 
     prefix = attr_name_to_constant_prefix(attr_name)
@@ -150,7 +155,33 @@ def pass_through_create_payload(
         spec_fields=spec_fields,
         resource_label=attr_name,
     )
-    return model_cls(**dict(kwargs))
+    raw = dict(kwargs)
+    if "payload" in raw:
+        return model_cls(**raw)
+
+    # Preserve payload top-level keys promote_create_kwargs does not know about
+    # (e.g. propagate, context) so they survive the allow-list check.
+    top_level_names = tuple(str(name) for name in top_level)
+    reserved_top: set[str] = (
+        set(top_level_names)
+        - {"meta", "spec"}
+        - {str(name) for name in spec_fields}
+        - {str(name) for name in meta_fields}
+    )
+    preserved: dict[str, Any] = {}
+    for key in list(raw):
+        if key in reserved_top:
+            preserved[key] = raw.pop(key)
+
+    meta_aliases = {name: ("name" if name == "name" else name) for name in meta_fields}
+    promoted = promote_create_kwargs(
+        raw,
+        spec_fields=spec_fields,
+        meta_flat_aliases=meta_aliases or None,
+        resource_label=attr_name,
+    )
+    promoted.update(preserved)
+    return model_cls(**promoted)
 
 
 def validate_pass_through_create(

@@ -132,6 +132,8 @@ class ConsumerResourceMixin:
     def update(
         self,
         facade: SupportsResourceUpdate,
+        *,
+        namespace: str | None = None,
         **kwargs: Any,
     ) -> Self:
         """Update this resource with field kwargs; delegate to the facade."""
@@ -149,7 +151,12 @@ class ConsumerResourceMixin:
             )
         payload = self._build_update_payload(**kwargs)
         update_mask = ",".join(kwarg_to_path[k] for k in kwargs)
-        return facade.update(self, payload=payload, update_mask=update_mask)
+        return facade.update(
+            self,
+            payload=payload,
+            update_mask=update_mask,
+            namespace=namespace,
+        )
 
     @classmethod
     def get_immutable_fields_cls(cls) -> list[str]:

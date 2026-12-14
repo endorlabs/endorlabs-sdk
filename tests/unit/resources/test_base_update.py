@@ -70,6 +70,23 @@ class TestBuildSparseUpdateObject:
         assert result["uuid"] == "fallback-uuid"
         assert result["meta"]["tags"] == ["x"]
 
+    def test_sparse_prefers_resource_uuid_over_payload_uuid(self) -> None:
+        """Explicit target UUID wins when payload also carries uuid."""
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "same-uuid", "meta": {"tags": ["x"]}}
+        result = ops._build_sparse_update_object(
+            payload_dict, ["meta.tags"], "same-uuid"
+        )
+        assert result["uuid"] == "same-uuid"
+
+    def test_sparse_rejects_mismatched_payload_uuid(self) -> None:
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "payload-uuid", "meta": {"tags": ["x"]}}
+        with pytest.raises(ValueError, match="UUID mismatch"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "target-uuid")
+
     def test_sparse_skips_missing_optional_path(self) -> None:
         """Missing path in payload does not crash; path is skipped."""
         client = Mock()

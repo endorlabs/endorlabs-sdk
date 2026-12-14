@@ -111,6 +111,7 @@ class ListableFacade[T: BaseModel]:
             filter_kwarg_map=self._filter_kwarg_map,
             scope=scope,
             route_contract=ROUTE_CONTRACT,
+            supported_ops=self._supported_ops,
         )
 
     def _maybe_warn_empty_project_namespace_list(
@@ -487,6 +488,7 @@ class ListableFacade[T: BaseModel]:
         if "list" not in self._supported_ops:
             raise NotImplementedError("This resource does not support list.") from None
 
+        return_raw_dicts = bool(kwargs.pop("return_raw_dicts", False))
         page_size = self._normalize_list_limit_kwarg(
             page_size=page_size,
             kwargs=kwargs,
@@ -566,6 +568,7 @@ class ListableFacade[T: BaseModel]:
                 max_workers=max_workers,
                 list_params=lp,
                 max_pages=max_pages,
+                return_raw_dicts=return_raw_dicts,
             )
             self._maybe_warn_empty_project_namespace_list(
                 list(rows),
@@ -574,7 +577,7 @@ class ListableFacade[T: BaseModel]:
             )
             return rows
 
-        rows = self._ops.list(ns, lp, max_pages)
+        rows = self._ops.list(ns, lp, max_pages, return_raw_dicts=return_raw_dicts)
         self._maybe_warn_empty_project_namespace_list(
             list(rows),
             traverse=traverse,
@@ -588,6 +591,8 @@ class ListableFacade[T: BaseModel]:
         max_workers: int,
         list_params: ListParameters | None,
         max_pages: int | None,
+        *,
+        return_raw_dicts: bool = False,
     ) -> list[T] | list[dict[str, Any]]:
         """Fetch namespaces with traverse, then query each in parallel; merge.
 
@@ -635,7 +640,9 @@ class ListableFacade[T: BaseModel]:
                     _add_namespace(parent_ns)
 
         def query_namespace(ns: str) -> list[T] | list[dict[str, Any]]:
-            return self._ops.list(ns, list_params, max_pages)
+            return self._ops.list(
+                ns, list_params, max_pages, return_raw_dicts=return_raw_dicts
+            )
 
         # Phase 3: Execute concurrently and merge
         merged = execute_across_namespaces(

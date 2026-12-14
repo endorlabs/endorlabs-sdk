@@ -62,7 +62,7 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.QuerySimilarPackages.create(name="...", namespace='tenant.ns')
+client.QuerySimilarPackages.create(payload=CreateQuerySimilarPackagesPayload(meta={...}, spec={...}), namespace='tenant.ns')
 ```
 
 **endorctl:**

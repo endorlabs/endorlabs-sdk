@@ -311,7 +311,7 @@ class ResourceRuntimeFacade[T: BaseModel](ListableFacade[T], RouteHostMixin):
                     "resource instance (not a UUID string)."
                 )
             res = cast("Any", id_or_resource)
-            return res.update(self, **merged_kwargs)
+            return res.update(self, namespace=namespace, **merged_kwargs)
         if self._is_resource_like(id_or_resource):
             res = cast("Any", id_or_resource)
             uuid = res.uuid

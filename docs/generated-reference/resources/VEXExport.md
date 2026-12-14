@@ -67,7 +67,7 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.VEXExport.create(component_type="...", namespace='tenant.ns')
+client.VEXExport.create(payload=CreateVEXExportPayload(meta={...}, spec={...}), namespace='tenant.ns')
 ```
 
 **endorctl:**

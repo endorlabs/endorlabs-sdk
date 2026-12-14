@@ -187,19 +187,13 @@ def _render_resource_page(
                 "`spec=` / `meta=` for full control."
             )
         lines.extend(["", "### Examples", "", "**Python:**", "", "```python"])
-        if spec_fields:
-            example_kwargs = ", ".join(
-                f'{field}="..."'
-                for field in spec_fields[:2]
-                if field in spec_required
-            ) or "name='example'"
-            lines.append(
-                f"client.{attr_name}.create({example_kwargs}, namespace='tenant.ns')"
-            )
-        else:
-            lines.append(
-                f"client.{attr_name}.create(payload=Create{model_name}Payload(...))"
-            )
+        # Nested payload= only — flat invent examples (name=...) often fail for
+        # write facades whose meta/spec shapes are not free-form strings.
+        lines.append(
+            f"client.{attr_name}.create("
+            f"payload=Create{model_name}Payload(meta={{...}}, spec={{...}}), "
+            f"namespace='tenant.ns')"
+        )
         lines.extend(
             [
                 "```",
