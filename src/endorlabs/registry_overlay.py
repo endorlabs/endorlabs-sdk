@@ -122,8 +122,7 @@ RESOURCE_CONTRACT_OVERLAY_BY_ATTR: dict[str, dict[str, Any]] = {
     },
     "AgentHookPolicyDefinition": {
         "model_class_import_path": (
-            "endorlabs.resources.agent_hook_policy_definition:"
-            "AgentHookPolicyDefinition"
+            "endorlabs.resources.agent_hook_policy_definition:AgentHookPolicyDefinition"
         ),
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.agent_hook_policy_definition:build_create_payload"

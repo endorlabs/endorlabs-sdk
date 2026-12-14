@@ -21,7 +21,7 @@ from endorlabs.resources.package_firewall_policy import (
     CreatePackageFirewallPolicyPayload,
 )
 from endorlabs.resources.secret_rule import CreateSecretRulePayload
-from tests.conftest import TEST_MAX_PAGES
+from tests.conftest import TEST_MAX_PAGES, TEST_PAGE_SIZE
 from tests.integration.conftest import log_list_kwargs
 
 _PROBE_PREFIX = "sdk-write-probe"
@@ -113,9 +113,7 @@ class TestAgentGovernanceWrites:
         self.namespace = namespace
         self.root_namespace = root_namespace
         self.endor_client = endorlabs.Client(tenant=namespace, api_client=api_client)
-        self.endor_root = endorlabs.Client(
-            tenant=root_namespace, api_client=api_client
-        )
+        self.endor_root = endorlabs.Client(tenant=root_namespace, api_client=api_client)
         # (attr_name, uuid, client used for create/delete)
         self._created: list[tuple[str, str, Any]] = []
 
@@ -137,7 +135,9 @@ class TestAgentGovernanceWrites:
         """Require ``{root}.scratch`` for PFW upsert safety (no arbitrary child)."""
         root = self.root_namespace
         try:
-            rows = self.endor_root.Namespace.list(traverse=False, page_size=30)
+            rows = self.endor_root.Namespace.list(
+                traverse=False, max_pages=TEST_MAX_PAGES, page_size=30
+            )
         except Exception:  # noqa: BLE001
             return None
         for n in rows:
@@ -155,7 +155,7 @@ class TestAgentGovernanceWrites:
                 "No {root}.scratch child for PackageFirewallPolicy ephemeral create"
             )
         client = endorlabs.Client(tenant=child, api_client=self.api_client)
-        existing = client.PackageFirewallPolicy.list(max_pages=1)
+        existing = client.PackageFirewallPolicy.list(max_pages=TEST_MAX_PAGES)
         owned = [
             r
             for r in existing
@@ -243,7 +243,7 @@ class TestAgentGovernanceWrites:
         # Platform requires AgentHookSettings at tenant root only.
         # Do not mutate a pre-existing shared singleton (restore/skip).
         root_client = self.endor_root
-        existing = root_client.AgentHookSettings.list(max_pages=1)
+        existing = root_client.AgentHookSettings.list(max_pages=TEST_MAX_PAGES)
         if existing:
             pytest.skip(
                 "AgentHookSettings already present at tenant root; "
@@ -313,9 +313,13 @@ class TestAgentGovernanceWrites:
 
     @pytest.mark.writes
     def test_endor_ignore_entry_crud(self) -> None:
-        samples = self.endor_client.EndorIgnoreEntry.list(max_pages=1, page_size=1)
+        samples = self.endor_client.EndorIgnoreEntry.list(
+            max_pages=TEST_MAX_PAGES, page_size=TEST_PAGE_SIZE
+        )
         if not samples:
-            samples = self.endor_root.EndorIgnoreEntry.list(max_pages=1, page_size=1)
+            samples = self.endor_root.EndorIgnoreEntry.list(
+                max_pages=TEST_MAX_PAGES, page_size=TEST_PAGE_SIZE
+            )
         if not samples:
             pytest.skip("No EndorIgnoreEntry sample to clone parent_kind/uuid")
         sample = samples[0]

@@ -45,7 +45,7 @@ class TestBuildSparseUpdateObject:
         ops = BaseResourceOperations(client, "findings", MinimalPayload)
         payload_dict = {
             "uuid": "abc-123",
-            "tenant_meta": {"namespace": "ns"},
+            "tenant_meta": {"namespace": "example-tenant"},
             "meta": {"name": "x", "tags": ["a", "b"]},
             "spec": {"finding_tags": ["T1"], "level": "HIGH"},
             "context": {"type": "main"},
