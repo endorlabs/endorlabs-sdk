@@ -6,8 +6,11 @@
       "resource_name": "ai-sast-customer-contexts",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {
@@ -38,8 +41,11 @@
       "resource_name": "agent-hook-policy-definitions",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {
@@ -48,8 +54,11 @@
       "resource_name": "agent-hook-settings",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {
@@ -136,8 +145,11 @@
       "resource_name": "endor-ignore-entries",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {
@@ -335,8 +347,11 @@
       "resource_name": "package-firewall-policies",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {
@@ -562,8 +577,11 @@
       "resource_name": "secret-rules",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ]
     },
     {

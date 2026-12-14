@@ -296,7 +296,15 @@ class ResourceRuntimeFacade[T: BaseModel](ListableFacade[T], RouteHostMixin):
                 "provide update_mask (e.g. 'meta.tags') or field kwargs "
                 "(e.g. meta_tags=[...])."
             )
-        if update_mask is None and merged_kwargs:
+        # Field kwargs build a sparse payload + mask via the resource mixin.
+        # Do not combine with an explicit update_mask — previously the mask
+        # path ignored convenience kwargs (silent no-op for meta_description).
+        if update_mask is not None and merged_kwargs:
+            raise TypeError(
+                "pass either update_mask (+ payload) or field kwargs "
+                "(e.g. meta_description=...), not both"
+            )
+        if merged_kwargs:
             if not self._is_resource_like(id_or_resource):
                 raise TypeError(
                     "when using field kwargs, id_or_resource must be a "

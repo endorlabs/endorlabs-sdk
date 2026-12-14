@@ -35,6 +35,7 @@ class CreatePackageFirewallPolicyPayload(BaseModel):
 
     meta: dict[str, Any] | BaseModel = Field(...)
     spec: dict[str, Any] | BaseModel = Field(...)
+    propagate: bool | None = Field(False, description="Propagate to child namespaces")
 
 
 def build_create_payload(**kwargs: Any) -> CreatePackageFirewallPolicyPayload:

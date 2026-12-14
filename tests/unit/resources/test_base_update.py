@@ -5,7 +5,7 @@ warning, and wire contract (PATCH URL and body shape per API spec).
 See plan: base update sparse mask immutable; API-spec consistency.
 """
 
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
@@ -139,6 +139,34 @@ class TestUpdateImmutableBlock:
             )
         assert "mutability metadata missing" in exc_info.value.message.lower()
         client.patch.assert_not_called()
+
+    def test_update_with_empty_immutable_fields_allows_patch(self) -> None:
+        """Empty immutable_fields in contract must not block updates."""
+        client = Mock()
+        response = Mock()
+        response.json.return_value = {"uuid": "ahs-1"}
+        client.patch = Mock(return_value=response)
+        ops = BaseResourceOperations(client, "agent-hook-settings", MinimalPayload)
+        payload = MinimalPayload(uuid="ahs-1")
+        mutability = {
+            "agent-hook-settings": {
+                "immutable_fields": [],
+                "mutable_fields": ["meta.description", "meta.tags"],
+            }
+        }
+        with patch(
+            "endorlabs.operations._load_generated_mutability_by_resource_name",
+            return_value=mutability,
+        ):
+            result = ops.update(
+                "tenant",
+                "ahs-1",
+                payload,
+                update_mask=["meta.description"],
+            )
+        assert result is not None
+        assert getattr(result, "uuid", None) == "ahs-1"
+        client.patch.assert_called_once()
 
     def test_update_metrics_immutable_in_mask_raises(self) -> None:
         """When resource is mapped (e.g. metrics), immutable path in mask raises."""

@@ -6,7 +6,7 @@ Agent skills: [endor-implement-sdk-resource](../../agent-knowledge/skills/endor-
 
 - [repository-layout.md](repository-layout.md) — Tracked vs gitignored regions, `.endorlabs/`, workflows vs skills.
 - [architecture.md](architecture.md) — Layers, registry, facade; consumer vs generated models; **Query composition**; regen, overlay, `resources/` deltas.
-- [release-publishing.md](release-publishing.md) — Version tags, hatch-vcs, OIDC PyPI/TestPyPI release CI.
+- [release-publishing.md](release-publishing.md) — Cut PR → merge → one-dispatch OIDC PyPI publish.
 - PR template: [`.github/pull_request_template.md`](../../.github/pull_request_template.md) — changelog intake block; policy in [agent-knowledge/rules/endor-changelog.md](../../agent-knowledge/rules/endor-changelog.md).
 - [unit-tests.md](unit-tests.md) — Unit YAGNI / contract-vs-copy checklist (rule `endor-unit-tests`).
 - [integration-resource-tests.md](integration-resource-tests.md) — Integration list/get harness, extras order, pagination profiles (generic vs log); see [contracts.md](../contracts.md).

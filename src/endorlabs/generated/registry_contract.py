@@ -40,7 +40,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "create_convenience_spec_required": [
         "context"
       ],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "AISastCustomerContextServiceCreateAISastCustomerContextBody"
       ],
@@ -48,7 +48,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -63,13 +63,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "ai-sast-customer-contexts",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "AISastCustomerContextServiceUpdateAISastCustomerContextBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {
@@ -254,7 +257,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "policy"
       ],
       "create_convenience_spec_required": [],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "AgentHookPolicyDefinitionServiceCreateAgentHookPolicyDefinitionBody"
       ],
@@ -262,7 +265,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -277,13 +280,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "agent-hook-policy-definitions",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "AgentHookPolicyDefinitionServiceUpdateAgentHookPolicyDefinitionBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {
@@ -309,7 +315,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "system_policy_defaults"
       ],
       "create_convenience_spec_required": [],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "AgentHookSettingsServiceCreateAgentHookSettingsBody"
       ],
@@ -317,7 +323,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -332,13 +338,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "agent-hook-settings",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "AgentHookSettingsServiceUpdateAgentHookSettingsBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {
@@ -833,7 +842,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "create_convenience_spec_required": [
         "ignore_params"
       ],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "EndorIgnoreEntryServiceCreateEndorIgnoreEntryBody"
       ],
@@ -841,7 +850,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -856,13 +865,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "endor-ignore-entries",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "EndorIgnoreEntryServiceUpdateEndorIgnoreEntryBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {
@@ -2163,7 +2175,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "ecosystem_package_manager_uuid"
       ],
       "create_convenience_spec_required": [],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "PackageFirewallPolicyServiceCreatePackageFirewallPolicyBody"
       ],
@@ -2171,7 +2183,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -2186,13 +2198,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "package-firewall-policies",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "PackageFirewallPolicyServiceUpdatePackageFirewallPolicyBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {
@@ -3671,7 +3686,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
         "allowlists"
       ],
       "create_convenience_spec_required": [],
-      "create_mode": "unsupported",
+      "create_mode": "both",
       "create_payload_entities": [
         "SecretRuleServiceCreateSecretRuleBody"
       ],
@@ -3679,7 +3694,7 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "filter_kwarg_map": {
         "name": "meta.name"
       },
-      "has_tag_methods": false,
+      "has_tag_methods": true,
       "identity_filter_fields": [
         "name"
       ],
@@ -3694,13 +3709,16 @@ RUNTIME_REGISTRY_CONTRACT = json.loads(
       "resource_name": "secret-rules",
       "scope": "tenant",
       "supported_ops": [
+        "create",
+        "delete",
         "get",
-        "list"
+        "list",
+        "update"
       ],
       "update_payload_entities": [
         "SecretRuleServiceUpdateSecretRuleBody"
       ],
-      "update_requires_mask": false,
+      "update_requires_mask": true,
       "workflow_flags": []
     },
     {

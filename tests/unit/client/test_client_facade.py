@@ -684,6 +684,22 @@ def test_update_requires_update_mask(
     client.Project._ops.update.assert_not_called()
 
 
+def test_update_rejects_mask_combined_with_field_kwargs(
+    client_with_mock_transport: Client,
+) -> None:
+    """update_mask + meta_description must not silently drop the kwargs."""
+    client = client_with_mock_transport
+    resource = Mock(uuid="proj-xyz", tenant_meta=Mock(namespace="tenant.ns"))
+    client.Project._ops.update = Mock()
+    with pytest.raises(TypeError, match=r"not both"):
+        client.Project.update(
+            resource,
+            update_mask="meta.description",
+            meta_description="new desc",
+        )
+    client.Project._ops.update.assert_not_called()
+
+
 def test_update_with_kwargs_derives_mask_and_calls_update(
     client_with_mock_transport: Client,
 ) -> None:

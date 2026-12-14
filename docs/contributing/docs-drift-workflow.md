@@ -57,11 +57,11 @@ matching `## VERSION` section before publish.
 
 **CI** (`.github/workflows/ci-pr-main.yml` lint job): `uv run python devtools/ship/verify_ship_artifacts.py --fetch-spec`
 
-**Release** (`.github/workflows/release-tag-publish.yml`, `release-testpypi.yml`): composite
+**Release** (`.github/workflows/release-tag-publish.yml`): composite
 `.github/actions/release-build-gate` (quality gate + `verify_ship_artifacts` + wheel build).
-Production PyPI publish is **`release-tag-publish.yml`** `workflow_dispatch` from `main` — see
-[release-publishing.md](./release-publishing.md). `release-pypi.yml` is dry-run only unless infra
-registers a second PyPI trusted publisher.
+Production publish is one **`workflow_dispatch`** from `main` with `publish: true` — see
+[release-publishing.md](./release-publishing.md). TestPyPI / `release-pypi.yml` are out of the
+routine path.
 
 **Pre-commit** (`.pre-commit-config.yaml`): `ship-artifacts-verify` runs
 `verify_ship_artifacts.py --skip-upstream` before ruff/pyright when model-sync or

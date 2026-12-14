@@ -674,10 +674,8 @@ class BaseResourceOperations[T: BaseModel]:
 
         # Block immutable fields in update_mask from generated contract metadata.
         mutability_by_resource = _load_generated_mutability_by_resource_name()
-        immutable: list[str] = mutability_by_resource.get(self.resource_name, {}).get(
-            "immutable_fields", []
-        )
-        if not immutable:
+        mutability = mutability_by_resource.get(self.resource_name)
+        if mutability is None:
             raise EndorValidationError(
                 message=(
                     "Resource mutability metadata missing from generated contract "
@@ -687,6 +685,8 @@ class BaseResourceOperations[T: BaseModel]:
                 namespace=tenant_meta_namespace,
                 resource_uuid=resource_uuid,
             )
+        # Empty immutable_fields is valid (nothing blocked).
+        immutable: list[str] = mutability.get("immutable_fields", [])
         for path in update_mask:
             if path.strip() in immutable:
                 raise EndorValidationError(

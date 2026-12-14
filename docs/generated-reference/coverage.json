@@ -10,18 +10,18 @@
       "resource_name": "ai-sast-customer-contexts",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -61,7 +61,7 @@
         "delete": true,
         "get": false,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -70,18 +70,18 @@
       "resource_name": "agent-hook-policy-definitions",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -90,18 +90,18 @@
       "resource_name": "agent-hook-settings",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -121,7 +121,7 @@
         "delete": false,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -201,7 +201,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -221,7 +221,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -241,7 +241,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -250,18 +250,18 @@
       "resource_name": "endor-ignore-entries",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -281,7 +281,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -301,7 +301,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -361,7 +361,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -381,7 +381,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -401,7 +401,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -421,7 +421,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -441,7 +441,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -461,7 +461,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -481,7 +481,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -521,7 +521,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -541,7 +541,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -561,7 +561,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -581,7 +581,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -610,18 +610,18 @@
       "resource_name": "package-firewall-policies",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -641,7 +641,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -661,7 +661,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -681,7 +681,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -701,7 +701,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -721,7 +721,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -741,7 +741,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -761,7 +761,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -861,7 +861,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -881,7 +881,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -921,7 +921,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -961,7 +961,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -981,7 +981,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1001,7 +1001,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1021,7 +1021,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1030,18 +1030,18 @@
       "resource_name": "secret-rules",
       "scope": "tenant",
       "supported_ops_sdk": {
-        "create": false,
-        "delete": false,
+        "create": true,
+        "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       },
       "supported_ops_spec": {
         "create": true,
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1061,7 +1061,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1081,7 +1081,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {
@@ -1161,7 +1161,7 @@
         "delete": true,
         "get": true,
         "list": true,
-        "update": false
+        "update": true
       }
     },
     {

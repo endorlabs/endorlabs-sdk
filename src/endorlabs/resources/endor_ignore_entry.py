@@ -27,6 +27,9 @@ class CreateEndorIgnoreEntryPayload(BaseModel):
 
     meta: dict[str, Any] | BaseModel = Field(...)
     spec: dict[str, Any] | BaseModel = Field(...)
+    context: dict[str, Any] | BaseModel | None = Field(
+        None, description="Optional scan context for the ignore entry"
+    )
 
 
 def build_create_payload(**kwargs: Any) -> CreateEndorIgnoreEntryPayload:

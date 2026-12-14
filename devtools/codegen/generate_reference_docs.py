@@ -208,22 +208,30 @@ def _spec_support_by_op(spec: dict[str, Any], path_segment: str) -> dict[str, bo
     - update: PATCH collection path
     - get: GET item path
     - delete: DELETE item path
+
+    OpenAPI often mixes ``{tenant_meta.namespace}`` and
+    ``{object.tenant_meta.namespace}`` on the same resource; treat either token
+    as the collection/item namespace segment.
     """
-    base = f"/v1/namespaces/{{tenant_meta.namespace}}/{path_segment}"
-    item = f"{base}/{{uuid}}"
-    paths = spec.get("paths", {})
-    collection_entry = paths.get(base, {}) if isinstance(paths, dict) else {}
-    item_entry = paths.get(item, {}) if isinstance(paths, dict) else {}
-    if not isinstance(collection_entry, dict):
-        collection_entry = {}
-    if not isinstance(item_entry, dict):
-        item_entry = {}
+    paths = spec.get("paths", {}) if isinstance(spec.get("paths"), dict) else {}
+    ns_tokens = ("{tenant_meta.namespace}", "{object.tenant_meta.namespace}")
+    collection_methods: set[str] = set()
+    item_methods: set[str] = set()
+    for token in ns_tokens:
+        base = f"/v1/namespaces/{token}/{path_segment}"
+        item = f"{base}/{{uuid}}"
+        collection_entry = paths.get(base, {})
+        item_entry = paths.get(item, {})
+        if isinstance(collection_entry, dict):
+            collection_methods.update(collection_entry.keys())
+        if isinstance(item_entry, dict):
+            item_methods.update(item_entry.keys())
     return {
-        "list": "get" in collection_entry,
-        "create": "post" in collection_entry,
-        "update": "patch" in collection_entry,
-        "get": "get" in item_entry,
-        "delete": "delete" in item_entry,
+        "list": "get" in collection_methods,
+        "create": "post" in collection_methods,
+        "update": "patch" in collection_methods,
+        "get": "get" in item_methods,
+        "delete": "delete" in item_methods,
     }
 
 

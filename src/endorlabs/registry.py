@@ -395,7 +395,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "model_import_path": (
             "endorlabs.resources.agent_hook_policy_definition:AgentHookPolicyDefinition"
         ),
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.agent_hook_policy_definition:build_create_payload"
@@ -407,7 +408,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "model_import_path": (
             "endorlabs.resources.agent_hook_settings:AgentHookSettings"
         ),
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.agent_hook_settings:build_create_payload"
@@ -419,7 +421,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "model_import_path": (
             "endorlabs.resources.package_firewall_policy:PackageFirewallPolicy"
         ),
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.package_firewall_policy:build_create_payload"
@@ -429,7 +432,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "attr_name": "SecretRule",
         "resource_name": "secret-rules",
         "model_import_path": "endorlabs.resources.secret_rule:SecretRule",
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.secret_rule:build_create_payload"
@@ -439,7 +443,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "attr_name": "EndorIgnoreEntry",
         "resource_name": "endor-ignore-entries",
         "model_import_path": "endorlabs.resources.endor_ignore_entry:EndorIgnoreEntry",
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.endor_ignore_entry:build_create_payload"
@@ -475,7 +480,8 @@ EXPERIMENTAL_RESOURCE_SPECS: list[dict[str, Any]] = [
         "model_import_path": (
             "endorlabs.resources.ai_sast_customer_context:AISastCustomerContext"
         ),
-        "supported_ops": frozenset({"list", "get"}),
+        "supported_ops": frozenset({"list", "get", "create", "update", "delete"}),
+        "create_mode": "both",
         "filter_kwarg_map": {"name": "meta.name"},
         "build_create_payload_fn_import_path": (
             "endorlabs.resources.ai_sast_customer_context:build_create_payload"

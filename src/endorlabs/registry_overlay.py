@@ -108,6 +108,77 @@ RESOURCE_CONTRACT_OVERLAY_BY_ATTR: dict[str, dict[str, Any]] = {
         ),
         "build_create_payload_fn_name": "build_create_payload",
     },
+    "PackageFirewallPolicy": {
+        "model_class_import_path": (
+            "endorlabs.resources.package_firewall_policy:PackageFirewallPolicy"
+        ),
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.package_firewall_policy:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
+    "AgentHookPolicyDefinition": {
+        "model_class_import_path": (
+            "endorlabs.resources.agent_hook_policy_definition:"
+            "AgentHookPolicyDefinition"
+        ),
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.agent_hook_policy_definition:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
+    "AgentHookSettings": {
+        "model_class_import_path": (
+            "endorlabs.resources.agent_hook_settings:AgentHookSettings"
+        ),
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.agent_hook_settings:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
+    "SecretRule": {
+        "model_class_import_path": "endorlabs.resources.secret_rule:SecretRule",
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.secret_rule:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
+    "EndorIgnoreEntry": {
+        "model_class_import_path": (
+            "endorlabs.resources.endor_ignore_entry:EndorIgnoreEntry"
+        ),
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.endor_ignore_entry:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
+    "AISastCustomerContext": {
+        "model_class_import_path": (
+            "endorlabs.resources.ai_sast_customer_context:AISastCustomerContext"
+        ),
+        "build_create_payload_fn_import_path": (
+            "endorlabs.resources.ai_sast_customer_context:build_create_payload"
+        ),
+        "build_create_payload_fn_name": "build_create_payload",
+        "filter_kwarg_map": {"name": "meta.name"},
+        "supported_ops": ["create", "delete", "get", "list", "update"],
+        "create_mode": "both",
+    },
     "PackageManager": {
         "model_class_import_path": (
             "endorlabs.resources.package_manager:PackageManager"

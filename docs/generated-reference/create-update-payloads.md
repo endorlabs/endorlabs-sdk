@@ -13,11 +13,11 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 
 | Resource | SDK create support | Builder | Payload model | Required fields | Optional fields |
 |----------|--------------------|---------|---------------|-----------------|-----------------|
-| AISastCustomerContext | no | build_create_payload | CreateAISastCustomerContextPayload | meta, spec | none |
+| AISastCustomerContext | yes | build_create_payload | CreateAISastCustomerContextPayload | meta, spec | propagate |
 | APIKey | yes | build_create_payload | CreateAPIKeyPayload | meta, spec | propagate |
 | AgentHookEvent | no | build_create_payload | CreateAgentHookEventPayload | meta, spec | none |
-| AgentHookPolicyDefinition | no | build_create_payload | CreateAgentHookPolicyDefinitionPayload | meta, spec | none |
-| AgentHookSettings | no | build_create_payload | CreateAgentHookSettingsPayload | meta, spec | none |
+| AgentHookPolicyDefinition | yes | build_create_payload | CreateAgentHookPolicyDefinitionPayload | meta, spec | propagate |
+| AgentHookSettings | yes | build_create_payload | CreateAgentHookSettingsPayload | meta, spec | none |
 | ArtifactSignature | no | build_create_payload | CreateArtifactSignaturePayload | meta, spec | none |
 | AsyncJob | yes | build_create_payload | CreateAsyncJobPayload | meta, spec | tenant_meta |
 | AuditLog | no | build_create_payload | CreateAuditLogPayload | meta, spec | propagate |
@@ -25,7 +25,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | AuthorizationPolicy | yes | build_create_payload | CreateAuthorizationPolicyPayload | meta, spec | propagate |
 | CodeOwners | yes | build_create_payload | CreateCodeOwnersPayload | meta, spec | none |
 | DependencyMetadata | yes | build_create_payload | CreateDependencyMetadataPayload | meta, spec | none |
-| EndorIgnoreEntry | no | build_create_payload | CreateEndorIgnoreEntryPayload | meta, spec | none |
+| EndorIgnoreEntry | yes | build_create_payload | CreateEndorIgnoreEntryPayload | meta, spec | context |
 | EndorLicense | no | N/A | N/A | N/A | N/A |
 | Finding | no | build_create_payload | CreateFindingPayload | context, meta, spec | none |
 | FindingLog | no | build_create_payload | CreateFindingLogPayload | context, meta, spec | none |
@@ -43,7 +43,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | NotificationTarget | yes | build_create_payload | CreateNotificationTargetPayload | meta, spec | propagate |
 | PRCommentConfig | yes | build_create_payload | CreatePRCommentConfigPayload | meta, spec | propagate |
 | PackageFirewallLog | no | build_create_payload | CreatePackageFirewallLogPayload | meta, spec | none |
-| PackageFirewallPolicy | no | build_create_payload | CreatePackageFirewallPolicyPayload | meta, spec | none |
+| PackageFirewallPolicy | yes | build_create_payload | CreatePackageFirewallPolicyPayload | meta, spec | propagate |
 | PackageLicense | yes | build_create_payload | CreatePackageLicensePayload | meta, spec | none |
 | PackageManager | yes | build_create_payload | CreatePackageManagerPayload | meta, spec | propagate |
 | PackageVersion | no | build_create_payload | CreatePackageVersionPayload | meta, spec | none |
@@ -64,7 +64,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | ScanResult | no | build_create_payload | CreateScanResultPayload | context, meta, spec | none |
 | ScanWorkflow | no | N/A | N/A | N/A | N/A |
 | ScanWorkflowResult | no | N/A | N/A | N/A | N/A |
-| SecretRule | no | build_create_payload | CreateSecretRulePayload | meta, spec | none |
+| SecretRule | yes | build_create_payload | CreateSecretRulePayload | meta, spec | propagate |
 | SemgrepRule | yes | build_create_payload | CreateSemgrepRulePayload | meta, spec | disabled, propagate |
 | SystemConfig | no | build_create_payload | CreateSystemConfigPayload | meta, spec | propagate |
 | VEXExport | yes | build_create_payload | CreateVEXExportPayload | meta, spec | tenant_meta |
@@ -77,11 +77,11 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 
 | Resource | SDK update support | Mutable field paths (`get_mutable_fields_cls`) |
 |----------|--------------------|----------------------------------------------|
-| AISastCustomerContext | no | meta.description, meta.tags |
+| AISastCustomerContext | yes | meta.description, meta.tags |
 | APIKey | no | meta.description, meta.tags |
 | AgentHookEvent | no | meta.description, meta.tags |
-| AgentHookPolicyDefinition | no | meta.description, meta.tags |
-| AgentHookSettings | no | meta.description, meta.tags |
+| AgentHookPolicyDefinition | yes | meta.description, meta.tags |
+| AgentHookSettings | yes | meta.description, meta.tags |
 | ArtifactSignature | no | meta.description, meta.tags |
 | AsyncJob | no | meta.description, meta.tags |
 | AuditLog | no | meta.description, meta.tags |
@@ -89,7 +89,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | AuthorizationPolicy | yes | meta.description, meta.name, meta.tags, propagate, spec |
 | CodeOwners | yes | meta.description, meta.tags |
 | DependencyMetadata | no | meta.description, meta.name, meta.tags, spec |
-| EndorIgnoreEntry | no | meta.description, meta.tags |
+| EndorIgnoreEntry | yes | meta.description, meta.tags |
 | EndorLicense | no | meta.description, meta.tags |
 | Finding | yes | context.tags, meta.tags, spec.dismiss, spec.finding_tags, spec.remediation |
 | FindingLog | no | meta.description, meta.tags |
@@ -107,7 +107,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | NotificationTarget | yes | meta.description, meta.tags |
 | PRCommentConfig | yes | meta.description, meta.tags |
 | PackageFirewallLog | no | — |
-| PackageFirewallPolicy | no | meta.description, meta.tags |
+| PackageFirewallPolicy | yes | meta.description, meta.tags |
 | PackageLicense | yes | meta.description, meta.name, meta.tags, spec |
 | PackageManager | yes | meta.description, meta.tags |
 | PackageVersion | yes | meta.description, meta.name, meta.tags, spec |
@@ -128,7 +128,7 @@ Model sync contract: `src/endorlabs/generated/registry_contract.py` (59 resource
 | ScanResult | yes | meta.description, meta.name, meta.tags, spec |
 | ScanWorkflow | no | meta.description, meta.tags |
 | ScanWorkflowResult | no | meta.description, meta.tags |
-| SecretRule | no | meta.description, meta.tags |
+| SecretRule | yes | meta.description, meta.tags |
 | SemgrepRule | yes | meta.description, meta.name, meta.tags, spec |
 | SystemConfig | yes | meta.description, meta.tags |
 | VEXExport | no | meta.description, meta.tags |

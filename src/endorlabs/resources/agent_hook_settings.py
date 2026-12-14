@@ -16,7 +16,12 @@ from .consumer.wire_compat import ConsumerResourceWireMixin
 class AgentHookSettings(
     V1AgentHookSettings, ConsumerResourceWireMixin, ConsumerResourceMixin
 ):
-    """Consumer facade model for AgentHookSettings."""
+    """Consumer facade model for AgentHookSettings.
+
+    Platform create/update/delete are allowed at the **tenant root** namespace
+    only (child-namespace writes return HTTP 400). List/get may still be used
+    from a child client depending on propagate / inventory.
+    """
 
     _MUTABLE_FIELDS: ClassVar[list[str]] = mutable_fields_for("AgentHookSettings")
     _IMMUTABLE_FIELDS: ClassVar[list[str]] = immutable_fields_for("AgentHookSettings")
