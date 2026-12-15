@@ -58,7 +58,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.CodeOwners.create(payload=CreateCodeOwnersPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateCodeOwnersPayload with nested meta=/spec= dicts,
+# then:
+client.CodeOwners.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

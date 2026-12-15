@@ -185,6 +185,24 @@ def export_logs(
             else:
                 raise ValueError(f"Unsupported format: {export_format!r}")
             state.row_count += len(rows)
+        # Never replace an existing artifact with an empty successful run
+        # (malformed HTTP 200 → empty list must not wipe prior evidence).
+        if state.row_count == 0 and out.exists():
+            discard = tmp_path
+            tmp_path = None
+            discard.unlink(missing_ok=True)
+            return LogExportResult(
+                status="success",
+                message=(
+                    f"Exported 0 {source} row(s) across {state.slice_count} "
+                    f"slice(s); preserved existing file at {out}"
+                ),
+                output_path=str(out),
+                row_count=0,
+                slice_count=state.slice_count,
+                source=source,
+                format=export_format,
+            )
         os.replace(tmp_path, out)
         tmp_path = None
     except Exception as exc:
@@ -201,7 +219,7 @@ def export_logs(
             format=export_format,
         )
 
-    # Empty window still leaves a (possibly header-only) artifact via temp replace.
+    # First-run empty window: create empty / header-only artifact for schedulers.
     if export_format == "csv" and state.row_count == 0 and out.exists():
         with out.open("w", encoding="utf-8", newline="") as handle:
             csv.DictWriter(handle, fieldnames=["payload"]).writeheader()

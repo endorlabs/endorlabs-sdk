@@ -187,12 +187,14 @@ def _render_resource_page(
                 "`spec=` / `meta=` for full control."
             )
         lines.extend(["", "### Examples", "", "**Python:**", "", "```python"])
-        # Nested payload= only — flat invent examples (name=...) often fail for
-        # write facades whose meta/spec shapes are not free-form strings.
+        # Non-executable guidance — avoid `{...}` (a set containing Ellipsis).
+        lines.append(
+            f"# Build Create{model_name}Payload with nested meta=/spec= dicts,"
+        )
+        lines.append("# then:")
         lines.append(
             f"client.{attr_name}.create("
-            f"payload=Create{model_name}Payload(meta={{...}}, spec={{...}}), "
-            f"namespace='tenant.ns')"
+            f"payload=payload, namespace='tenant.ns')"
         )
         lines.extend(
             [

@@ -68,7 +68,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.SecretRule.create(payload=CreateSecretRulePayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateSecretRulePayload with nested meta=/spec= dicts,
+# then:
+client.SecretRule.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

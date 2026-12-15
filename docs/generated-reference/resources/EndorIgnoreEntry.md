@@ -66,7 +66,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.EndorIgnoreEntry.create(payload=CreateEndorIgnoreEntryPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateEndorIgnoreEntryPayload with nested meta=/spec= dicts,
+# then:
+client.EndorIgnoreEntry.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

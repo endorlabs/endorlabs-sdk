@@ -63,7 +63,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.AISastCustomerContext.create(payload=CreateAISastCustomerContextPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateAISastCustomerContextPayload with nested meta=/spec= dicts,
+# then:
+client.AISastCustomerContext.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

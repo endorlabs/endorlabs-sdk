@@ -28,6 +28,16 @@ def _empty_str_list() -> list[str]:
     return []
 
 
+def _truncated_when_max_pages(max_pages: int | None) -> bool:
+    """Uniqueness cannot be proven when a client page budget capped the list.
+
+    Prefer conservative: any ``max_pages`` on a flat ``list`` path marks the
+    result truncated so ``exactly_one`` refuses to treat a single visible row
+    as unique when later pages may exist.
+    """
+    return max_pages is not None
+
+
 @dataclass
 class RouteResult(Generic[T]):
     """Outcome of a stitched route execution.
@@ -511,19 +521,10 @@ class RouteExecutor:
                 **list_kwargs,
             )
             row_list = list(rows)
-            page_size = list_kwargs.get("page_size")
-            # Without a known page_size, do not invent truncation (len>=0 was
-            # always true for non-empty results when max_pages was set).
-            truncated = (
-                max_pages is not None
-                and isinstance(page_size, int)
-                and page_size > 0
-                and len(row_list) >= page_size * max_pages
-            )
             return RouteResult(
                 edge_used=edge.id,
                 values=row_list,
-                truncated=truncated,
+                truncated=_truncated_when_max_pages(max_pages),
             )
         parent_uuid = resolve_source_uuid(source)
         if not parent_uuid:
@@ -535,7 +536,11 @@ class RouteExecutor:
         merged = f"{filter} AND {clause}" if filter else clause
         lp, rest = merge_route_list_parameters(merged, list_kwargs)
         rows = self._ops(edge.to_kind).list(namespace, lp, max_pages, **rest)
-        return RouteResult(edge_used=edge.id, values=list(rows))
+        return RouteResult(
+            edge_used=edge.id,
+            values=list(rows),
+            truncated=_truncated_when_max_pages(max_pages),
+        )
 
     def _list_by_parent_pages(
         self,
@@ -595,7 +600,10 @@ class RouteExecutor:
         lp, rest = merge_route_list_parameters(merged, list_kwargs)
         rows = self._ops(edge.to_kind).list(namespace, lp, max_pages, **rest)
         return RouteResult(
-            edge_used=edge.id, values=list(rows), warnings=list(warnings)
+            edge_used=edge.id,
+            values=list(rows),
+            warnings=list(warnings),
+            truncated=_truncated_when_max_pages(max_pages),
         )
 
     def _list_by_uuid_field_pages(
@@ -670,7 +678,11 @@ class RouteExecutor:
         merged = f"{filter_text} AND {clause}" if filter_text else clause
         lp, rest = merge_route_list_parameters(merged, list_kwargs)
         rows = self._ops(edge.to_kind).list(namespace, lp, max_pages, **rest)
-        return RouteResult(edge_used=edge.id, values=list(rows))
+        return RouteResult(
+            edge_used=edge.id,
+            values=list(rows),
+            truncated=_truncated_when_max_pages(max_pages),
+        )
 
     def _list_by_context_partition_pages(
         self,
@@ -742,11 +754,18 @@ class RouteExecutor:
         merged = f"{filter_text} AND {clause}" if filter_text else clause
         lp, rest = merge_route_list_parameters(merged, list_kwargs)
         rows = self._ops(edge.to_kind).list(namespace, lp, max_pages, **rest)
-        truncated = len(rows) > 1
+        multi = len(rows) > 1
+        capped = _truncated_when_max_pages(max_pages)
+        truncated = multi or capped
         warnings: list[str] = []
-        if truncated:
+        if multi:
             warnings.append(
                 f"Attribute route {edge.id!r} returned {len(rows)} rows; using first."
+            )
+        elif capped:
+            warnings.append(
+                f"Attribute route {edge.id!r} used max_pages={max_pages}; "
+                "uniqueness not proven."
             )
         return RouteResult(
             edge_used=edge.id,

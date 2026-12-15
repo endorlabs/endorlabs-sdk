@@ -224,7 +224,7 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
     ) -> tuple[list[Any], bool]:
         """Paginate until exhausted, capped, or a second match appears."""
         matches: list[Any] = []
-        capped = False
+        unproven = False
         page_kwargs = {k: v for k, v in list_kwargs.items() if k != "list_params"}
         for page in self.list_pages(
             filter=filter_expr,
@@ -236,12 +236,13 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
             matches.extend(list(page.items))
             if len(matches) > 1:
                 break
-            if page.completeness == "capped":
-                capped = True
+            if page.completeness != "complete":
+                # capped / unknown: cannot prove uniqueness from this page.
+                unproven = True
                 break
             if page.next_cursor is None:
                 break
-        return matches, capped
+        return matches, unproven
 
     def get_by_name(
         self,
@@ -261,16 +262,17 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
         nested = self._reject_get_by_name_truncation_kwargs(list_kwargs)
         ns = self._ns(namespace)
         escaped = name.replace("\\", "\\\\").replace('"', '\\"')
-        matches, capped = self._collect_get_by_name_matches(
+        matches, unproven = self._collect_get_by_name_matches(
             filter_expr=f'meta.name=="{escaped}"',
             ns=ns,
             list_kwargs=list_kwargs,
             nested=nested,
         )
-        if capped and len(matches) <= 1:
+        if unproven and len(matches) <= 1:
             raise AmbiguousError(
                 f"Project.get_by_name could not prove uniqueness for "
-                f"meta.name=={name!r} in namespace {ns!r} (pagination capped).",
+                f"meta.name=={name!r} in namespace {ns!r} "
+                f"(pagination incomplete).",
                 operation="get_by_name",
                 namespace=ns,
             )

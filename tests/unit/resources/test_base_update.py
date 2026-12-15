@@ -87,6 +87,15 @@ class TestBuildSparseUpdateObject:
         with pytest.raises(ValueError, match="UUID mismatch"):
             ops._build_sparse_update_object(payload_dict, ["meta.tags"], "target-uuid")
 
+    def test_sparse_rejects_empty_target_uuid(self) -> None:
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "payload-uuid", "meta": {"tags": ["x"]}}
+        with pytest.raises(ValueError, match="non-empty"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "")
+        with pytest.raises(ValueError, match="non-empty"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "   ")
+
     def test_sparse_skips_missing_optional_path(self) -> None:
         """Missing path in payload does not crash; path is skipped."""
         client = Mock()

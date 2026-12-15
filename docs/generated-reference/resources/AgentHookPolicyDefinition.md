@@ -57,7 +57,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.AgentHookPolicyDefinition.create(payload=CreateAgentHookPolicyDefinitionPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateAgentHookPolicyDefinitionPayload with nested meta=/spec= dicts,
+# then:
+client.AgentHookPolicyDefinition.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

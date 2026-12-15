@@ -71,6 +71,21 @@ def test_route_result_exactly_one_rejects_truncated() -> None:
         result.exactly_one()
 
 
+def test_route_result_exactly_one_rejects_max_pages_singleton() -> None:
+    """A single visible row under a page budget is not proven unique."""
+    from endorlabs.operations.routes import _truncated_when_max_pages
+
+    assert _truncated_when_max_pages(1) is True
+    assert _truncated_when_max_pages(None) is False
+    result = RouteResult(
+        edge_used="test.edge",
+        values=[_Row("only")],
+        truncated=_truncated_when_max_pages(1),
+    )
+    with pytest.raises(RouteNotApplicableError, match="truncated"):
+        result.exactly_one()
+
+
 def test_route_result_exactly_one_rejects_warnings() -> None:
     result = RouteResult(
         edge_used="test.edge",

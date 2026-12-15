@@ -237,21 +237,23 @@ class BaseResourceOperations[T: BaseModel]:
             Paths missing in payload_dict are skipped (no KeyError).
 
         """
+        target_uuid = str(resource_uuid).strip()
+        if not target_uuid:
+            raise ValueError(
+                "PATCH target UUID is required and must be non-empty; "
+                "refusing to fall back to payload uuid."
+            )
         payload_uuid = payload_dict.get("uuid")
-        if (
-            payload_uuid is not None
-            and resource_uuid
-            and str(payload_uuid) != str(resource_uuid)
-        ):
+        if payload_uuid is not None and str(payload_uuid) != target_uuid:
             raise ValueError(
                 "PATCH target UUID mismatch: payload uuid="
-                f"{payload_uuid!r} differs from resource_uuid={resource_uuid!r}. "
+                f"{payload_uuid!r} differs from resource_uuid={target_uuid!r}. "
                 "Pass a payload whose uuid matches the update target, or omit "
                 "uuid from the payload so the explicit target is used."
             )
-        # Prefer the explicit caller/target UUID over any payload copy.
+        # Always bind the explicit caller/target UUID (never payload fallback).
         result: dict[str, Any] = {
-            "uuid": resource_uuid or payload_uuid,
+            "uuid": target_uuid,
         }
         for path in update_mask:
             parts = path.strip().split(".")

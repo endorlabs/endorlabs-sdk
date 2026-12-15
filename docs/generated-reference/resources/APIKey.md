@@ -58,7 +58,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.APIKey.create(payload=CreateAPIKeyPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateAPIKeyPayload with nested meta=/spec= dicts,
+# then:
+client.APIKey.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

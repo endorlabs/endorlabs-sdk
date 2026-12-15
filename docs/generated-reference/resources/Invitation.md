@@ -56,7 +56,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.Invitation.create(payload=CreateInvitationPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateInvitationPayload with nested meta=/spec= dicts,
+# then:
+client.Invitation.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

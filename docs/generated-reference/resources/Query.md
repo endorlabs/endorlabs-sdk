@@ -56,7 +56,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.Query.create(payload=CreateQueryPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateQueryPayload with nested meta=/spec= dicts,
+# then:
+client.Query.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

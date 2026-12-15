@@ -61,7 +61,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.PRCommentConfig.create(payload=CreatePRCommentConfigPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreatePRCommentConfigPayload with nested meta=/spec= dicts,
+# then:
+client.PRCommentConfig.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

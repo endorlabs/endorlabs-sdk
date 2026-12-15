@@ -50,8 +50,8 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
   model_dump drop) and writes via temp sibling → replace.
 - `describe_resource` / `facade.describe()` method lists intersect registry
   `supported_ops` (list-only kinds no longer advertise get/create/update/delete).
-- Generated create reference examples use nested `payload=Create…Payload(…)`
-  only (no invented flat `name=` one-liners).
+- Generated create reference examples are non-executable guidance
+  (`payload=payload`) — no invented flat `name=` or `{...}` set literals.
 - Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
   JS; respects `prefers-reduced-motion`) instead of a static forest raster.
 - README quick start uses a known project UUID + `Finding.list_by_project` in the
@@ -67,8 +67,16 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Fixed
 
-- Sparse PATCH prefers the explicit target UUID; mismatched payload `uuid` raises
-  before transport. Field-kwarg `update(..., namespace=…)` is forwarded.
+- Sparse PATCH requires a non-empty target UUID (no empty→payload fallback);
+  mismatched payload `uuid` raises before transport. Field-kwarg
+  `update(..., namespace=…)` is forwarded; `payload=` + field kwargs raises
+  `TypeError` (mixed forms discarded input).
+- Route list accessors mark `truncated=True` when `max_pages` is set so
+  `exactly_one` refuses a single visible row that may hide later pages.
+- `Project.get_by_name` requires `completeness=="complete"` before accepting a
+  singleton (capped/unknown pagination → `AmbiguousError`).
+- `endor-log-export` does not replace an existing output file when a successful
+  run yields zero rows (preserves prior evidence).
 - Pass-through create builders promote flat `spec`/`meta` kwargs (six write
   facades) so `fail_closed=True` with `spec={}` is not dropped by Pydantic.
 - `RouteResult.exactly_one()` accepts package-match stitches where `value` and

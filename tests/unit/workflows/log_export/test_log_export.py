@@ -144,6 +144,28 @@ def test_export_logs_empty_window_creates_artifact(tmp_path: Path) -> None:
     assert out.read_text(encoding="utf-8") == ""
 
 
+def test_export_logs_empty_preserves_existing_file(tmp_path: Path) -> None:
+    client = MagicMock()
+    client.PackageFirewallLog.list.return_value = []
+    out = tmp_path / "prior.jsonl"
+    out.write_text('{"uuid":"keep-me"}\n', encoding="utf-8")
+    since = datetime(2026, 8, 25, 0, 0, 0, tzinfo=UTC)
+    until = datetime(2026, 8, 25, 1, 0, 0, tzinfo=UTC)
+    result = export_logs(
+        client,
+        namespace="example-tenant",
+        source="package-firewall-logs",
+        since=since,
+        until=until,
+        output_path=out,
+        export_format="jsonl",
+    )
+    assert result.ok
+    assert result.row_count == 0
+    assert "preserved existing file" in result.message
+    assert out.read_text(encoding="utf-8") == '{"uuid":"keep-me"}\n'
+
+
 def test_export_logs_agent_hook_events_uses_facade(tmp_path: Path) -> None:
     client = MagicMock()
     client.AgentHookEvent.list.return_value = [{"uuid": "evt-1"}]

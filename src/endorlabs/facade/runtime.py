@@ -304,6 +304,11 @@ class ResourceRuntimeFacade[T: BaseModel](ListableFacade[T], RouteHostMixin):
                 "pass either update_mask (+ payload) or field kwargs "
                 "(e.g. meta_description=...), not both"
             )
+        if payload is not None and merged_kwargs:
+            raise TypeError(
+                "pass either payload= (+ update_mask) or field kwargs "
+                "(e.g. meta_description=...), not both; mixed forms discard input"
+            )
         if merged_kwargs:
             if not self._is_resource_like(id_or_resource):
                 raise TypeError(

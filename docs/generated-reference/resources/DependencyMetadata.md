@@ -58,7 +58,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.DependencyMetadata.create(payload=CreateDependencyMetadataPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateDependencyMetadataPayload with nested meta=/spec= dicts,
+# then:
+client.DependencyMetadata.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

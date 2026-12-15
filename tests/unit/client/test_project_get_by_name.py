@@ -84,3 +84,25 @@ def test_get_by_name_rejects_page_size() -> None:
     )
     with pytest.raises(TypeError, match="page_size"):
         client.Project.get_by_name("x", page_size=1)
+
+
+def test_get_by_name_rejects_unknown_completeness() -> None:
+    client = endorlabs.Client(
+        tenant=TEST_NAMESPACE_DEFAULT, api_client=Mock(spec=APIClient)
+    )
+    project = Mock(uuid="p1", meta=Mock(name="exact-name"))
+    unknown_page = ResourcePage(
+        items=(project,),
+        owner_namespace=TEST_NAMESPACE_DEFAULT,
+        traverse=False,
+        requested_page_size=None,
+        page_index=0,
+        next_cursor=None,
+        stop_reason="cancelled",
+        completeness="unknown",
+        pages_fetched=1,
+        items_fetched=1,
+    )
+    client.Project.list_pages = Mock(return_value=iter([unknown_page]))
+    with pytest.raises(AmbiguousError, match="incomplete"):
+        client.Project.get_by_name("exact-name", namespace=TEST_NAMESPACE_DEFAULT)

@@ -64,7 +64,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.SBOMExport.create(payload=CreateSBOMExportPayload(meta={...}, spec={...}), namespace='tenant.ns')
+# Build CreateSBOMExportPayload with nested meta=/spec= dicts,
+# then:
+client.SBOMExport.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

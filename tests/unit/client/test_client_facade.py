@@ -735,6 +735,28 @@ def test_update_with_kwargs_derives_mask_and_calls_update(
     assert args[3] == ["meta.description"]
 
 
+def test_update_rejects_payload_mixed_with_field_kwargs(
+    client_with_mock_transport: Client,
+) -> None:
+    """payload= + field kwargs must raise (mixed forms discard input)."""
+    from endorlabs.resources.base import TenantMeta as BaseTenantMeta
+    from endorlabs.resources.project import Project, ProjectMeta, ProjectSpec
+
+    client = client_with_mock_transport
+    resource = Project(
+        uuid="proj-mix",
+        meta=ProjectMeta(name="test-project"),
+        spec=ProjectSpec(),
+        tenant_meta=BaseTenantMeta(namespace="tenant.eng"),
+    )
+    with pytest.raises(TypeError, match="not both"):
+        client.Project.update(
+            resource,
+            payload=resource,
+            meta_description="ignored",
+        )
+
+
 def test_create_with_explicit_params_merges_into_kwargs(
     client_with_mock_transport: Client,
 ) -> None:
