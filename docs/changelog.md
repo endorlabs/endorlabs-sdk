@@ -16,6 +16,13 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ## 0.7.7
 
+### Changed
+
+- Scan troubleshooting (`endor-troubleshooting-scans` / `pull_scan_results` /
+  `search_projects`) auto-fetches the attached ScanProfile and cites toolchain
+  presence and configuration (env vars, `toolchain_profile` pins, provisioned
+  ScanResult toolchains) in triage artifacts and summaries.
+
 ### Added
 
 - `client.AgentHookEvent` (list-only) for Agent Governance Policy Violations
