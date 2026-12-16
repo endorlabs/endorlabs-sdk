@@ -59,6 +59,8 @@ AGENT_HOOK_EVENT_SPEC_FIELDS = (
     "captured_at",
     "device_id_source",
     "endorctl_version",
+    "platform",
+    "platform_arch",
 )
 AGENT_HOOK_EVENT_SPEC_REQUIRED = ()
 AGENT_HOOK_EVENT_META_FIELDS = ()

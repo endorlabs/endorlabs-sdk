@@ -7277,6 +7277,11 @@ class AIResultSAST(BaseModel):
     """
     Classification of the finding type.
     """
+    confidence: float | None = None
+    """
+    How confident a second check after the scanner's verdict is that the
+    finding is real, from 0 to 1. Unset when no check judged the finding.
+    """
     context: V1AISASTContext | None = None
     """
     Hashed code regions this finding depends on, captured at scan time so a

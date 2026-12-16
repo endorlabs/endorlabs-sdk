@@ -50,7 +50,7 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
-- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1319).
+- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1324).
 - `endor-log-export --source policy-violations` / density probes filter with
   `spec.has_policy_violation==true` (true violation subset, not the full
   AgentHookEvent stream). Archival export keeps wire JSON keys (no

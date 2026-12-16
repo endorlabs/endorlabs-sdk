@@ -479,46 +479,6 @@ class V1AgentHookConfig(BaseModel):
     """
 
 
-class V1AgentHookPolicyScope(BaseModel):
-    """
-    AgentHookPolicyScope restricts a policy to a subset of events by matching
-    against per-event identity carried on AgentHookEvent.Spec (repository, user).
-    Scope is evaluated once, before activity-kind matching, so it applies
-    uniformly to all activity kinds.
-
-    Match logic: an unset scope (or a scope with no matchers set) applies to
-    every event. When set, configured matcher branches are AND'd — every set
-    branch must produce a hit; within a branch the regexes are OR'd (any one
-    matching satisfies the branch); an empty branch is ignored. A scope miss
-    makes the policy a no-op for the event for both blocklist and allowlist
-    match types (the policy simply does not apply). exclude_user_matchers is
-    checked last: a hit takes the event out of scope even when every other
-    branch matched.
-    """
-
-    exclude_user_matchers: list[str] | None = None
-    """
-    Regex matchers for users exempt from this policy, checked against
-    AgentHookEvent.Spec.user. A hit makes the policy a no-op for the event,
-    even when user_matchers also matches. Each regex must match the whole
-    value, so "alice@example\\\\.com" does not exempt "malice@example.com".
-    An event with no user is never exempt. OR'd among themselves.
-    """
-    repository_matchers: list[str] | None = None
-    """
-    Regex matchers for the repository from AgentHookEvent.Spec.repository
-    (e.g. "github\\\\.com/acme/.*", ".*-infra$"). OR'd among themselves.
-    """
-    user_matchers: list[str] | None = None
-    """
-    Regex matchers for the user/account from AgentHookEvent.Spec.user
-    (e.g. "alice", "svc-.*", ".*@example\\\\.com"). "Account" in the ticket
-    maps to this per-session user identity; there is no separate account
-    entity. Each regex must match the whole value, so "alice" does not
-    match "malice". OR'd among themselves.
-    """
-
-
 class V1AgentIdentity(BaseModel):
     """
     AgentIdentity is the org identity resolved for the account behind an event,
@@ -1383,6 +1343,49 @@ class V1HarnessSandboxInstance(BaseModel):
     """
     Instance name that the user chose, at most 256 characters. Docker
     Sandboxes: SANDBOX_NAME.
+    """
+
+
+class V1HostPlatform(StrEnum):
+    """
+    HostPlatform is the operating system where the endorctl hook runs, which is
+    where the agent runs. It is declared in this file and not in
+    agent_hook_event.proto so that a policy scope can match on it.
+
+     - HOST_PLATFORM_UNSPECIFIED: The event came from an endorctl that did not report the platform.
+     - HOST_PLATFORM_MACOS: Apple macOS.
+     - HOST_PLATFORM_LINUX: Linux that is not WSL. This includes containers on a Linux virtual
+    machine, for example Docker Desktop on macOS and Docker Sandboxes.
+     - HOST_PLATFORM_WSL: Linux under the Windows Subsystem for Linux, version 1 or 2. This includes
+    containers on a WSL2 kernel, for example Docker Desktop on Windows.
+     - HOST_PLATFORM_WINDOWS: Native Windows.
+     - HOST_PLATFORM_OTHER: An operating system that endorctl does not classify, for example FreeBSD.
+    """
+
+    HOST_PLATFORM_UNSPECIFIED = 'HOST_PLATFORM_UNSPECIFIED'
+    HOST_PLATFORM_MACOS = 'HOST_PLATFORM_MACOS'
+    HOST_PLATFORM_LINUX = 'HOST_PLATFORM_LINUX'
+    HOST_PLATFORM_WSL = 'HOST_PLATFORM_WSL'
+    HOST_PLATFORM_WINDOWS = 'HOST_PLATFORM_WINDOWS'
+    HOST_PLATFORM_OTHER = 'HOST_PLATFORM_OTHER'
+
+
+class V1HostPlatformScope(BaseModel):
+    """
+    HostPlatformScope lists the platforms an AgentHookPolicyScope matches. It is
+    a message and not a repeated enum because a JSON decoder that discards
+    unknown fields also drops enum names it does not know. A bare list that held
+    only a newer value would arrive empty and match every platform. The message
+    survives, so a set scope with an empty list matches no platform.
+
+    Requires an endorctl new enough to know the field. An older client drops it
+    (maniprest unmarshals with DiscardUnknown) and applies the policy on every
+    platform.
+    """
+
+    values: list[V1HostPlatform] | None = None
+    """
+    The platforms that are in scope. OR'd among themselves.
     """
 
 
@@ -2625,6 +2628,54 @@ class CommandRiskFinding(BaseModel):
     Text from the command after heredoc removal. The value is capped at 256
     Unicode code points. Truncated values end with the literal `...` marker,
     which is included in the cap.
+    """
+
+
+class V1AgentHookPolicyScope(BaseModel):
+    """
+    AgentHookPolicyScope restricts a policy to a subset of events by matching
+    against per-event values carried on AgentHookEvent.Spec (repository, user,
+    platform). Scope is evaluated once, before activity-kind matching, so it
+    applies uniformly to all activity kinds.
+
+    Match logic: an unset scope (or a scope with no branch set) applies to
+    every event. When set, configured branches are AND'd — every set branch
+    must produce a hit; within a branch the values are OR'd (any one matching
+    satisfies the branch). An empty regex branch is ignored. A set platform
+    branch with no values is a miss, so it matches no event. A scope miss
+    makes the policy a no-op for the event for both blocklist and allowlist
+    match types (the policy simply does not apply). exclude_user_matchers is
+    checked last: a hit takes the event out of scope even when every other
+    branch matched.
+    """
+
+    exclude_user_matchers: list[str] | None = None
+    """
+    Regex matchers for users exempt from this policy, checked against
+    AgentHookEvent.Spec.user. A hit makes the policy a no-op for the event,
+    even when user_matchers also matches. Each regex must match the whole
+    value, so "alice@example\\\\.com" does not exempt "malice@example.com".
+    An event with no user is never exempt. OR'd among themselves.
+    """
+    platform: V1HostPlatformScope | None = None
+    """
+    Platforms the policy applies to, matched against
+    AgentHookEvent.Spec.platform. Unset applies to every platform. When set,
+    an event is in scope only when its platform is one of the values, so an
+    event that reports no platform is out of scope.
+    """
+    repository_matchers: list[str] | None = None
+    """
+    Regex matchers for the repository from AgentHookEvent.Spec.repository
+    (e.g. "github\\\\.com/acme/.*", ".*-infra$"). OR'd among themselves.
+    """
+    user_matchers: list[str] | None = None
+    """
+    Regex matchers for the user/account from AgentHookEvent.Spec.user
+    (e.g. "alice", "svc-.*", ".*@example\\\\.com"). "Account" in the ticket
+    maps to this per-session user identity; there is no separate account
+    entity. Each regex must match the whole value, so "alice" does not
+    match "malice". OR'd among themselves.
     """
 
 
@@ -4167,6 +4218,19 @@ class V1AgentHookEventSpec(BaseModel):
     permission_mode: str | None = None
     """
     Permission mode at capture time (e.g. "default", "acceptEdits").
+    """
+    platform: V1HostPlatform | None = 'HOST_PLATFORM_UNSPECIFIED'
+    """
+    Operating system where the endorctl hook runs, which is where the agent
+    runs. This is not always the physical host: a container reports the OS
+    of its kernel, so Docker Desktop on Windows reports WSL and Docker
+    Desktop on macOS reports LINUX. harness_sandbox says whether the agent
+    is in a container. UNSPECIFIED comes from an older endorctl.
+    """
+    platform_arch: str | None = None
+    """
+    CPU architecture of the endorctl binary, as Go names it, for example
+    "amd64" or "arm64". Empty on events from an older endorctl.
     """
     policy_matches: list[PolicyMatch] | None = None
     """
