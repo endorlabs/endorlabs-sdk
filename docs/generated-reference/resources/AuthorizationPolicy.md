@@ -64,7 +64,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.AuthorizationPolicy.create(clause="...", target_namespaces="...", namespace='tenant.ns')
+# Build CreateAuthorizationPolicyPayload with nested meta=/spec= dicts,
+# then:
+client.AuthorizationPolicy.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

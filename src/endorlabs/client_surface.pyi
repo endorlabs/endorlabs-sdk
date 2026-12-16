@@ -29,7 +29,21 @@ from .facade.specialized import (
     VulnerabilityFacade,
 )
 from .operations.routes import RouteResult
+from .resources.agent_hook_event import AgentHookEvent
+from .resources.agent_hook_policy_definition import (
+    AgentHookPolicyDefinition,
+    CreateAgentHookPolicyDefinitionPayload,
+)
+from .resources.agent_hook_settings import (
+    AgentHookSettings,
+    CreateAgentHookSettingsPayload,
+)
+from .resources.ai_sast_customer_context import (
+    AISastCustomerContext,
+    CreateAISastCustomerContextPayload,
+)
 from .resources.api_key import APIKey, CreateAPIKeyPayload
+from .resources.artifact_signature import ArtifactSignature
 from .resources.async_job import AsyncJob, CreateAsyncJobPayload
 from .resources.audit_log import AuditLog
 from .resources.authentication_log import AuthenticationLog
@@ -41,6 +55,10 @@ from .resources.code_owners import CodeOwners, CreateCodeOwnersPayload
 from .resources.dependency_metadata import (
     CreateDependencyMetadataPayload,
     DependencyMetadata,
+)
+from .resources.endor_ignore_entry import (
+    CreateEndorIgnoreEntryPayload,
+    EndorIgnoreEntry,
 )
 from .resources.endor_license import EndorLicense
 from .resources.finding import Finding
@@ -64,6 +82,10 @@ from .resources.notification_target import (
     NotificationTarget,
 )
 from .resources.package_firewall_log import PackageFirewallLog
+from .resources.package_firewall_policy import (
+    CreatePackageFirewallPolicyPayload,
+    PackageFirewallPolicy,
+)
 from .resources.package_license import CreatePackageLicensePayload, PackageLicense
 from .resources.package_manager import CreatePackageManagerPayload, PackageManager
 from .resources.package_version import PackageVersion
@@ -71,6 +93,7 @@ from .resources.policy import CreatePolicyPayload, Policy
 from .resources.policy_template import PolicyTemplate
 from .resources.pr_comment_config import CreatePRCommentConfigPayload, PRCommentConfig
 from .resources.project import CreateProjectPayload, Project
+from .resources.provisioning_result import ProvisioningResult
 from .resources.query_malware import CreateQueryMalwarePayload, QueryMalware
 from .resources.query_similar_packages import QuerySimilarPackages
 from .resources.query_vulnerability import (
@@ -86,6 +109,7 @@ from .resources.scan_profile import CreateScanProfilePayload, ScanProfile
 from .resources.scan_result import ScanResult
 from .resources.scan_workflow import ScanWorkflow
 from .resources.scan_workflow_result import ScanWorkflowResult
+from .resources.secret_rule import CreateSecretRulePayload, SecretRule
 from .resources.semgrep_rule import CreateSemgrepRulePayload, SemgrepRule
 from .resources.system_config import SystemConfig
 from .resources.vector_store import VectorStore
@@ -96,6 +120,56 @@ from .resources.vector_store_query import (
 from .resources.version_upgrade import VersionUpgrade
 from .resources.vex_export import CreateVEXExportPayload, VEXExport
 from .resources.vulnerability import Vulnerability
+
+class _AISastCustomerContextFacade(ResourceRuntimeFacade[AISastCustomerContext]):
+    """Tenant AI-SAST customer context record.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[AISastCustomerContext] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreateAISastCustomerContextPayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        context: Any,
+        project_selector: dict[str, Any] | None = None,
+        project_exceptions: dict[str, Any] | None = None,
+        disable: Any | None = None,
+        **kwargs: Any,
+    ) -> AISastCustomerContext: ...
 
 class _APIKeyFacade(ResourceRuntimeFacade[APIKey]):
     """API key for programmatic access.
@@ -142,6 +216,178 @@ class _APIKeyFacade(ResourceRuntimeFacade[APIKey]):
         expiration_time: Any,
         **kwargs: Any,
     ) -> APIKey: ...
+
+class _AgentHookEventFacade(ListableFacade[AgentHookEvent]):
+    """Agent Governance Policy Violation event (agent-hook-events).
+
+    Identity kwargs: name (-> meta.name).
+    Workflow flags: list-only.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[AgentHookEvent] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+class _AgentHookPolicyDefinitionFacade(
+    ResourceRuntimeFacade[AgentHookPolicyDefinition]
+):
+    """Agent Governance policy definition.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[AgentHookPolicyDefinition] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreateAgentHookPolicyDefinitionPayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        policy: Any | None = None,
+        **kwargs: Any,
+    ) -> AgentHookPolicyDefinition: ...
+
+class _AgentHookSettingsFacade(ResourceRuntimeFacade[AgentHookSettings]):
+    """Agent Governance settings for a namespace.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[AgentHookSettings] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreateAgentHookSettingsPayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        enforcement_mode: Any | None = None,
+        cmd_categories: Any | None = None,
+        fail_closed: Any | None = None,
+        system_policy_defaults: Any | None = None,
+        **kwargs: Any,
+    ) -> AgentHookSettings: ...
+
+class _ArtifactSignatureFacade(ListableFacade[ArtifactSignature]):
+    """Signed artifact attestation record.
+
+    Identity kwargs: name (-> meta.name).
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[ArtifactSignature] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def get(
+        self,
+        id_or_resource: str | ArtifactSignature,
+        namespace: str | None = ...,
+    ) -> ArtifactSignature: ...
 
 class _AsyncJobFacade(ResourceRuntimeFacade[AsyncJob]):
     """Asynchronous job (SBOM/VEX export) with pollable status.
@@ -437,6 +683,59 @@ class _DependencyMetadataFacade(ResourceRuntimeFacade[DependencyMetadata]):
         namespace: str | None = ...,
         **kwargs: Any,
     ) -> Iterator[Any]: ...
+
+class _EndorIgnoreEntryFacade(ResourceRuntimeFacade[EndorIgnoreEntry]):
+    """Tenant Endor ignore / .endorignore entry.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[EndorIgnoreEntry] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreateEndorIgnoreEntryPayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        ignore_params: Any,
+        finding_name: Any | None = None,
+        parent_name: Any | None = None,
+        dependency_name: Any | None = None,
+        vuln_id: Any | None = None,
+        extra_key: Any | None = None,
+        project_uuid: Any | None = None,
+        **kwargs: Any,
+    ) -> EndorIgnoreEntry: ...
 
 class _EndorLicenseFacade(ListableFacade[EndorLicense]):
     """Platform license assigned to a tenant."""
@@ -1255,6 +1554,63 @@ class _PackageFirewallLogFacade(ListableFacade[PackageFirewallLog]):
         namespace: str | None = ...,
     ) -> PackageFirewallLog: ...
 
+class _PackageFirewallPolicyFacade(ResourceRuntimeFacade[PackageFirewallPolicy]):
+    """Package Firewall policy configuration for a namespace.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[PackageFirewallPolicy] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreatePackageFirewallPolicyPayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        min_age_hours: Any | None = None,
+        min_age_action: Any | None = None,
+        exceptions: Any | None = None,
+        malware_action: Any | None = None,
+        restricted_licenses: Any | None = None,
+        restricted_license_action: Any | None = None,
+        cvss_severity_threshold: Any | None = None,
+        cvss_severity_action: Any | None = None,
+        notification_rules: Any | None = None,
+        fail_closed: Any | None = None,
+        ecosystem_package_manager_uuid: Any | None = None,
+        **kwargs: Any,
+    ) -> PackageFirewallPolicy: ...
+
 class _PackageLicenseFacade(ResourceRuntimeFacade[PackageLicense]):
     """License information for a package.
 
@@ -1652,6 +2008,45 @@ class _ProjectFacade(ProjectFacade):
         scm_tags: Any | None = None,
         **kwargs: Any,
     ) -> Project: ...
+
+class _ProvisioningResultFacade(ListableFacade[ProvisioningResult]):
+    """Provisioning result including optional sandbox_config.
+
+    Identity kwargs: name (-> meta.name).
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[ProvisioningResult] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def get(
+        self,
+        id_or_resource: str | ProvisioningResult,
+        namespace: str | None = ...,
+    ) -> ProvisioningResult: ...
 
 class _QueryMalwareFacade(ResourceRuntimeFacade[QueryMalware]):
     """Advanced malware query endpoint.
@@ -2198,6 +2593,63 @@ class _ScanWorkflowResultFacade(ResourceRuntimeFacade[ScanWorkflowResult]):
         **kwargs: Any,
     ) -> Iterator[Any]: ...
 
+class _SecretRuleFacade(ResourceRuntimeFacade[SecretRule]):
+    """Tenant secret-detection rule definition.
+
+    Identity kwargs: name (-> meta.name).
+    Create mode: both.
+    Update mode: update_mask required.
+    """
+
+    def list(
+        self,
+        traverse: bool = ...,
+        concurrent: bool = ...,
+        max_workers: int = ...,
+        namespace: str | None = ...,
+        list_params: ListParameters | None = ...,
+        max_pages: int | None = ...,
+        parent: Any = ...,
+        filter: str | FilterExpression | None = ...,
+        mask: str | None = ...,
+        page_size: int | None = ...,
+        page_token: str | None = ...,
+        page_id: str | None = ...,
+        sort_by: str | None = ...,
+        desc: bool | None = ...,
+        count: bool | None = ...,
+        from_date: str | None = ...,
+        to_date: str | None = ...,
+        archive: bool | None = ...,
+        pr_uuid: str | None = ...,
+        ci_run_uuid: str | None = ...,
+        **kwargs: Any,
+    ) -> list[SecretRule] | list[dict[str, Any]]:
+        """List resources with full pagination and optional concurrent mode."""
+        ...
+
+    def create(
+        self,
+        payload: CreateSecretRulePayload | None = None,
+        *,
+        name: str | None = None,
+        description: str | None = None,
+        namespace_uuid: str | None = None,
+        namespace: str | None = None,
+        rule_id: Any | None = None,
+        entropy: Any | None = None,
+        secret_group: Any | None = None,
+        regex: Any | None = None,
+        path: Any | None = None,
+        tags: Any | None = None,
+        keywords: Any | None = None,
+        allowlist: Any | None = None,
+        disabled: Any | None = None,
+        validation: Any | None = None,
+        allowlists: Any | None = None,
+        **kwargs: Any,
+    ) -> SecretRule: ...
+
 class _SemgrepRuleFacade(ResourceRuntimeFacade[SemgrepRule]):
     """Custom SAST rule in Semgrep/OpenGrep format.
 
@@ -2520,27 +2972,35 @@ class Client:
     """Resource-oriented client with typed facades.
 
     Resources:
-    APIKey, AsyncJob, AuditLog, AuthenticationLog, AuthorizationPolicy,
-    CodeOwners, DependencyMetadata, EndorLicense, Finding, FindingLog,
+    AISastCustomerContext, APIKey, AgentHookEvent, AgentHookPolicyDefinition,
+    AgentHookSettings, ArtifactSignature, AsyncJob, AuditLog,
+    AuthenticationLog, AuthorizationPolicy, CodeOwners, DependencyMetadata,
+    EndorIgnoreEntry, EndorLicense, Finding, FindingLog,
     HuggingFaceOrganization, IdentityProvider, ImportedSBOM, Installation,
     Invitation, LinterResult, Malware, MalwareExposure, MalwareExposureQuery,
     Metric, Namespace, NotificationTarget, PRCommentConfig, PackageFirewallLog,
-    PackageLicense, PackageManager, PackageVersion, Policy, PolicyTemplate,
-    Project, Query, QueryMalware, QuerySimilarPackages, QueryVulnerability,
-    Repository, RepositoryVersion, SBOMExport, SavedQuery, ScanLogRequest,
-    ScanProfile, ScanResult, ScanWorkflow, ScanWorkflowResult, SemgrepRule,
-    SystemConfig, VEXExport, VectorStore, VectorStoreQuery, VersionUpgrade,
-    Vulnerability
+    PackageFirewallPolicy, PackageLicense, PackageManager, PackageVersion,
+    Policy, PolicyTemplate, Project, ProvisioningResult, Query, QueryMalware,
+    QuerySimilarPackages, QueryVulnerability, Repository, RepositoryVersion,
+    SBOMExport, SavedQuery, ScanLogRequest, ScanProfile, ScanResult,
+    ScanWorkflow, ScanWorkflowResult, SecretRule, SemgrepRule, SystemConfig,
+    VEXExport, VectorStore, VectorStoreQuery, VersionUpgrade, Vulnerability
     Custom: CallGraphData, AgentTelemetry, Query, SupportedToolChainVersion
     """
 
+    AISastCustomerContext: _AISastCustomerContextFacade
     APIKey: _APIKeyFacade
+    AgentHookEvent: _AgentHookEventFacade
+    AgentHookPolicyDefinition: _AgentHookPolicyDefinitionFacade
+    AgentHookSettings: _AgentHookSettingsFacade
+    ArtifactSignature: _ArtifactSignatureFacade
     AsyncJob: _AsyncJobFacade
     AuditLog: _AuditLogFacade
     AuthenticationLog: _AuthenticationLogFacade
     AuthorizationPolicy: _AuthorizationPolicyFacade
     CodeOwners: _CodeOwnersFacade
     DependencyMetadata: _DependencyMetadataFacade
+    EndorIgnoreEntry: _EndorIgnoreEntryFacade
     EndorLicense: _EndorLicenseFacade
     Finding: _FindingFacade
     FindingLog: _FindingLogFacade
@@ -2558,12 +3018,14 @@ class Client:
     NotificationTarget: _NotificationTargetFacade
     PRCommentConfig: _PRCommentConfigFacade
     PackageFirewallLog: _PackageFirewallLogFacade
+    PackageFirewallPolicy: _PackageFirewallPolicyFacade
     PackageLicense: _PackageLicenseFacade
     PackageManager: _PackageManagerFacade
     PackageVersion: _PackageVersionFacade
     Policy: _PolicyFacade
     PolicyTemplate: _PolicyTemplateFacade
     Project: _ProjectFacade
+    ProvisioningResult: _ProvisioningResultFacade
     QueryMalware: _QueryMalwareFacade
     QuerySimilarPackages: _QuerySimilarPackagesFacade
     QueryVulnerability: _QueryVulnerabilityFacade
@@ -2576,6 +3038,7 @@ class Client:
     ScanResult: _ScanResultFacade
     ScanWorkflow: _ScanWorkflowFacade
     ScanWorkflowResult: _ScanWorkflowResultFacade
+    SecretRule: _SecretRuleFacade
     SemgrepRule: _SemgrepRuleFacade
     SystemConfig: _SystemConfigFacade
     VEXExport: _VEXExportFacade

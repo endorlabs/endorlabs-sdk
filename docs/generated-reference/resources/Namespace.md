@@ -56,7 +56,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.Namespace.create(name='example', namespace='tenant.ns')
+# Build CreateNamespacePayload with nested meta=/spec= dicts,
+# then:
+client.Namespace.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

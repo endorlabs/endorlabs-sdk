@@ -236,6 +236,141 @@
       "delete": "not-supported"
     }
   },
+  "PackageFirewallPolicy": {
+    "limitations_short": "Package Firewall policy for a namespace (create is upsert)",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
+  "AgentHookEvent": {
+    "limitations_short": "Agent Governance Policy Violations (agent-hook-events); live GET-by-UUID returns 501",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "not-supported",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    },
+    "sdk_ops": [
+      "list"
+    ]
+  },
+  "AgentHookPolicyDefinition": {
+    "limitations_short": "Agent Governance policy definitions",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
+  "AgentHookSettings": {
+    "limitations_short": "Agent Governance settings",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
+  "SecretRule": {
+    "limitations_short": "Secret detection rules",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
+  "EndorIgnoreEntry": {
+    "limitations_short": "Endor ignore entries",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
+  "ProvisioningResult": {
+    "limitations_short": "Provisioning results (sandbox_config nested)",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "ArtifactSignature": {
+    "limitations_short": "Artifact signature attestations",
+    "customer_ops": {
+      "list": "read-only",
+      "get": "read-only",
+      "create": "not-supported",
+      "update": "not-supported",
+      "delete": "not-supported"
+    }
+  },
+  "AISastCustomerContext": {
+    "limitations_short": "AI-SAST customer context",
+    "customer_ops": {
+      "list": "yes",
+      "get": "yes",
+      "create": "yes",
+      "update": "yes",
+      "delete": "yes"
+    },
+    "sdk_ops": [
+      "list",
+      "get",
+      "create",
+      "update",
+      "delete"
+    ]
+  },
   "PackageLicense": {
     "limitations_short": "Package license metadata",
     "customer_ops": {

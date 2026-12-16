@@ -333,6 +333,129 @@ def test_extract_project_profile_refs_nullable() -> None:
     assert refs["toolchain_profile_uuid"] is None
 
 
+def test_summarize_scan_profile_toolchain_presence() -> None:
+    from endorlabs.workflows.troubleshooting_scans.profile_config import (
+        summarize_provisioned_toolchains,
+        summarize_scan_profile,
+    )
+
+    empty = summarize_scan_profile(
+        {
+            "uuid": "bbbbbbbbbbbbbbbbbbbbbbbb",
+            "meta": {"name": "example-profile"},
+            "tenant_meta": {"namespace": "example-tenant"},
+            "spec": {
+                "automated_scan_parameters": {
+                    "additional_environment_variables": ["ENDOR_RUSH_ENABLED=true"],
+                },
+                "toolchain_profile": {},
+            },
+        }
+    )
+    assert empty["additional_environment_variables"] == ["ENDOR_RUSH_ENABLED=true"]
+    assert empty["toolchain_profile_empty"] is True
+    assert empty["checks"]["has_additional_environment_variables"] is True
+    assert empty["checks"]["has_toolchain_configuration"] is False
+    assert empty["checks"]["javascript_rush_version_set"] is False
+
+    pinned = summarize_scan_profile(
+        {
+            "uuid": "cccccccccccccccccccccccc",
+            "meta": {"name": "example-pinned"},
+            "tenant_meta": {"namespace": "example-tenant"},
+            "spec": {
+                "automated_scan_parameters": {},
+                "toolchain_profile": {
+                    "os": {
+                        "linux": {
+                            "arch": {
+                                "amd64": {
+                                    "javascript_tool_chain": {
+                                        "rush_version": {"name": {"value": "5.109.1"}},
+                                        "nodejs_version": {
+                                            "name": {"value": "22.23.4"}
+                                        },
+                                        "npm_packages": {
+                                            "@microsoft/rush": {
+                                                "name": {"value": "5.109.1"}
+                                            }
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            },
+        }
+    )
+    assert pinned["toolchain_profile_empty"] is False
+    assert pinned["javascript_tool_chain"]["rush_version"] == "5.109.1"
+    assert pinned["checks"]["javascript_rush_version_set"] is True
+    assert "@microsoft/rush" in pinned["javascript_tool_chain"]["npm_package_names"]
+
+    prov = summarize_provisioned_toolchains(
+        {
+            "spec": {
+                "provisioning_result": {
+                    "tool_chains": {
+                        "javascript_tool_chain": {
+                            "nodejs_version": {"name": "24.22.1"},
+                            "rush_version": None,
+                            "npm_packages": {"pnpm": {"name": "9.15.9"}},
+                        }
+                    }
+                }
+            }
+        }
+    )
+    assert prov["checks"]["javascript_toolchain_present"] is True
+    assert prov["checks"]["javascript_rush_version_set"] is False
+    assert prov["javascript_tool_chain"]["nodejs_version"] == "24.22.1"
+    assert "pnpm" in prov["javascript_tool_chain"]["npm_package_names"]
+
+
+def test_fetch_project_scan_profiles_calls_get() -> None:
+    from types import SimpleNamespace
+
+    from endorlabs.workflows.troubleshooting_scans.profile_config import (
+        fetch_project_scan_profiles,
+    )
+
+    class _FakeScanProfile:
+        def get(self, uuid: str, namespace: str = ""):
+            assert uuid == "dddddddddddddddddddddddd"
+            assert namespace == "example-tenant"
+            return {
+                "uuid": uuid,
+                "meta": {"name": "example-profile"},
+                "tenant_meta": {"namespace": namespace},
+                "spec": {
+                    "automated_scan_parameters": {
+                        "additional_environment_variables": ["FOO=bar"],
+                    },
+                    "toolchain_profile": {},
+                },
+            }
+
+    client = SimpleNamespace(ScanProfile=_FakeScanProfile())
+    warnings: list[str] = []
+    bundle = fetch_project_scan_profiles(
+        client,
+        {
+            "uuid": "aaaaaaaaaaaaaaaaaaaaaaaa",
+            "tenant_meta": {"namespace": "example-tenant"},
+            "spec": {"scan_profile_uuid": "dddddddddddddddddddddddd"},
+        },
+        warnings_out=warnings,
+    )
+    assert bundle["checks"]["scan_profile_fetched"] is True
+    assert bundle["checks"]["has_additional_environment_variables"] is True
+    assert bundle["checks"]["has_toolchain_configuration"] is False
+    assert bundle["scan_profiles"][0]["name"] == "example-profile"
+    assert warnings == []
+
+
 def test_scan_result_extended_summary_includes_discovered_manifests() -> None:
     raw = {
         "uuid": "sr1",

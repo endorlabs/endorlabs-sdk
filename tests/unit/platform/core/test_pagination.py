@@ -334,6 +334,30 @@ class TestCount:
         with pytest.raises(ServerError, match=r"list\.objects must be an array"):
             ops.count("tenant.ns")
 
+    def test_count_rejects_nonempty_objects_without_total(self) -> None:
+        """Non-empty objects without totals must not become a silent zero."""
+        from endorlabs.core.exceptions import ServerError
+
+        client = Mock()
+        client.get = Mock(
+            return_value=Mock(
+                json=Mock(
+                    return_value={"list": {"objects": [{"uuid": "a"}, {"uuid": "b"}]}}
+                )
+            )
+        )
+        ops = BaseResourceOperations(client, "test-resources", Mock)
+        with pytest.raises(ServerError, match="non-empty"):
+            ops.count("tenant.ns")
+
+    def test_count_empty_objects_without_total_is_zero(self) -> None:
+        client = Mock()
+        client.get = Mock(
+            return_value=Mock(json=Mock(return_value={"list": {"objects": []}}))
+        )
+        ops = BaseResourceOperations(client, "test-resources", Mock)
+        assert ops.count("tenant.ns") == 0
+
 
 class TestIterGroupPages:
     """Grouped pagination cursor guards."""

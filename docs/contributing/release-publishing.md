@@ -1,287 +1,205 @@
 # Release and PyPI publishing
 
-Maintainer guide for static `[project].version`, git tag release identity, OIDC trusted publishing, and release CI.
+Maintainer guide for static `[project].version`, OIDC trusted publishing, and the
+cut → merge → one-dispatch publish path.
 
-Configure **pending** Trusted Publishing on TestPyPI and PyPI before the first upload to each index.
+## Policy (what merge does and does not)
 
-## Version model (tag identity + TOML projection)
+| Event | Behavior |
+|-------|----------|
+| Ordinary merge to `main` | Runs [CI](../../.github/workflows/ci-pr-main.yml) only. **Does not** bump version, create a tag, or publish. |
+| Release cut PR merge | Lands the already-bumped static version, changelog section, lockfile, and ship artifacts on `main`. Still **does not** publish. |
+| Production publish | One manual `workflow_dispatch` of [release-tag-publish.yml](../../.github/workflows/release-tag-publish.yml) from `main` with `publish: true`, then approve the `pypi` environment. |
 
-Release identity follows the monorepo pattern: **`vX.Y.Z` git tags** and the workflow `version` input are authoritative. The committed **`[project].version`** field is the Endor-visible projection — endorctl’s uv plugin TOML-parses that field only; it does not run hatch-vcs, uv-dynamic-versioning, or `uv version` to compute a version. When `[project].version` is missing or dynamic, scans fall back to the git ref (e.g. `@main`).
+**Do not** auto-bump on merge to `main`. Keep version identity in a reviewed cut PR
+so Endor supply-chain scans and PyPI metadata stay aligned with a human-owned
+semver decision.
+
+```mermaid
+flowchart LR
+  cutPR["Cut PR: version + changelog + artifacts"] --> merge[Merge to main]
+  merge --> dispatch["workflow_dispatch release-tag-publish publish=true"]
+  dispatch --> gate[release-build-gate]
+  gate --> approve[pypi env approval]
+  approve --> pub["OIDC PyPI + GitHub Release"]
+```
+
+## Version model
+
+Release identity is the workflow `version` input and the matching git tag
+`vX.Y.Z` created by the GitHub Release job. Committed **`[project].version`** is
+the Endor-visible projection (endorctl’s uv plugin TOML-parses that field only).
 
 | Layer | Source of truth |
 |-------|-----------------|
-| Release cut | Git tag `vX.Y.Z` + workflow `version: X.Y.Z` |
-| Endor supply-chain / platform scans | Committed `[project].version` in `pyproject.toml` |
-| Wheel / PyPI metadata | Same static version at build time (must match workflow input) |
-| Runtime `endorlabs.__version__` | `importlib.metadata.version("endorlabs")` from installed package metadata |
+| Cut on `main` | `[project].version` + `## X.Y.Z` in changelog |
+| Publish | `workflow_dispatch` `version: X.Y.Z` must equal TOML |
+| Wheel / PyPI metadata | Same static version at build time |
+| Runtime `endorlabs.__version__` | `importlib.metadata.version("endorlabs")` |
 
-**Between releases on `main`:** leave `[project].version` at the **last shipped** `X.Y.Z`. The next release PR bumps TOML + [`docs/changelog.md`](../changelog.md) together. Do not use day-to-day `uv version --bump` as the product workflow; use it only inside a release PR if you prefer the CLI over editing TOML by hand.
+**Between releases on `main`:** leave `[project].version` at the **last shipped**
+`X.Y.Z`. Day-to-day PRs append under **Unreleased** only.
 
-Do **not** introduce `uv-dynamic-versioning` or restore hatch-vcs — both leave version out of TOML and break Endor scan identity.
+Do **not** introduce `uv-dynamic-versioning` or hatch-vcs — both leave version out
+of TOML and break Endor scan identity.
 
-## PEP 440 and PyPI rules (summary)
+| Rule | Practice |
+|------|----------|
+| Public releases | `X.Y.Z` only on PyPI |
+| Pre-releases | Optional `X.Y.ZrcN` for tooling rehearsal; not the routine path |
+| Immutable versions | Never rewrite a published PyPI version; yank + patch if needed |
 
-| Rule | Practice for this package |
-|------|---------------------------|
-| Public release versions | `X.Y.Z` only on PyPI (e.g. `0.6.0`) — tag `v0.6.0` at the release commit |
-| Pre-releases | `X.Y.Za1`, `X.Y.Zb1`, `X.Y.Zrc1` if needed; tag `v0.2.0rc1` |
-| **Between releases** | Committed `[project].version` stays at last shipped `X.Y.Z` until the release PR |
-| TestPyPI | Same version strings; upload there first, smoke-install, then PyPI |
+## Golden path (one dispatch after merge)
 
-PyPI versions are immutable. Release CI asserts `[project].version` equals the workflow `version` input before `uv build`.
+1. **Land feature work** under **Unreleased** (version stays at last shipped).
+2. **Open the cut PR** (or fold the cut into the shipping feature PR):
+   - Promote **Unreleased** → **`## X.Y.Z`**; leave empty Unreleased headers.
+   - Set `[project].version = "X.Y.Z"` and refresh `uv.lock` as needed.
+   - Run `uv run python devtools/codegen/sync_agent_knowledge.py` so
+     `MANIFEST.json` `sdk_version` matches.
+   - Confirm OpenAPI / ship artifacts are current
+     (`verify_ship_artifacts.py --fetch-spec --verify-changelog X.Y.Z`).
+3. **Review + merge** the cut to `main`. PR CI must be green.
+4. **Confirm** `main` tip is the intended release commit and `X.Y.Z` is not on PyPI:
+   ```bash
+   uv run python devtools/ship/check_release_ready.py --expect X.Y.Z --require-unpublished
+   ```
+5. **Actions → Release Tag Publish** → `workflow_dispatch`:
+   - `version`: `X.Y.Z`
+   - `ref`: `main`
+   - `publish`: `true`
+6. Confirm the build job checked out the intended merge SHA, then **approve** the
+   pending **`pypi`** environment deployment.
+7. Confirm PyPI install, GitHub Release notes/assets, and tag `vX.Y.Z`.
 
-## Package metadata checklist (PEP-anchored)
+No second cut PR, required dry-run dispatch, TestPyPI upload, or pre-created tag.
 
-| Requirement | Status in `pyproject.toml` |
-|-------------|---------------------------|
-| `[build-system]` pinned backend (PEP 518/517) | `hatchling==1.32.4` |
-| `[project]` name, description, readme, requires-python, authors (PEP 621) | Present |
-| `[project].version` static PEP 440 string | Present (committed) |
-| Dependencies as PEP 508 strings | Present (compatible ranges for runtime deps; CI exercises lowest-direct and highest resolutions) |
-| License SPDX + `license-files` (PEP 639, metadata 2.4) | `license = "MIT"`, `license-files = ["LICENSE"]` |
-| `[project.urls]` Homepage, Repository, Documentation, Changelog, Issues | Present |
+### Cut ↔ publish convergence
 
-## Git tag policy
+| State | Source of truth | Failure if lagging |
+|-------|-----------------|--------------------|
+| Cut | TOML + `## X.Y.Z`; Unreleased empty of bullets | Publish gate fails |
+| Sync | Live OpenAPI matches committed provenance | `release-build-gate` fails |
+| Publish | PyPI + GitHub Release | Consumers still see previous version |
 
-### Production (PyPI)
+Treat cut merge and the first `publish: true` dispatch as one operation. If
+upstream OpenAPI moves after the cut lands, refresh model-sync **before**
+dispatch — do not re-cut the version unless PyPI already has it.
 
-```text
-vMAJOR.MINOR.PATCH     →  version MAJOR.MINOR.PATCH   (e.g. v0.6.0 → 0.6.0)
-vMAJOR.MINOR.PATCHrcN  →  version MAJOR.MINOR.PATCHrcN (publish skipped by default)
-```
-
-### Legacy dev anchors (obsolete)
-
-Historical `vX.Y.Z.dev0` tags existed for hatch-vcs. They are **no longer used** for version computation. Optional: delete remote `.dev0` tags during housekeeping; `check_project_version.py` warns if any remain locally.
-
-## Trusted Publishing setup (OIDC — no API tokens)
-
-Configure **pending** publishers before the first upload to each index.
-
-### TestPyPI (test.pypi.org)
-
-1. Sign in → **Account settings** → **Publishing** → **Add a new pending publisher**
-2. **PyPI project name:** `endorlabs`
-3. **GitHub owner:** `endorlabs`
-4. **Repository name:** `endorlabs-sdk`
-5. **Workflow name:** `release-testpypi.yml`
-6. **Environment name:** `testpypi`
-
-### PyPI (pypi.org — production)
-
-1. Same steps on pypi.org → **Publishing**
-2. Register a pending publisher (project `endorlabs`, environment `pypi`):
-   - **Workflow name:** `release-tag-publish.yml` — **required**; all production uploads use this workflow today
-3. **Environment name:** `pypi`
-
-`release-pypi.yml` is **not** registered on PyPI for this repo. Runs with `publish: true`
-fail OIDC with `invalid-publisher` unless a separate pending publisher is added for that
-workflow file. Use `release-pypi.yml` only for **dry-run** builds (`publish: false`) unless
-infra registers it.
-
-### GitHub Environments (Settings → Environments)
-
-| Environment | Used by | Recommended protection |
-|-------------|---------|------------------------|
-| `testpypi` | `release-testpypi.yml` | Optional reviewers |
-| `pypi` | `release-tag-publish.yml` (publish job); `release-pypi.yml` only if a second publisher is registered | Required reviewers |
-
-The `pypi` environment uses **deployment branch policy: protected branches only**. Deployments
-from **tag refs are rejected** even when `PYPI_TAG_PUBLISH_ENABLED=true`. Production publish
-must run from a **protected branch** ref (typically `main` via `workflow_dispatch`), then a
-reviewer approves the pending deployment.
-
-No `PYPI_API_TOKEN` or `TEST_PYPI_API_TOKEN` secrets are used. OIDC + PEP 740 attestations
-are handled by `pypa/gh-action-pypi-publish` pinned to a release commit SHA (attestations on by default).
-
-Pin the action to the **git commit SHA** for a release (e.g. `@dc37677b… # v1.14.2`), not `@release/v1` (moving branch; Endor “Block Misconfigured GHAs”) and not a **tag object SHA** (PyPA publishes `ghcr.io` images keyed by commit SHA only — tag object SHAs cause `manifest unknown`). Use **≥ v1.14.2** when hatchling emits Metadata-Version 2.5.
-
-## Local verification (before any upload)
+## Local preflight
 
 ```bash
-# From repo root
 uv sync --dev
-
-# Should print the committed [project].version
-uv version --short
-uv run python devtools/ship/check_project_version.py
-
-# Release simulation (version must already be committed on the branch you build)
-uv run python devtools/ship/check_project_version.py --expect 0.6.0
-uv run python devtools/ship/verify_ship_artifacts.py --fetch-spec --verify-changelog 0.6.0
+uv run python devtools/ship/check_project_version.py --expect X.Y.Z
+uv run python devtools/ship/verify_ship_artifacts.py --fetch-spec --verify-changelog X.Y.Z
 uv run python devtools/codegen/sync_agent_knowledge.py --verify
+uv run python devtools/ship/check_release_ready.py --expect X.Y.Z --require-unpublished
+```
+
+Optional local wheel check (not required when CI is green):
+
+```bash
 uv build
 uv run twine check dist/*
-uv run python devtools/ship/verify_wheel_contents.py --expect-version 0.6.0
+uv run python devtools/ship/verify_wheel_contents.py --expect-version X.Y.Z
 ```
 
 ## CI workflows
 
-### TestPyPI — `.github/workflows/release-testpypi.yml`
+### Production — `.github/workflows/release-tag-publish.yml`
 
-- **Trigger:** `workflow_dispatch` with inputs `version` (required) and `ref` (default `main`)
-- **Build job:** composite `release-build-gate` (ruff, pyright, unit tests, `verify_ship_artifacts`, static version assert, `uv build`, `twine check`, wheel smoke)
-- **Publish job:** `environment: testpypi`, OIDC publish to TestPyPI, then `smoke_test_published_install.py`
-- **Use for:** staging uploads and smoke installs before production
+- **Trigger:** `workflow_dispatch` (canonical) or push tag `v*` (build path only under current env policy).
+- **Classify:** final `X.Y.Z` builds; pre-releases skip build/publish.
+- **Build:** composite [release-build-gate](../../.github/actions/release-build-gate/action.yml) (ruff, pyright, unit tests, ship verify, changelog section, `uv build`, twine, wheel contents).
+- **Publish:** when `publish: true` — `environment: pypi` (required reviewers; **protected branches only**), OIDC upload, then GitHub Release with notes from `extract_release_notes.py`.
+- **Canonical cut:** `ref: main`, `publish: true`, approve `pypi`.
 
-### PyPI (dry-run) — `.github/workflows/release-pypi.yml`
+Tag-ref deployments are rejected by the `pypi` environment even when
+`PYPI_TAG_PUBLISH_ENABLED=true`. Do not rely on tag-push publish.
 
-- **Trigger:** `workflow_dispatch` with inputs `version`, `ref` (default `main`), and `publish` (default **`false`**)
-- **`ref` allowlist:** `main`, a version tag/name (`vX.Y.Z` / `X.Y.Z` with optional pre/post/dev segments), or a full 40-char lowercase commit SHA — validated before checkout
-- **Build job:** same composite gate as TestPyPI
-- **Publish job:** runs only when `publish: true`; `environment: pypi`, OIDC publish to PyPI
-- **Supported use today:** `publish: false` — build, gate, and upload artifacts only (no OIDC)
-- **Production:** not used for successful PyPI uploads in this repo; OIDC is registered only for `release-tag-publish.yml`
+### Optional diagnostic — same workflow, `publish: false`
 
-### Production PyPI — `.github/workflows/release-tag-publish.yml`
+Build-only rehearsal of the production gate (artifacts uploaded; no PyPI). Use
+when debugging release tooling — **not** a required step before production.
 
-- **Trigger:** push tag matching `v*`, or `workflow_dispatch` with `version`, `ref`, and `publish` (default **`false`**)
-- **Classify:** final releases match `vX.Y.Z` exactly; pre-releases skip build
-- **Build job (final only):** composite release build gate; artifacts uploaded (no GitHub Release until publish succeeds)
-- **Publish job:** when `publish: true` (dispatch input) or repository variable `PYPI_TAG_PUBLISH_ENABLED=true` on tag push — subject to `pypi` environment branch policy (see above)
-- **GitHub Release:** after successful PyPI publish (not before)
-- **Canonical production cut:** `workflow_dispatch` with `ref: main`, `version: X.Y.Z`, `publish: true`, then approve the `pypi` environment deployment
+### Out of the routine path
 
-```mermaid
-flowchart TD
-  releasePR["Release PR: changelog + version = X.Y.Z"] --> merge[Merge to main]
-  merge --> dispatch["workflow_dispatch release-tag-publish.yml"]
-  dispatch --> gate[release-build-gate]
-  gate --> assert["Assert TOML version == inputs.version"]
-  assert --> build["uv build"]
-  build --> approve{pypi env approval}
-  approve --> pubP["OIDC PyPI + GitHub Release"]
-  dispatchTest["workflow_dispatch release-testpypi.yml"] --> testGate[release-build-gate]
-  testGate --> pubT["OIDC TestPyPI + smoke install"]
-  dispatchDry["workflow_dispatch release-pypi.yml publish=false"] --> dryGate[release-build-gate]
-  dryGate --> dryArtifacts[artifacts only]
-```
+| Workflow | Status |
+|----------|--------|
+| `release-testpypi.yml` | Legacy staging. Recent runs can upload then fail the smoke job (missing checkout before `setup-python-uv`). Not required before production. Fix or retire separately if index-level RC validation is still needed. |
+| `release-pypi.yml` | Legacy dry-run. **Not** registered as a PyPI trusted publisher. Prefer `release-tag-publish.yml` with `publish: false`. |
 
-## Dry-run workflows (no PyPI upload)
+### Model-sync bot — `.github/workflows/model-sync-dispatch.yml`
 
-Validate the full gate without publishing:
+Opens `chore(model-sync-…)` PRs when live OpenAPI drifts. Triggers: cron every 6h,
+`workflow_dispatch`, and optional `repository_dispatch` (`platform-openapi-published`).
+Does **not** bump SDK semver. Merge sync PRs before publish if upstream verify fails.
 
-1. **Release Tag Publish** — `workflow_dispatch`, `version: X.Y.Z`, `ref: main`, `publish: false` (preferred dry-run; same workflow as production)
-2. **Release PyPI Publish** — `workflow_dispatch`, `version: X.Y.Z`, `publish: false` (alternate dry-run only)
+## Trusted Publishing (one-time setup)
 
-Tag pushes run **build-only** by default until `PYPI_TAG_PUBLISH_ENABLED=true`. Even with that
-variable set, **tag-push publish still fails** under the current `pypi` environment protected-branch
-policy — use `workflow_dispatch` from `main` instead.
+Configure **pending** publishers before the first upload to each index (OIDC; no
+API tokens). Pin `pypa/gh-action-pypi-publish` to a **release commit SHA**
+(≥ v1.14.2), not a moving branch tag.
 
-## Rollback and TestPyPI hygiene
-
-| Action | When |
-|--------|------|
-| **Yank** on TestPyPI | Trial uploads are expendable; yank before re-uploading the same version |
-| **Yank + patch** on production PyPI | Bad release shipped **and** the installable artifact is dirty (wheel or default install path) — yank `X.Y.Z`, publish `X.Y.(Z+1)` from a fix commit |
-| **Supersede without yank** | Prefer a clean `X.Y.(Z+1)` when older artifacts are superseded; yank is optional if installable paths were already clean |
-| **Do not** rewrite published prod versions | PyPI versions are immutable; yank only |
-
-**Artifact surfaces:** hatchling wheels and sdists both ship package content only (`[tool.hatch.build.targets.wheel] packages = ["src/endorlabs"]`; `[tool.hatch.build.targets.sdist] only-packages = true`). Neither includes `tests/`, `devtools/`, or authoring `agent-knowledge/`.
-
-## TestPyPI smoke install
-
-After a TestPyPI publish via **Release TestPyPI Publish**:
-
-```bash
-uv run python devtools/ship/smoke_test_published_install.py --version <version>
-```
-
-Or install manually from the TestPyPI project page for `endorlabs`.
-
-## Production release
-
-**Golden path (recommended):**
-
-1. Merge feature work to `main` (Unreleased changelog bullets; `[project].version` stays at last shipped).
-2. Open **release cut PR**: rename Unreleased → `## X.Y.Z`, set `[project].version = "X.Y.Z"`, add OpenAPI watermark line in **Changed**.
-3. `uv run python devtools/ship/check_release_ready.py --expect X.Y.Z --require-unpublished`
-4. **Actions → Release TestPyPI Publish** with `version: X.Y.Z` (or `X.Y.Zrc1` for a candidate) → smoke install.
-5. Merge cut PR to `main`.
-6. **Actions → Release Tag Publish** → `workflow_dispatch`: `version: X.Y.Z`, `ref: main`, `publish: true`.
-7. Approve the **`pypi`** environment deployment.
-8. Confirm PyPI, GitHub Release (notes from `docs/changelog.md` via `extract_release_notes.py`), and optional tag `vX.Y.Z`.
-
-Pre-release candidates (`X.Y.Zrc1`, `X.Y.Zb1`) use **Release TestPyPI Publish** only — add a matching `## X.Y.Zrc1` changelog section and TOML version in a short-lived branch or the cut PR; do not publish RC builds to production PyPI.
-
-## Automated model-sync PRs
-
-When live OpenAPI drifts from committed provenance, [`.github/workflows/model-sync-dispatch.yml`](../../.github/workflows/model-sync-dispatch.yml) opens a **`chore(model-sync-…)`** PR to `main`:
-
-- **Trigger:** `repository_dispatch` (`platform-openapi-published`), cron every 6h, or `workflow_dispatch`.
-- **Scope:** generated ship surface only — no SDK semver bump.
-- **Review:** check `resource_count` / new kinds for facade overlay follow-up.
-
-Platform monorepo dispatch example (after prod API spec is live):
-
-```yaml
-- uses: peter-evans/repository-dispatch@v3
-  with:
-    repository: endorlabs/endorlabs-sdk
-    event-type: platform-openapi-published
-    client-payload: '{"endorctl_version":"1.7.1133","spec_sha256":"<sha>"}'
-```
-
-## Production release (checklist detail)
-
-1. Ensure PyPI pending publisher is registered for **`release-tag-publish.yml`** / environment **`pypi`**
-2. **Release PR on `main`:** promote [`docs/changelog.md`](../changelog.md) **Unreleased** → **`## X.Y.Z`** and set **`[project].version = "X.Y.Z"`** in `pyproject.toml` (see [Changelog at release cut](#changelog-at-release-cut) below).
-3. **Same PR must be publish-ready:** upstream OpenAPI/model-sync verify green (`uv run python devtools/ship/check_release_ready.py --expect X.Y.Z`). Do not merge a cut that only bumps the version while ship artifacts are stale — release CI will fail the same check.
-4. **Actions → Release Tag Publish** → `workflow_dispatch` (ideally the same day as the cut merge):
-   - `version`: `X.Y.Z`
-   - `ref`: `main`
-   - `publish`: `true`
-5. **Approve** the pending **`pypi`** environment deployment (required reviewers)
-6. Confirm the PyPI project page for `endorlabs` and GitHub Release assets
-7. **Optional:** push annotated tag `vX.Y.Z` at the release commit for consumers (`git tag -a vX.Y.Z -m "Release X.Y.Z" && git push origin vX.Y.Z`). Tag push alone does **not** publish under current environment rules
-
-Do **not** use **Release PyPI Publish** (`release-pypi.yml`) with `publish: true` for production unless a matching PyPI pending publisher is registered for that workflow.
-
-## Cut ↔ publish ↔ sync convergence
-
-Three states must agree before production upload. They historically drifted when a cut
-merged and publish was deferred:
-
-| State | Source of truth | Failure mode if lagging |
-|-------|-----------------|-------------------------|
-| Cut | `[project].version` + `## X.Y.Z` in changelog; **Unreleased** empty of bullets | Publish gate / `check_release_ready` fails |
-| Sync | model-sync watermark matches live OpenAPI (`--verify-upstream-only`) | `release-build-gate` / PR lint fail after upstream moves |
-| Publish | PyPI + GitHub Release (tag optional) | Consumers still see previous version; TOML claims a version that is not installable |
-
-**Rule:** treat cut merge and first TestPyPI/`release-tag-publish` attempt as one
-operation. If upstream moves after the cut lands, refresh model-sync (or merge a
-sync PR) **before** dispatching publish — do not re-cut the version number unless
-PyPI already has that version.
-
-Local preflight (also runs inside `release-build-gate`):
-
-```bash
-uv run python devtools/ship/check_release_ready.py --expect X.Y.Z --require-unpublished
-```
+| Index | Workflow | Environment |
+|-------|----------|-------------|
+| pypi.org (production) | `release-tag-publish.yml` | `pypi` (required reviewers; protected branches only) |
+| test.pypi.org (optional) | `release-testpypi.yml` | `testpypi` |
 
 ## Changelog at release cut
 
-Before publishing `X.Y.Z`:
+1. Collapse model-sync-only work into one **Changed** footnote or omit.
+2. Rename **Unreleased** → **`## X.Y.Z`**; leave fresh empty Unreleased headers.
+3. Set `[project].version = "X.Y.Z"` in the same PR.
+4. Run `sync_agent_knowledge.py` so `MANIFEST.json` matches.
+5. Grep removed CLI/API names; durable docs describe **current** behavior only.
 
-1. Open [`docs/changelog.md`](../changelog.md) **Unreleased** — collapse model-sync-only work into one **Changed** footnote or omit.
-2. Rename **Unreleased** → **`## X.Y.Z`**; leave fresh empty **Unreleased** subsection headers.
-3. Set **`[project].version = "X.Y.Z"`** in `pyproject.toml` (same PR as the changelog cut).
-4. Run **`uv run python devtools/codegen/sync_agent_knowledge.py`** so `MANIFEST.json` `sdk_version` matches the TOML bump (pre-commit **`agent-knowledge-verify`** enforces drift).
-5. Grep removed CLI/API names; durable docs describe **current** behavior only (upgraders read the changelog).
-6. Merge to **`main`** before running the release workflow (`ref: main`).
+Intake while merging PRs: [`.github/pull_request_template.md`](../../.github/pull_request_template.md)
+and rule `endor-changelog`. Do not auto-generate the changelog from `git log`.
 
-After merge, **`release-build-gate`** runs `verify_wheel_contents.py` (estate import chain, MANIFEST path parity, installed smoke) in addition to `smoke_test_wheel.py`.
+## Rollback
 
-**CI note:** `.github/workflows/ci-pr-main.yml` ignores `docs/**`. A changelog-only PR does not run
-**Branch Protection CI Gate** unless you also change a non-ignored path (for example bumping
-`[project].version` in `pyproject.toml`).
+| Action | When |
+|--------|------|
+| **Yank + patch** on production PyPI | Bad installable artifact shipped — yank `X.Y.Z`, publish `X.Y.(Z+1)` |
+| **Supersede without yank** | Prefer clean `X.Y.(Z+1)` when older artifacts are already superseded |
+| **Do not** rewrite published prod versions | PyPI versions are immutable |
 
-Intake while merging PRs: [`.github/pull_request_template.md`](../../.github/pull_request_template.md) and [`endor-changelog`](../../agent-knowledge/rules/endor-changelog.md). Do not auto-generate the changelog from `git log`.
+Wheels and sdists ship package content only (`packages = ["src/endorlabs"]`;
+`only-packages = true`). Neither includes `tests/`, `devtools/`, or authoring
+`agent-knowledge/`.
+
+## Relation to platform (endorlabs/monorepo)
+
+Platform staging/prod is tag-driven artifact build + Argo `targetRevision` bumps
+with a human promotion gate. SDK should **borrow** explicit version selection,
+artifact provenance, and a human publish gate — and **keep independent**:
+
+- PEP 440 / PyPI OIDC release identity (not platform `v1.7.xxxx` cadence)
+- Live public OpenAPI polling for model-sync (no monorepo `platform-openapi-published`
+  sender is wired today; cron remains the working path)
+- Registry overlay, facades, and agent-knowledge after regen
+
+Do not copy platform GitOps, soak windows, or Argo promotion into this repo.
+
+## Recommended follow-ups (not this release)
+
+Documented for a later workflow cleanup; do not block the current cut:
+
+1. Bind production build + GitHub Release tag to the same immutable merge SHA and
+   prefer `main`-only dispatch.
+2. Set `PYPI_TAG_PUBLISH_ENABLED=false` (or remove tag-triggered publish intent)
+   while `pypi` stays protected-branches-only.
+3. Fix TestPyPI smoke checkout **or** retire `release-testpypi.yml` if unused.
+4. Remove or archive `release-pypi.yml` after confirming no callers rely on it.
+5. Optionally wire monorepo `repository_dispatch` for OpenAPI publish latency;
+   polling already covers correctness.
 
 ## Related files
 
-- Version config: `pyproject.toml` → `[project].version` (static)
-- Build backend: `pyproject.toml` → `[tool.hatch.build.targets.*]`
-- Release CI: `.github/workflows/release-tag-publish.yml` (production), `.github/workflows/release-testpypi.yml` (staging), `.github/workflows/release-pypi.yml` (dry-run builds only unless a second PyPI publisher is registered)
-- Local helpers: `devtools/ship/check_project_version.py`, `devtools/ship/verify_wheel_contents.py`, `devtools/ship/smoke_test_wheel.py`, `devtools/ship/smoke_test_published_install.py`
-- Release gate: `.github/actions/release-build-gate/action.yml`
+- Version: `pyproject.toml` → `[project].version`
+- Production CI: `.github/workflows/release-tag-publish.yml`
+- Shared gate: `.github/actions/release-build-gate/action.yml`
+- Helpers: `devtools/ship/check_project_version.py`, `check_release_ready.py`,
+  `verify_ship_artifacts.py`, `verify_wheel_contents.py`,
+  `smoke_test_published_install.py`, `extract_release_notes.py`

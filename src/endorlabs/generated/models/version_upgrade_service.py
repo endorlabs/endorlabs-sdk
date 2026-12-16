@@ -4661,6 +4661,9 @@ class V1ValidationVerdict(StrEnum):
     hardening only or harm that reaches only the actor who triggers it.
      - VALIDATION_VERDICT_DUPLICATE: Validation found the same root flaw as another finding and folded this
     finding into that one.
+     - VALIDATION_VERDICT_DROPPED: Validation confirmed the finding, but a policy cut, such as the minimum
+    priority, keeps it unpublished. This verdict does not refute other
+    findings.
     """
 
     VALIDATION_VERDICT_UNSPECIFIED = 'VALIDATION_VERDICT_UNSPECIFIED'
@@ -4669,6 +4672,7 @@ class V1ValidationVerdict(StrEnum):
     VALIDATION_VERDICT_UNKNOWN = 'VALIDATION_VERDICT_UNKNOWN'
     VALIDATION_VERDICT_WEAK = 'VALIDATION_VERDICT_WEAK'
     VALIDATION_VERDICT_DUPLICATE = 'VALIDATION_VERDICT_DUPLICATE'
+    VALIDATION_VERDICT_DROPPED = 'VALIDATION_VERDICT_DROPPED'
 
 
 class V1Version(BaseModel):
@@ -7272,6 +7276,11 @@ class AIResultSAST(BaseModel):
     )
     """
     Classification of the finding type.
+    """
+    confidence: float | None = None
+    """
+    How confident a second check after the scanner's verdict is that the
+    finding is real, from 0 to 1. Unset when no check judged the finding.
     """
     context: V1AISASTContext | None = None
     """

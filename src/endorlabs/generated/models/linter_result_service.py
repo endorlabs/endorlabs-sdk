@@ -1339,6 +1339,9 @@ class V1ValidationVerdict(StrEnum):
     hardening only or harm that reaches only the actor who triggers it.
      - VALIDATION_VERDICT_DUPLICATE: Validation found the same root flaw as another finding and folded this
     finding into that one.
+     - VALIDATION_VERDICT_DROPPED: Validation confirmed the finding, but a policy cut, such as the minimum
+    priority, keeps it unpublished. This verdict does not refute other
+    findings.
     """
 
     VALIDATION_VERDICT_UNSPECIFIED = 'VALIDATION_VERDICT_UNSPECIFIED'
@@ -1347,6 +1350,7 @@ class V1ValidationVerdict(StrEnum):
     VALIDATION_VERDICT_UNKNOWN = 'VALIDATION_VERDICT_UNKNOWN'
     VALIDATION_VERDICT_WEAK = 'VALIDATION_VERDICT_WEAK'
     VALIDATION_VERDICT_DUPLICATE = 'VALIDATION_VERDICT_DUPLICATE'
+    VALIDATION_VERDICT_DROPPED = 'VALIDATION_VERDICT_DROPPED'
 
 
 class DataflowItem(BaseModel):
@@ -2102,6 +2106,11 @@ class AIResultSAST(BaseModel):
     """
     Classification of the finding type.
     """
+    confidence: float | None = None
+    """
+    How confident a second check after the scanner's verdict is that the
+    finding is real, from 0 to 1. Unset when no check judged the finding.
+    """
     context: V1AISASTContext | None = None
     """
     Hashed code regions this finding depends on, captured at scan time so a
@@ -2478,6 +2487,14 @@ class V1LinterResultSpec(BaseModel):
     origin: SpecLinterResultOrigin
     """
     The origin of the result.
+    """
+    package_version_uuid: str | None = None
+    """
+    The UUID of the first-party package version whose source folder holds the file of
+    this result. The scan sets it on cryptography inventory results of a repository
+    scan, so an export can select the results of some package versions. Empty when no
+    package version owns the file. A package scan result does not set it: its parent
+    is already the package version.
     """
     project_uuid: str
     """

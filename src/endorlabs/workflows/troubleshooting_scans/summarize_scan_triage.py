@@ -528,6 +528,98 @@ def _project_name_from_search(search_artifact: dict[str, Any] | None) -> str:
     return nested_str(projects[0], "meta", "name")
 
 
+def _scan_profile_toolchain_markdown(
+    *, results_artifact: dict[str, Any], latest: dict[str, Any]
+) -> list[str]:
+    """Cite fetched ScanProfile + provisioned toolchain presence/configuration."""
+    profiles = _dict_list(results_artifact, "scan_profiles")
+    checks = as_dict(results_artifact.get("scan_profile_checks"))
+    checklist = results_artifact.get("scan_profile_agent_checklist")
+    prov = as_dict(latest.get("provisioned_toolchains"))
+    prov_js = as_dict(prov.get("javascript_tool_chain"))
+    lines: list[str] = [
+        "## Scan profile / toolchain config (required)",
+        "",
+        "Always cite the fetched ScanProfile and provisioned toolchains before blaming"
+        " CI-only env or missing enable flags.",
+        "",
+        f"- scan_profile_uuid_set: `{checks.get('scan_profile_uuid_set')}`",
+        f"- scan_profile_fetched: `{checks.get('scan_profile_fetched')}`",
+        (
+            "- has_additional_environment_variables: "
+            f"`{checks.get('has_additional_environment_variables')}`"
+        ),
+        (
+            "- has_toolchain_configuration: "
+            f"`{checks.get('has_toolchain_configuration')}`"
+        ),
+        (
+            "- javascript_toolchain_present (profile): "
+            f"`{checks.get('javascript_toolchain_present')}`"
+        ),
+        (
+            "- javascript_rush_version_set (profile): "
+            f"`{checks.get('javascript_rush_version_set')}`"
+        ),
+    ]
+    if profiles:
+        primary = profiles[0]
+        add_env_raw = primary.get("additional_environment_variables")
+        add_env: list[str] = (
+            [str(x) for x in cast("list[Any]", add_env_raw)]
+            if isinstance(add_env_raw, list)
+            else []
+        )
+        js = as_dict(primary.get("javascript_tool_chain"))
+        lines.extend(
+            [
+                f"- profile_name: `{primary.get('name')}`",
+                f"- profile_uuid: `{primary.get('uuid')}`",
+                (
+                    "- toolchain_profile_empty: "
+                    f"`{primary.get('toolchain_profile_empty')}`"
+                ),
+                f"- additional_environment_variables: `{add_env}`",
+                (
+                    "- profile javascript: "
+                    f"nodejs=`{js.get('nodejs_version')}` "
+                    f"pnpm=`{js.get('pnpm_version')}` "
+                    f"yarn=`{js.get('yarn_version')}` "
+                    f"rush=`{js.get('rush_version')}` "
+                    f"npm_packages=`{js.get('npm_package_names')}`"
+                ),
+            ]
+        )
+    else:
+        lines.append(
+            "- fetched ScanProfile: none "
+            "(Project.scan_profile_uuid unset or get failed)"
+        )
+    prov_checks = as_dict(prov.get("checks"))
+    lines.extend(
+        [
+            "",
+            "### Provisioned on this ScanResult",
+            "",
+            "- provisioning_result_present: "
+            f"`{prov_checks.get('provisioning_result_present')}`",
+            f"- tool_chains_source: `{prov.get('tool_chains_source')}`",
+            (
+                "- provisioned javascript: "
+                f"nodejs=`{prov_js.get('nodejs_version')}` "
+                f"pnpm=`{prov_js.get('pnpm_version')}` "
+                f"yarn=`{prov_js.get('yarn_version')}` "
+                f"rush=`{prov_js.get('rush_version')}` "
+                f"npm_packages=`{prov_js.get('npm_package_names')}`"
+            ),
+        ]
+    )
+    if isinstance(checklist, list) and checklist:
+        lines.extend(["", "### Agent checklist", ""])
+        lines.extend(f"- {item!s}" for item in cast("list[Any]", checklist))
+    return lines
+
+
 def _scan_mode_markdown_lines(latest: dict[str, Any]) -> list[str]:
     mode_raw = latest.get("scan_mode")
     mode_dict: dict[str, Any] = (
@@ -678,6 +770,10 @@ def _build_markdown(
             f"- scan_failures: `{dict_str(latest, 'scan_failures')}`",
             f"- endorctl_version: `{dict_str(latest, 'endorctl_version')}`",
             *_scan_mode_markdown_lines(latest),
+            "",
+            *_scan_profile_toolchain_markdown(
+                results_artifact=results_artifact, latest=latest
+            ),
             "",
             "## Discovered manifests (embedded logs)",
             "",

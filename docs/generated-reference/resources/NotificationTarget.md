@@ -61,7 +61,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.NotificationTarget.create(action="...", namespace='tenant.ns')
+# Build CreateNotificationTargetPayload with nested meta=/spec= dicts,
+# then:
+client.NotificationTarget.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

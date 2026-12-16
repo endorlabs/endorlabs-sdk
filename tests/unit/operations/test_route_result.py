@@ -43,6 +43,21 @@ def test_route_result_exactly_one_unique_value() -> None:
     assert result.exactly_one() is row
 
 
+def test_route_result_exactly_one_accepts_value_with_matching_values() -> None:
+    """Package-match stitches set value= and values=[same]; treat as singleton."""
+    row = _Row("only")
+    result = RouteResult(edge_used="test.edge", value=row, values=[row])
+    assert result.exactly_one() is row
+
+
+def test_route_result_exactly_one_rejects_value_with_extra_values() -> None:
+    row = _Row("a")
+    other = _Row("b")
+    result = RouteResult(edge_used="test.edge", value=row, values=[row, other])
+    with pytest.raises(AmbiguousError, match="additional distinct"):
+        result.exactly_one()
+
+
 def test_route_result_exactly_one_rejects_multiple() -> None:
     rows = [_Row("a"), _Row("b")]
     result = RouteResult(edge_used="test.edge", values=rows)
@@ -52,6 +67,21 @@ def test_route_result_exactly_one_rejects_multiple() -> None:
 
 def test_route_result_exactly_one_rejects_truncated() -> None:
     result = RouteResult(edge_used="test.edge", values=[_Row("a")], truncated=True)
+    with pytest.raises(RouteNotApplicableError, match="truncated"):
+        result.exactly_one()
+
+
+def test_route_result_exactly_one_rejects_max_pages_singleton() -> None:
+    """A single visible row under a page budget is not proven unique."""
+    from endorlabs.operations.routes import _truncated_when_max_pages
+
+    assert _truncated_when_max_pages(1) is True
+    assert _truncated_when_max_pages(None) is False
+    result = RouteResult(
+        edge_used="test.edge",
+        values=[_Row("only")],
+        truncated=_truncated_when_max_pages(1),
+    )
     with pytest.raises(RouteNotApplicableError, match="truncated"):
         result.exactly_one()
 

@@ -12,11 +12,15 @@ description: 'Use when doing scan pipeline RCA: resolve a project (including app
 
   Summaries include scan_mode (CLI vs Cloud Scan, --quick-scan, local cache flags,
 
-  UseScanProfile, PythonVirtualEnv). Always resolve Project scan/toolchain profile
+  UseScanProfile, PythonVirtualEnv). Always auto-fetch the attached ScanProfile on
 
-  refs on first fetch. Not for individual Finding rows or policy validation—hand
+  first project resolve / pull_scan_results and cite toolchain presence +
 
-  off to sibling skills when deeper analysis is needed.
+  configuration (env vars, toolchain_profile pins, provisioned toolchains). Not
+
+  for individual Finding rows or policy validation—hand off to sibling skills
+
+  when deeper analysis is needed.
 
   '
 ---
@@ -42,10 +46,20 @@ Chain CLI steps on JSON artifacts; extend with library imports per [workflow-com
 - **Library probe:** `PackageVersion.list_by_project(project)` → `spec.resolution_errors` when dependency metrics collapse (secondary after underlying_errors).
 - **Per-scan execution mode:** `scan_mode` on fetch/pull summaries (`scan_execution`, `quick_scan`, `use_local_repo_cache`, `use_scan_profile`, `python_virtual_env`, reconstructed `endorctl_flags`).
 - **Config allowlist:** `ScanConfig.UseScanProfile`, `ToolChainsConfig.DockerSource` / `DockerSourceUUID` on summaries (`config_allowlist`, `toolchains`).
-- **Scan / toolchain profile (always on first project resolve):** read
-  `Project.spec.scan_profile_uuid` / `toolchain_profile_uuid`; when set, `ScanProfile.get`
-  (use profile `tenant_meta.namespace`). Also record `ScanConfig.UseScanProfile` and
-  Python path fields from the scan environment even when no profile UUID is attached.
+- **ScanProfile + toolchain config (automatic, required):** `search_projects` and
+  `pull_scan_results` always fetch the attached ScanProfile when
+  `Project.spec.scan_profile_uuid` is set. Artifacts include `scan_profiles`,
+  `scan_profile_checks`, and `scan_profile_agent_checklist`. On each ScanResult
+  summary, also read `provisioned_toolchains` from
+  `spec.provisioning_result.tool_chains`. **What to check (cite before blaming
+  CI-only env):**
+  1. Profile attached? (`scan_profile_uuid_set` / `scan_profile_fetched`)
+  2. `additional_environment_variables` (enable flags and other scan env)
+  3. `toolchain_profile` presence — empty vs language pins
+  4. JavaScript pins: `nodejs` / `pnpm` / `yarn` / `rush_version` + `npm_packages`
+  5. Provisioned ScanResult toolchains vs profile pins (detect/auto-fill gaps)
+  6. `ScanConfig.UseScanProfile` and Python path fields from the scan environment
+     even when no profile UUID is attached
 - **Dual-scan window:** latest Analytics (`TYPE_ANALYTICS` / `TYPE_ANALYTICS_CHECK`) **and**
   latest full SCA (`TYPE_ALL_SCANS`). Cite Analytics first for profile/config; extract
   manifests from **both** log sets (`discovered_manifests` — path hits usually on full SCA).
@@ -118,11 +132,13 @@ Thread UUIDs and namespace from each artifact into the next step; do not re-list
 ### Heuristic regression (default)
 
 1. `search_projects` or `resolve_projects` → project UUID + namespace
-2. **Profile check (same turn):** `scan_profile_uuid` / `toolchain_profile_uuid` on
-   Project; `ScanProfile.get` when set; note `disable_automated_scan` /
-   `Project.is_app` / `is_cli`
+2. **Profile fetch (automatic on resolve / pull):** `search_projects` and
+   `pull_scan_results` fetch the attached ScanProfile. Read `scan_profiles` +
+   `scan_profile_checks` (env vars, toolchain presence/configuration). Note
+   `disable_automated_scan` / `Project.is_app` / `is_cli`.
 3. `fetch_scan_results` / `pull_scan_results` → scan window summary (includes `scan_mode`,
-   `config_allowlist`, `toolchains`, `discovered_manifests`, `dual_scan_pair`)
+   `config_allowlist`, `toolchains`, `discovered_manifests`, `dual_scan_pair`,
+   `scan_profiles`, `provisioned_toolchains` on summaries)
 4. **Dual-scan check:** from `dual_scan_pair`, open Analytics app URL first, then full SCA.
    Run `extract_discovered_manifests` on both (via pull summaries or `fetch_scan_logs`).
 5. Read `scan_mode.scan_execution`, `use_scan_profile`, `toolchains.docker_source`,
@@ -205,7 +221,9 @@ for pv in client.PackageVersion.list_by_project(project, namespace=project_ns, m
 | `status: STATUS_PARTIAL_SUCCESS` | `search_scan_errors` before ScanLog API pull |
 | `scan_success` ↓ and `dependency_count_total` ↓ | PV `resolution_errors` library probe; Python manifest path from the scan-log `manifest_files` keys, not from `target_files` |
 | `scan_mode.scan_execution` / `run_by_system` on fetch summary | Use these; **do not** infer GitHub App or GitHub Actions from checkout paths (`/__w/`, `GITHUB_WORKSPACE`) |
-| `Project.scan_profile_uuid` set / `scan_mode.use_scan_profile` | Fetch that `ScanProfile` (env vars + toolchain) before blaming CI-only config |
+| `Project.scan_profile_uuid` set / `scan_mode.use_scan_profile` | Already fetched in `scan_profiles`; cite env + toolchain presence/config before blaming CI-only config |
+| `scan_profile_checks.has_toolchain_configuration` is false | Profile env may still apply; provisioned toolchains come from auto-detect — compare `provisioned_toolchains` |
+| Profile `rush_version` / language pin null but enable env set | Treat as detect/provision miss vs profile pin — not “enable ignored” |
 | `scan_mode.toolchains.docker_source` / `config_allowlist` | Record DockerSource (`auto-detect` vs profile) before blaming toolchain |
 | `dual_scan_pair.analytics_uuid` vs `full_sca_uuid` | Cite Analytics first for config; expect path manifests mainly on full SCA |
 | `discovered_manifests.path_count == 0` on full SCA | Pull DEBUG logs via `get_logs`; language_walk alone ≠ missing manifests |
@@ -235,6 +253,7 @@ Installed package modules (run with `uv run python -m endorlabs.workflows.troubl
 - `search_projects.py`
   - **Preferred entry** from Endor app URLs (`--endor-app-url`, `--scan-result-url`, `--scan-result-uuid`).
   - Traverse-aware `ScanResult.get` when namespace in URL may differ from `--tenant`.
+  - **Auto-fetches** attached ScanProfile(s) (`scan_profiles`, `scan_profile_checks`, checklist).
   - Output object kind: `project_search`.
 
 - `resolve_projects.py`
@@ -254,10 +273,12 @@ Installed package modules (run with `uv run python -m endorlabs.workflows.troubl
 
 - `pull_scan_results.py`
   - Heavier scan-result pull for `summarize_scan_triage` input artifacts.
+  - **Auto-fetches** attached ScanProfile into **`scan_profiles`** /
+    **`scan_profile_checks`** / **`scan_profile_agent_checklist`**.
   - Adds **`project_profile_refs`**, **`dual_scan_pair`** (latest Analytics +
     `TYPE_ALL_SCANS`, Analytics cited first), **`discovered_manifests`** per
-    summary (from embedded logs), and **`config_allowlist`** /
-    **`toolchains.docker_source`**.
+    summary (from embedded logs), **`provisioned_toolchains`** per summary, and
+    **`config_allowlist`** / **`toolchains.docker_source`**.
   - App URLs: `project_app_url`, `dual_scan_pair.*_app_url`.
 
 - `select_anomalous_scans.py`
@@ -364,7 +385,7 @@ Do **not** filter on `context.scan_uuid` — see [resource-discovery contract](.
 
 - **Wrong grain:** status % / `code` tallies alone. **Right grain:** `selected_toolchains.versions` + `underlying_errors[]` fields from full `get_logs` payloads.
 - Read **`scan_mode`** from `fetch_scan_results` / `pull_scan_results` / `diff_scans` artifacts **before** attributing GitHub App, `--quick-scan`, or a local Maven cache.
-- On first project resolve, always record **`scan_profile_uuid` / `toolchain_profile_uuid`** (and fetch the profile when present). Namespace-listed profiles that are **not** attached to the project do not apply to the scan.
+- On first project resolve / `pull_scan_results`, **ScanProfile fetch is automatic** when `scan_profile_uuid` is set. Always cite **toolchain presence and configuration** (`additional_environment_variables`, empty vs pinned `toolchain_profile`, provisioned `javascript_tool_chain` including `rush_version` / `npm_packages`) before blaming CI-only env. Namespace-listed profiles that are **not** attached to the project do not apply to the scan.
 - `scan_execution: CLI` is `RunBySystem: false`. `Cloud Scan` is `RunBySystem: true`. Missing field is `unknown` — not App. Project `is_app` / `is_cli` is inventory registration — still confirm per-scan `scan_execution`.
 - Do **not** infer GitHub App (or GitHub Actions) from runner checkout paths.
 - `python_virtual_env` must be the venv **root** (`/path/to/venv`), not `.../venv/bin`.

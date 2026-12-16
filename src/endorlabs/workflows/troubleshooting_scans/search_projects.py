@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Any
+from typing import Any, cast
 
 import endorlabs
 from endorlabs.workflows.projects.discovery import (
@@ -24,6 +24,7 @@ from .common import (
     root_tenant,
     write_json,
 )
+from .profile_config import fetch_project_scan_profiles
 
 
 def _dump(obj: Any) -> dict[str, Any]:
@@ -130,6 +131,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     client = endorlabs.Client(tenant=args.tenant)
     warnings: list[str] = []
     projects_out: list[dict[str, Any]] = []
+    profile_bundles: list[dict[str, Any]] = []
     scan_hint: dict[str, Any] | None = None
 
     try:
@@ -209,6 +211,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             }
             projects_out, warnings = _projects_from_scan(client, sr, None, warnings)
 
+        # Automatic: fetch attached ScanProfile(s) while the client is open.
+        profile_bundles.extend(
+            fetch_project_scan_profiles(client, project_row, warnings_out=warnings)
+            for project_row in projects_out
+        )
     finally:
         client.close()
 
@@ -219,6 +226,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "projects": projects_out,
         "project_count": len(projects_out),
         "scan_result_hint": scan_hint,
+        "scan_profiles": [
+            cast("dict[str, Any]", p)
+            for bundle in profile_bundles
+            for p in cast("list[Any]", bundle.get("scan_profiles") or [])
+            if isinstance(p, dict)
+        ],
+        "scan_profile_checks": [
+            cast("dict[str, Any]", bundle.get("checks") or {})
+            for bundle in profile_bundles
+        ],
+        "scan_profile_agent_checklist": (
+            cast("list[Any]", profile_bundles[0].get("agent_checklist") or [])
+            if profile_bundles
+            else []
+        ),
+        "project_profile_refs": [
+            cast("dict[str, Any]", bundle.get("project_profile_refs") or {})
+            for bundle in profile_bundles
+        ],
     }
     obj_uuid = projects_out[0].get("uuid", "resolved") if projects_out else "none"
     path = write_json(

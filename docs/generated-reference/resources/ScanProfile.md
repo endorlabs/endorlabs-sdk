@@ -63,7 +63,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.ScanProfile.create(name='example', namespace='tenant.ns')
+# Build CreateScanProfilePayload with nested meta=/spec= dicts,
+# then:
+client.ScanProfile.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

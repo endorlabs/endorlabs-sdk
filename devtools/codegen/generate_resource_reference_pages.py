@@ -187,19 +187,15 @@ def _render_resource_page(
                 "`spec=` / `meta=` for full control."
             )
         lines.extend(["", "### Examples", "", "**Python:**", "", "```python"])
-        if spec_fields:
-            example_kwargs = ", ".join(
-                f'{field}="..."'
-                for field in spec_fields[:2]
-                if field in spec_required
-            ) or "name='example'"
-            lines.append(
-                f"client.{attr_name}.create({example_kwargs}, namespace='tenant.ns')"
-            )
-        else:
-            lines.append(
-                f"client.{attr_name}.create(payload=Create{model_name}Payload(...))"
-            )
+        # Non-executable guidance — avoid `{...}` (a set containing Ellipsis).
+        lines.append(
+            f"# Build Create{model_name}Payload with nested meta=/spec= dicts,"
+        )
+        lines.append("# then:")
+        lines.append(
+            f"client.{attr_name}.create("
+            f"payload=payload, namespace='tenant.ns')"
+        )
         lines.extend(
             [
                 "```",

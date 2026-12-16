@@ -9,8 +9,24 @@ import pytest
 import endorlabs
 from endorlabs.api_client import APIClient
 from endorlabs.core.exceptions import AmbiguousError, NotFoundError
+from endorlabs.operations.pagination import ResourcePage
 from endorlabs.operations.routes import RouteResult
 from tests.conftest import TEST_NAMESPACE_DEFAULT
+
+
+def _complete_page(items: list[object]) -> ResourcePage[object]:
+    return ResourcePage(
+        items=tuple(items),
+        owner_namespace=TEST_NAMESPACE_DEFAULT,
+        traverse=False,
+        requested_page_size=None,
+        page_index=0,
+        next_cursor=None,
+        stop_reason="complete",
+        completeness="complete",
+        pages_fetched=1,
+        items_fetched=len(items),
+    )
 
 
 def test_search_vs_get_by_name_two_similar_projects() -> None:
@@ -24,13 +40,15 @@ def test_search_vs_get_by_name_two_similar_projects() -> None:
     found = client.Project.search_by_name("acme", namespace=TEST_NAMESPACE_DEFAULT)
     assert len(found) == 2
 
-    client.Project.list = Mock(
-        return_value=[a, Mock(uuid="a2", meta=Mock(name="acme-api"))]
+    client.Project.list_pages = Mock(
+        return_value=iter(
+            [_complete_page([a, Mock(uuid="a2", meta=Mock(name="acme-api"))])]
+        )
     )
     with pytest.raises(AmbiguousError):
         client.Project.get_by_name("acme-api", namespace=TEST_NAMESPACE_DEFAULT)
 
-    client.Project.list = Mock(return_value=[])
+    client.Project.list_pages = Mock(return_value=iter([_complete_page([])]))
     with pytest.raises(NotFoundError):
         client.Project.get_by_name("missing", namespace=TEST_NAMESPACE_DEFAULT)
 

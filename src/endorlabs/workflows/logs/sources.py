@@ -4,21 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal, cast
 
-from endorlabs.operations.list_response import count_from_wire
-from endorlabs.workflows.wire_access import as_dict
-
 if TYPE_CHECKING:
     from endorlabs.client_surface import Client
 
-# CLI / workflow tokens (product ontology). Wire paths stay internal.
+# CLI / workflow tokens (product ontology). Wire paths stay kebab-case.
 LogSource = Literal["package-firewall-logs", "policy-violations"]
-
-_AGENT_HOOK_EVENTS_PATH = "agent-hook-events"
 
 SOURCE_RESOURCE: dict[LogSource, str] = {
     "package-firewall-logs": "package-firewall-logs",
-    "policy-violations": _AGENT_HOOK_EVENTS_PATH,
+    "policy-violations": "agent-hook-events",
 }
+
+# Product token ``policy-violations`` means the filtered true subset, not the
+# full AgentHookEvent stream (events without a violation judgment exist).
+POLICY_VIOLATION_FILTER = "spec.has_policy_violation==true"
 
 
 def row_to_dict(row: Any) -> dict[str, Any]:
@@ -33,11 +32,32 @@ def row_to_dict(row: Any) -> dict[str, Any]:
     raise TypeError(f"Unsupported log row type: {type(row)!r}")
 
 
-def _api_transport(client: Client) -> Any:
-    api = client._client  # noqa: SLF001 — AgentHookEvent has no facade yet
-    if api is None:
-        raise RuntimeError("Client has no API transport (closed?)")
-    return api
+def _combine_filters(*parts: str | None) -> str | None:
+    cleaned = [p.strip() for p in parts if p and p.strip()]
+    if not cleaned:
+        return None
+    if len(cleaned) == 1:
+        return cleaned[0]
+    return " and ".join(f"({p})" for p in cleaned)
+
+
+def _list_wire_dicts(
+    facade: Any,
+    *,
+    namespace: str,
+    filter_expr: str | None,
+    traverse: bool = False,
+) -> list[dict[str, Any]]:
+    """List returning shallow copies of wire JSON (preserves unknown keys)."""
+    kwargs: dict[str, Any] = {
+        "namespace": namespace,
+        "traverse": traverse,
+        "return_raw_dicts": True,
+    }
+    if filter_expr:
+        kwargs["filter"] = filter_expr
+    rows = facade.list(**kwargs)
+    return [cast("dict[str, Any]", row) for row in rows]
 
 
 def count_package_firewall(
@@ -59,15 +79,13 @@ def count_agent_hook_events(
     namespace: str,
     filter_expr: str | None,
 ) -> int:
-    """Count AgentHookEvent rows via raw list count (x-internal; no facade)."""
-    api = _api_transport(client)
-    url = f"v1/namespaces/{namespace}/{_AGENT_HOOK_EVENTS_PATH}"
-    params: dict[str, Any] = {"list_parameters.count": "true"}
-    if filter_expr:
-        params["list_parameters.filter"] = filter_expr
-    res = api.get(url, params=params)
-    data = as_dict(res.json() if hasattr(res, "json") else res)
-    return count_from_wire(data)
+    """Count AgentHookEvent policy-violation rows in one namespace."""
+    kwargs: dict[str, Any] = {
+        "namespace": namespace,
+        "traverse": False,
+        "filter": _combine_filters(POLICY_VIOLATION_FILTER, filter_expr),
+    }
+    return int(client.AgentHookEvent.count(**kwargs))
 
 
 def count_log_events(
@@ -96,12 +114,13 @@ def list_package_firewall(
     filter_expr: str | None,
     traverse: bool = False,
 ) -> list[dict[str, Any]]:
-    """List PackageFirewallLog rows as dicts."""
-    kwargs: dict[str, Any] = {"namespace": namespace, "traverse": traverse}
-    if filter_expr:
-        kwargs["filter"] = filter_expr
-    rows = client.PackageFirewallLog.list(**kwargs)
-    return [row_to_dict(row) for row in rows]
+    """List PackageFirewallLog rows as wire dicts (unknown keys preserved)."""
+    return _list_wire_dicts(
+        client.PackageFirewallLog,
+        namespace=namespace,
+        filter_expr=filter_expr,
+        traverse=traverse,
+    )
 
 
 def list_agent_hook_events(
@@ -111,15 +130,13 @@ def list_agent_hook_events(
     filter_expr: str | None,
     traverse: bool = False,
 ) -> list[dict[str, Any]]:
-    """List AgentHookEvent rows via raw get_all (x-internal; no facade)."""
-    api = _api_transport(client)
-    url = f"v1/namespaces/{namespace}/{_AGENT_HOOK_EVENTS_PATH}"
-    params: dict[str, Any] = {}
-    if traverse:
-        params["list_parameters.traverse"] = "true"
-    if filter_expr:
-        params["list_parameters.filter"] = filter_expr
-    return [row_to_dict(row) for row in api.get_all(url, params=params)]
+    """List AgentHookEvent policy-violation rows as wire dicts."""
+    return _list_wire_dicts(
+        client.AgentHookEvent,
+        namespace=namespace,
+        filter_expr=_combine_filters(POLICY_VIOLATION_FILTER, filter_expr),
+        traverse=traverse,
+    )
 
 
 def list_log_events(

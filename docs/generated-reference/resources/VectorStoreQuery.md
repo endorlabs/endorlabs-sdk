@@ -66,7 +66,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.VectorStoreQuery.create(vector_store_uuid="...", query="...", namespace='tenant.ns')
+# Build CreateVectorStoreQueryPayload with nested meta=/spec= dicts,
+# then:
+client.VectorStoreQuery.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

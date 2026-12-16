@@ -29,6 +29,17 @@ MODEL_SYNC_ENTITY_ALIASES_BY_MODEL: dict[str, str] = {
     "VEXExport": "v1ExportedVEX",
 }
 
+# x-internal wire kinds that still need generated models for Client facades
+# (Agent Governance Policy Violations). Keep this set narrow and documented.
+MODEL_SYNC_FORCE_INCLUDE_ENTITIES: frozenset[str] = frozenset(
+    {
+        # Primary wire object + spec; related enums/bodies co-generate into the
+        # AgentHookEventService shard via schema refs.
+        "v1AgentHookEvent",
+        "v1AgentHookEventSpec",
+    }
+)
+
 
 def _canonical_entity_for_model_name(model_name: str) -> str:
     """Return canonical OpenAPI entity name for a model class name.
@@ -236,6 +247,7 @@ def extract_spec_entities(spec: dict[str, Any]) -> list[SpecEntity]:  # noqa: C9
 def filter_eligible_entities(entities: list[SpecEntity]) -> list[SpecEntity]:
     """Apply x-internal + exception allowlist eligibility policy."""
     exceptions = modeled_resource_exception_entities()
+    force_include = MODEL_SYNC_FORCE_INCLUDE_ENTITIES
     public_operation_entities = {
         entity.entity_name
         for entity in entities
@@ -244,10 +256,14 @@ def filter_eligible_entities(entities: list[SpecEntity]) -> list[SpecEntity]:
     eligible: list[SpecEntity] = []
     for entity in entities:
         if entity.source_kind == "operation_ref":
-            if not entity.is_internal:
+            if not entity.is_internal or entity.entity_name in force_include:
                 eligible.append(entity)
             continue
-        if entity.entity_name in public_operation_entities or entity.entity_name in exceptions:
+        if (
+            entity.entity_name in public_operation_entities
+            or entity.entity_name in exceptions
+            or entity.entity_name in force_include
+        ):
             eligible.append(entity)
     return eligible
 

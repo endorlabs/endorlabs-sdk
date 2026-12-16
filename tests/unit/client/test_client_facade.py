@@ -684,6 +684,22 @@ def test_update_requires_update_mask(
     client.Project._ops.update.assert_not_called()
 
 
+def test_update_rejects_mask_combined_with_field_kwargs(
+    client_with_mock_transport: Client,
+) -> None:
+    """update_mask + meta_description must not silently drop the kwargs."""
+    client = client_with_mock_transport
+    resource = Mock(uuid="proj-xyz", tenant_meta=Mock(namespace="tenant.ns"))
+    client.Project._ops.update = Mock()
+    with pytest.raises(TypeError, match=r"not both"):
+        client.Project.update(
+            resource,
+            update_mask="meta.description",
+            meta_description="new desc",
+        )
+    client.Project._ops.update.assert_not_called()
+
+
 def test_update_with_kwargs_derives_mask_and_calls_update(
     client_with_mock_transport: Client,
 ) -> None:
@@ -717,6 +733,28 @@ def test_update_with_kwargs_derives_mask_and_calls_update(
     assert args[1] == "proj-kw"
     assert args[2].meta.description == "new desc"
     assert args[3] == ["meta.description"]
+
+
+def test_update_rejects_payload_mixed_with_field_kwargs(
+    client_with_mock_transport: Client,
+) -> None:
+    """payload= + field kwargs must raise (mixed forms discard input)."""
+    from endorlabs.resources.base import TenantMeta as BaseTenantMeta
+    from endorlabs.resources.project import Project, ProjectMeta, ProjectSpec
+
+    client = client_with_mock_transport
+    resource = Project(
+        uuid="proj-mix",
+        meta=ProjectMeta(name="test-project"),
+        spec=ProjectSpec(),
+        tenant_meta=BaseTenantMeta(namespace="tenant.eng"),
+    )
+    with pytest.raises(TypeError, match="not both"):
+        client.Project.update(
+            resource,
+            payload=resource,
+            meta_description="ignored",
+        )
 
 
 def test_create_with_explicit_params_merges_into_kwargs(

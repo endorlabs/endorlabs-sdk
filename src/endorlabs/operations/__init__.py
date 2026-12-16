@@ -237,8 +237,23 @@ class BaseResourceOperations[T: BaseModel]:
             Paths missing in payload_dict are skipped (no KeyError).
 
         """
+        target_uuid = str(resource_uuid).strip()
+        if not target_uuid:
+            raise ValueError(
+                "PATCH target UUID is required and must be non-empty; "
+                "refusing to fall back to payload uuid."
+            )
+        payload_uuid = payload_dict.get("uuid")
+        if payload_uuid is not None and str(payload_uuid) != target_uuid:
+            raise ValueError(
+                "PATCH target UUID mismatch: payload uuid="
+                f"{payload_uuid!r} differs from resource_uuid={target_uuid!r}. "
+                "Pass a payload whose uuid matches the update target, or omit "
+                "uuid from the payload so the explicit target is used."
+            )
+        # Always bind the explicit caller/target UUID (never payload fallback).
         result: dict[str, Any] = {
-            "uuid": payload_dict.get("uuid", resource_uuid),
+            "uuid": target_uuid,
         }
         for path in update_mask:
             parts = path.strip().split(".")
@@ -272,13 +287,17 @@ class BaseResourceOperations[T: BaseModel]:
                 If None and in test environment, defaults to 10 pages max.
                 If None in production, fetches all pages.
             **kwargs: Additional keyword arguments (e.g. filter, page_size).
+                Pass ``return_raw_dicts=True`` to keep shallow wire JSON copies
+                (preserves keys outside the Pydantic model).
 
         Returns:
             List of resource objects, or shallow-copied wire JSON dicts per row
-            when ``list_parameters_has_nonempty_field_mask(list_params)`` is True.
+            when ``list_parameters_has_nonempty_field_mask(list_params)`` is True
+            or ``return_raw_dicts=True``.
 
         """
         kwargs.pop("logging_level", None)  # Session-level only; ignore if passed
+        return_raw_dicts = bool(kwargs.pop("return_raw_dicts", False))
         try:
             ns = validate_namespace(tenant_meta_namespace)
             url = f"v1/namespaces/{ns}/{self.resource_name}"
@@ -337,7 +356,7 @@ class BaseResourceOperations[T: BaseModel]:
                 namespace=tenant_meta_namespace,
             ) from e
 
-        if list_parameters_has_nonempty_field_mask(list_params):
+        if return_raw_dicts or list_parameters_has_nonempty_field_mask(list_params):
             return [dict(item) for item in all_items]
 
         try:
@@ -674,10 +693,8 @@ class BaseResourceOperations[T: BaseModel]:
 
         # Block immutable fields in update_mask from generated contract metadata.
         mutability_by_resource = _load_generated_mutability_by_resource_name()
-        immutable: list[str] = mutability_by_resource.get(self.resource_name, {}).get(
-            "immutable_fields", []
-        )
-        if not immutable:
+        mutability = mutability_by_resource.get(self.resource_name)
+        if mutability is None:
             raise EndorValidationError(
                 message=(
                     "Resource mutability metadata missing from generated contract "
@@ -687,6 +704,8 @@ class BaseResourceOperations[T: BaseModel]:
                 namespace=tenant_meta_namespace,
                 resource_uuid=resource_uuid,
             )
+        # Empty immutable_fields is valid (nothing blocked).
+        immutable: list[str] = mutability.get("immutable_fields", [])
         for path in update_mask:
             if path.strip() in immutable:
                 raise EndorValidationError(
@@ -884,9 +903,22 @@ class BaseResourceOperations[T: BaseModel]:
             total_top = data.get("total")
             if total_top is not None:
                 return int(total_top)
-            # Explicit empty list page without totals → zero matches.
-            if isinstance(list_block.get("objects"), list):
-                return 0
+            objects = list_block.get("objects")
+            if isinstance(objects, list):
+                if not objects:
+                    # Explicit empty list page without totals → zero matches.
+                    return 0
+                from ..core.exceptions import ServerError
+
+                raise ServerError(
+                    message=(
+                        "Malformed count response: list.objects is non-empty "
+                        "but count_response.count and list.response.total are "
+                        "missing; refusing to treat as zero."
+                    ),
+                    operation="count",
+                    namespace=tenant_meta_namespace,
+                )
             if count_response or list_block or "total" in data:
                 from ..core.exceptions import ServerError
 

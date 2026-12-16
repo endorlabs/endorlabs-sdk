@@ -287,13 +287,22 @@ def scan_result_extended_summary(scan_result: dict[str, Any]) -> dict[str, Any]:
     prov = spec.get("provisioning_result")
     prov_summary: dict[str, Any] | None = None
     if isinstance(prov, dict):
+        from .profile_config import summarize_provisioned_toolchains
+
         prov_dict = cast("dict[str, Any]", prov)
+        provisioned = summarize_provisioned_toolchains(scan_result)
+        js = cast("dict[str, Any]", provisioned.get("javascript_tool_chain") or {})
         prov_summary = {
             "provisioning_result_uuid": prov_dict.get("provisioning_result_uuid"),
             "exit_code": prov_dict.get("exit_code"),
             "error": prov_dict.get("error"),
-            "tool_chains_source": prov_dict.get("tool_chains_source"),
+            "tool_chains_source": prov_dict.get("tool_chains_source")
+            or provisioned.get("tool_chains_source"),
             "has_scan_profile": bool(prov_dict.get("scan_profile")),
+            "javascript_toolchain_present": bool(js.get("present")),
+            "javascript_rush_version_set": bool(js.get("rush_version")),
+            "javascript_nodejs_version": js.get("nodejs_version"),
+            "javascript_npm_package_names": js.get("npm_package_names") or [],
         }
     tools_raw = env.get("tools")
     tools: list[dict[str, Any]] = []

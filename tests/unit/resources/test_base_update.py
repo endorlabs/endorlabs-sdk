@@ -5,7 +5,7 @@ warning, and wire contract (PATCH URL and body shape per API spec).
 See plan: base update sparse mask immutable; API-spec consistency.
 """
 
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
@@ -45,7 +45,7 @@ class TestBuildSparseUpdateObject:
         ops = BaseResourceOperations(client, "findings", MinimalPayload)
         payload_dict = {
             "uuid": "abc-123",
-            "tenant_meta": {"namespace": "ns"},
+            "tenant_meta": {"namespace": "example-tenant"},
             "meta": {"name": "x", "tags": ["a", "b"]},
             "spec": {"finding_tags": ["T1"], "level": "HIGH"},
             "context": {"type": "main"},
@@ -69,6 +69,32 @@ class TestBuildSparseUpdateObject:
         )
         assert result["uuid"] == "fallback-uuid"
         assert result["meta"]["tags"] == ["x"]
+
+    def test_sparse_prefers_resource_uuid_over_payload_uuid(self) -> None:
+        """Explicit target UUID wins when payload also carries uuid."""
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "same-uuid", "meta": {"tags": ["x"]}}
+        result = ops._build_sparse_update_object(
+            payload_dict, ["meta.tags"], "same-uuid"
+        )
+        assert result["uuid"] == "same-uuid"
+
+    def test_sparse_rejects_mismatched_payload_uuid(self) -> None:
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "payload-uuid", "meta": {"tags": ["x"]}}
+        with pytest.raises(ValueError, match="UUID mismatch"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "target-uuid")
+
+    def test_sparse_rejects_empty_target_uuid(self) -> None:
+        client = Mock()
+        ops = BaseResourceOperations(client, "findings", MinimalPayload)
+        payload_dict = {"uuid": "payload-uuid", "meta": {"tags": ["x"]}}
+        with pytest.raises(ValueError, match="non-empty"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "")
+        with pytest.raises(ValueError, match="non-empty"):
+            ops._build_sparse_update_object(payload_dict, ["meta.tags"], "   ")
 
     def test_sparse_skips_missing_optional_path(self) -> None:
         """Missing path in payload does not crash; path is skipped."""
@@ -139,6 +165,34 @@ class TestUpdateImmutableBlock:
             )
         assert "mutability metadata missing" in exc_info.value.message.lower()
         client.patch.assert_not_called()
+
+    def test_update_with_empty_immutable_fields_allows_patch(self) -> None:
+        """Empty immutable_fields in contract must not block updates."""
+        client = Mock()
+        response = Mock()
+        response.json.return_value = {"uuid": "ahs-1"}
+        client.patch = Mock(return_value=response)
+        ops = BaseResourceOperations(client, "agent-hook-settings", MinimalPayload)
+        payload = MinimalPayload(uuid="ahs-1")
+        mutability = {
+            "agent-hook-settings": {
+                "immutable_fields": [],
+                "mutable_fields": ["meta.description", "meta.tags"],
+            }
+        }
+        with patch(
+            "endorlabs.operations._load_generated_mutability_by_resource_name",
+            return_value=mutability,
+        ):
+            result = ops.update(
+                "tenant",
+                "ahs-1",
+                payload,
+                update_mask=["meta.description"],
+            )
+        assert result is not None
+        assert getattr(result, "uuid", None) == "ahs-1"
+        client.patch.assert_called_once()
 
     def test_update_metrics_immutable_in_mask_raises(self) -> None:
         """When resource is mapped (e.g. metrics), immutable path in mask raises."""

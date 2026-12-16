@@ -71,3 +71,28 @@ def test_validate_flat_create_kwargs() -> None:
             allowed=("meta", "spec"),
             resource_label="Policy",
         )
+
+
+def test_pass_through_promotes_flat_spec_with_empty_spec() -> None:
+    from endorlabs.resources.agent_hook_settings import build_create_payload
+
+    payload = build_create_payload(
+        meta={"name": "settings"},
+        spec={},
+        fail_closed=True,
+        enforcement_mode="ENFORCEMENT_MODE_AUDIT_ONLY",
+    )
+    dumped = payload.model_dump(mode="python")
+    assert dumped["spec"]["fail_closed"] is True
+    assert dumped["spec"]["enforcement_mode"] == "ENFORCEMENT_MODE_AUDIT_ONLY"
+
+
+def test_pass_through_rejects_spec_conflict() -> None:
+    from endorlabs.resources.agent_hook_settings import build_create_payload
+
+    with pytest.raises(TypeError, match="Conflicting"):
+        build_create_payload(
+            meta={"name": "settings"},
+            spec={"fail_closed": False},
+            fail_closed=True,
+        )

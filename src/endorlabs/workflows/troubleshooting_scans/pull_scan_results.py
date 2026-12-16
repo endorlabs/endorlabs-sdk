@@ -32,8 +32,11 @@ from .common import (
 from .manifest_extract import (
     app_project_url,
     app_scan_history_url,
-    extract_project_profile_refs,
     select_latest_scan_pair_by_type,
+)
+from .profile_config import (
+    fetch_project_scan_profiles,
+    summarize_provisioned_toolchains,
 )
 
 
@@ -92,6 +95,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     )
 
     client = endorlabs.Client(tenant=args.tenant)
+    profile_warnings: list[str] = []
     try:
         project = client.Project.get(args.project_uuid, namespace=ns)
         list_ns = resource_namespace(project) or ns
@@ -110,6 +114,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             list_params=lp,
             max_pages=list_max_pages,
         )
+        # Automatic: always fetch attached ScanProfile (env + toolchain config).
+        profile_bundle = fetch_project_scan_profiles(
+            client,
+            object_to_dict(project),
+            warnings_out=profile_warnings,
+        )
     finally:
         client.close()
 
@@ -124,7 +134,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         page_size=args.page_size,
     )
     summaries = [scan_result_extended_summary(d) for d in raw_list]
-    project_profiles = extract_project_profile_refs(object_to_dict(project))
+    project_profiles = profile_bundle["project_profile_refs"]
+    # Enrich summaries with provisioned toolchain presence checks.
+    for summary, raw in zip(summaries, raw_list, strict=False):
+        summary["provisioned_toolchains"] = summarize_provisioned_toolchains(raw)
     dual = select_latest_scan_pair_by_type(raw_list)
     # Drop full scan bodies from dual pair; keep UUIDs + summary pointers
     dual_compact: dict[str, Any] = {
@@ -171,6 +184,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             namespace=ns_for_urls, project_uuid=str(args.project_uuid)
         ),
         "project_profile_refs": project_profiles,
+        "scan_profiles": profile_bundle.get("scan_profiles") or [],
+        "scan_profile_checks": profile_bundle.get("checks") or {},
+        "scan_profile_agent_checklist": profile_bundle.get("agent_checklist") or [],
+        "scan_profile_warnings": profile_warnings,
         "dual_scan_pair": dual_compact,
         "window": {"from_date": from_d, "to_date": to_d},
         "scan_result_count": len(raw_list),

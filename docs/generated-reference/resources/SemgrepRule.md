@@ -60,7 +60,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.SemgrepRule.create(name='example', namespace='tenant.ns')
+# Build CreateSemgrepRulePayload with nested meta=/spec= dicts,
+# then:
+client.SemgrepRule.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**

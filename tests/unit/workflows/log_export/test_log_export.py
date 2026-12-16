@@ -144,11 +144,31 @@ def test_export_logs_empty_window_creates_artifact(tmp_path: Path) -> None:
     assert out.read_text(encoding="utf-8") == ""
 
 
-def test_export_logs_agent_hook_events_uses_raw_api(tmp_path: Path) -> None:
+def test_export_logs_empty_preserves_existing_file(tmp_path: Path) -> None:
     client = MagicMock()
-    api = MagicMock()
-    client._client = api
-    api.get_all.return_value = iter([{"uuid": "evt-1"}])
+    client.PackageFirewallLog.list.return_value = []
+    out = tmp_path / "prior.jsonl"
+    out.write_text('{"uuid":"keep-me"}\n', encoding="utf-8")
+    since = datetime(2026, 8, 25, 0, 0, 0, tzinfo=UTC)
+    until = datetime(2026, 8, 25, 1, 0, 0, tzinfo=UTC)
+    result = export_logs(
+        client,
+        namespace="example-tenant",
+        source="package-firewall-logs",
+        since=since,
+        until=until,
+        output_path=out,
+        export_format="jsonl",
+    )
+    assert result.ok
+    assert result.row_count == 0
+    assert "preserved existing file" in result.message
+    assert out.read_text(encoding="utf-8") == '{"uuid":"keep-me"}\n'
+
+
+def test_export_logs_agent_hook_events_uses_facade(tmp_path: Path) -> None:
+    client = MagicMock()
+    client.AgentHookEvent.list.return_value = [{"uuid": "evt-1"}]
     out = tmp_path / "hooks.jsonl"
     since = datetime(2026, 8, 25, 0, 0, 0, tzinfo=UTC)
     until = datetime(2026, 8, 25, 1, 0, 0, tzinfo=UTC)
@@ -163,11 +183,11 @@ def test_export_logs_agent_hook_events_uses_raw_api(tmp_path: Path) -> None:
     )
     assert result.ok
     assert result.row_count == 1
-    api.get_all.assert_called_once()
-    call_args = api.get_all.call_args
-    assert call_args.args[0] == "v1/namespaces/example-tenant/agent-hook-events"
-    params: dict[str, Any] = call_args.kwargs["params"]
-    assert "list_parameters.filter" in params
+    client.AgentHookEvent.list.assert_called()
+    kwargs: dict[str, Any] = client.AgentHookEvent.list.call_args.kwargs
+    assert kwargs.get("namespace") == "example-tenant"
+    filt = kwargs.get("filter") or ""
+    assert "spec.has_policy_violation==true" in filt
 
 
 def test_export_logs_for_namespaces(tmp_path: Path) -> None:

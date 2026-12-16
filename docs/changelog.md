@@ -8,6 +8,36 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Breaking
+
+## 0.7.7
+
+### Changed
+
+- Scan troubleshooting (`endor-troubleshooting-scans` / `pull_scan_results` /
+  `search_projects`) auto-fetches the attached ScanProfile and cites toolchain
+  presence and configuration (env vars, `toolchain_profile` pins, provisioned
+  ScanResult toolchains) in triage artifacts and summaries.
+
+### Added
+
+- `client.AgentHookEvent` (list-only) for Agent Governance Policy Violations
+  (wire `agent-hook-events`; live GET-by-UUID returns 501). `endor-log-export
+  --source policy-violations` uses the facade. Related:
+  `client.AgentHookPolicyDefinition`, `client.AgentHookSettings`.
+- `client.PackageFirewallPolicy` for namespace Package Firewall policy config
+  (distinct from `PackageFirewallLog` audit events).
+- Public gap facades: `SecretRule`, `EndorIgnoreEntry`,
+  `ProvisioningResult` (includes nested `spec.sandbox_config`),
+  `ArtifactSignature`, `AISastCustomerContext`.
+- Write ops (create/update/delete) on `PackageFirewallPolicy`,
+  `AgentHookPolicyDefinition`, `AgentHookSettings`, `SecretRule`,
+  `EndorIgnoreEntry`, and `AISastCustomerContext`. `AgentHookEvent` is
+  list-only; `ProvisioningResult` and `ArtifactSignature` remain list/get.
 - `Project.get_by_name(name, *, namespace=…)` for exact unique lookup in one
   namespace (`NotFoundError` / `AmbiguousError`). Prefer over
   `search_by_name(...)[0]` for write targets.
@@ -20,6 +50,15 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Changed
 
+- Models aligned to platform OpenAPI snapshot (`endorctl` v1.7.1324).
+- `endor-log-export --source policy-violations` / density probes filter with
+  `spec.has_policy_violation==true` (true violation subset, not the full
+  AgentHookEvent stream). Archival export keeps wire JSON keys (no
+  model_dump drop) and writes via temp sibling → replace.
+- `describe_resource` / `facade.describe()` method lists intersect registry
+  `supported_ops` (list-only kinds no longer advertise get/create/update/delete).
+- Generated create reference examples are non-executable guidance
+  (`payload=payload`) — no invented flat `name=` or `{...}` set literals.
 - Localhost OAuth pages use a procedural marketing CTA forest canvas (~7 KiB
   JS; respects `prefers-reduced-motion`) instead of a static forest raster.
 - README quick start uses a known project UUID + `Finding.list_by_project` in the
@@ -29,9 +68,35 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 - Repo-root `AGENTS.md` is contributor-focused; consumers use the wheel guide.
 - `WhoamiResult` field order is `identity`, `authentication_source`, then
   `tenant` so `WhoamiResult("alice", "github")` still binds the IdP source.
+- Maintainer release guide: cut PR already bumps version; merge to `main` then
+  one `release-tag-publish` dispatch with `publish: true` (TestPyPI / legacy
+  dry-run workflows out of the routine path).
 
 ### Fixed
 
+- Sparse PATCH requires a non-empty target UUID (no empty→payload fallback);
+  mismatched payload `uuid` raises before transport. Field-kwarg
+  `update(..., namespace=…)` is forwarded; `payload=` + field kwargs raises
+  `TypeError` (mixed forms discarded input).
+- Route list accessors mark `truncated=True` when `max_pages` is set so
+  `exactly_one` refuses a single visible row that may hide later pages.
+- `Project.get_by_name` requires `completeness=="complete"` before accepting a
+  singleton (capped/unknown pagination → `AmbiguousError`).
+- `endor-log-export` does not replace an existing output file when a successful
+  run yields zero rows (preserves prior evidence).
+- Pass-through create builders promote flat `spec`/`meta` kwargs (six write
+  facades) so `fail_closed=True` with `spec={}` is not dropped by Pydantic.
+- `RouteResult.exactly_one()` accepts package-match stitches where `value` and
+  a one-element `values` list are the same singleton.
+- `Project.get_by_name` rejects caller page caps / nested traverse and paginates
+  internally until exhausted or a second match.
+- Count responses with a non-empty `list.objects` but no `total`/`count` raise
+  `ServerError` instead of returning `0`.
+- `Client.<Kind>.update(..., update_mask=..., meta_description=...)` no longer
+  silently ignores field kwargs; combining an explicit mask with convenience
+  kwargs raises `TypeError` (use one style or the other).
+- Resources with empty generated `immutable_fields` (e.g. new write facades)
+  can `update()` again — empty list is not treated as missing metadata.
 - Raise optional `igraph` floor to `>=0.11.8` so lowest-direct CI on Python 3.13
   does not resolve the broken `0.11.6` wheel (`Graph.degree` SystemError).
 - `promote_create_kwargs` / `VectorStoreQuery.create`: flat `spec_fields` merge

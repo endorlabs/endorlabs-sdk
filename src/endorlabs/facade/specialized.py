@@ -188,6 +188,62 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
             **list_kwargs,
         )
 
+    @staticmethod
+    def _reject_get_by_name_truncation_kwargs(list_kwargs: dict[str, Any]) -> Any:
+        """Reject pagination/traverse knobs that can hide a second match."""
+        if "traverse" in list_kwargs:
+            raise TypeError(
+                "Project.get_by_name does not accept traverse=; "
+                "exact lookup is always single-namespace."
+            )
+        for banned in ("page_size", "max_pages", "page_token", "page_id"):
+            if banned in list_kwargs:
+                raise TypeError(
+                    f"Project.get_by_name does not accept {banned}=; "
+                    "exact lookup paginates internally until exhausted or a "
+                    "second match is found."
+                )
+        nested = list_kwargs.get("list_params")
+        if nested is not None:
+            for attr in ("page_size", "page_token", "page_id", "traverse"):
+                if getattr(nested, attr, None) not in (None, False, 0):
+                    raise TypeError(
+                        "Project.get_by_name does not accept list_params with "
+                        f"{attr}= set; exact lookup owns pagination and "
+                        "namespace scope."
+                    )
+        return nested
+
+    def _collect_get_by_name_matches(
+        self,
+        *,
+        filter_expr: str,
+        ns: str,
+        list_kwargs: dict[str, Any],
+        nested: Any,
+    ) -> tuple[list[Any], bool]:
+        """Paginate until exhausted, capped, or a second match appears."""
+        matches: list[Any] = []
+        unproven = False
+        page_kwargs = {k: v for k, v in list_kwargs.items() if k != "list_params"}
+        for page in self.list_pages(
+            filter=filter_expr,
+            namespace=ns,
+            traverse=False,
+            **page_kwargs,
+            list_params=nested,
+        ):
+            matches.extend(list(page.items))
+            if len(matches) > 1:
+                break
+            if page.completeness != "complete":
+                # capped / unknown: cannot prove uniqueness from this page.
+                unproven = True
+                break
+            if page.next_cursor is None:
+                break
+        return matches, unproven
+
     def get_by_name(
         self,
         name: str,
@@ -203,33 +259,37 @@ class ProjectFacade(ResourceRuntimeFacade[Any]):
         """
         from ..core.exceptions import AmbiguousError, NotFoundError
 
-        if "traverse" in list_kwargs:
-            raise TypeError(
-                "Project.get_by_name does not accept traverse=; "
-                "exact lookup is always single-namespace."
-            )
+        nested = self._reject_get_by_name_truncation_kwargs(list_kwargs)
         ns = self._ns(namespace)
         escaped = name.replace("\\", "\\\\").replace('"', '\\"')
-        rows = self.list(
-            filter=f'meta.name=="{escaped}"',
-            namespace=ns,
-            traverse=False,
-            **list_kwargs,
+        matches, unproven = self._collect_get_by_name_matches(
+            filter_expr=f'meta.name=="{escaped}"',
+            ns=ns,
+            list_kwargs=list_kwargs,
+            nested=nested,
         )
-        if not rows:
+        if unproven and len(matches) <= 1:
+            raise AmbiguousError(
+                f"Project.get_by_name could not prove uniqueness for "
+                f"meta.name=={name!r} in namespace {ns!r} "
+                f"(pagination incomplete).",
+                operation="get_by_name",
+                namespace=ns,
+            )
+        if not matches:
             raise NotFoundError(
                 f"No Project with meta.name=={name!r} in namespace {ns!r}.",
                 operation="get_by_name",
                 namespace=ns,
             )
-        if len(rows) > 1:
+        if len(matches) > 1:
             raise AmbiguousError(
                 f"Multiple Projects with meta.name=={name!r} in namespace {ns!r} "
-                f"({len(rows)} matches); use get(uuid) or narrow the query.",
+                f"({len(matches)} matches); use get(uuid) or narrow the query.",
                 operation="get_by_name",
                 namespace=ns,
             )
-        return rows[0]
+        return matches[0]
 
 
 class VectorStoreFacade(ResourceRuntimeFacade[Any]):

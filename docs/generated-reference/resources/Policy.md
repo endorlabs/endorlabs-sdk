@@ -77,7 +77,9 @@ Unknown flat kwargs raise `TypeError`. Use `payload=` or nested `spec=` / `meta=
 **Python:**
 
 ```python
-client.Policy.create(policy_type="...", namespace='tenant.ns')
+# Build CreatePolicyPayload with nested meta=/spec= dicts,
+# then:
+client.Policy.create(payload=payload, namespace='tenant.ns')
 ```
 
 **endorctl:**
