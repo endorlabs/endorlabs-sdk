@@ -9,7 +9,7 @@ Map of tracked repo regions, gitignored runtime paths, and how agent knowledge f
 | SDK consumer (pip install) | [README.md](../../README.md) — no repo checkout required |
 | Agent with shipped knowledge only | Wheel `agent_knowledge_index_path()` → `INDEX.md` / `MANIFEST.json` |
 | Agent in a consumer project | `endorlabs.init()` or `endor-context` → `.endorlabs/_cache/sdk/` |
-| Agent or human in **this repo** | [AGENTS.md](../../AGENTS.md) (bootstrap + API gotchas) · this page (full map) · [CONTRIBUTORS.md](../../CONTRIBUTORS.md) (setup) |
+| Agent or human in **this repo** | [AGENTS.md](../../AGENTS.md) (contributor guide) · this page (full map) · [CONTRIBUTORS.md](../../CONTRIBUTORS.md) (setup) |
 
 `AGENTS.md` is **repo-root only** — not shipped in the `endorlabs` wheel. Cursor and similar tools may auto-load it when the workspace is this repository.
 
@@ -107,6 +107,6 @@ CI, model-sync, and drift gates: [CONTRIBUTORS.md](../../CONTRIBUTORS.md), [docs
 
 - [architecture.md](architecture.md) — transport, facade, registry, model-sync policy; **Query / estate composition**
 - [guides/query-recipes.md](../guides/query-recipes.md) — `client.Query.Project.*` recipes and validation
-- [AGENTS.md](../../AGENTS.md) — agent bootstrap depth and API gotchas (repo root)
+- [AGENTS.md](../../AGENTS.md) — contributor agent guide (repo root; consumers use the shipped wheel `INDEX.md`)
 - [list-query-performance.md](list-query-performance.md) — sharded parallel list patterns
 - [release-publishing.md](release-publishing.md) · [changelog.md](../changelog.md) · rule `endor-changelog` — release and changelog policy

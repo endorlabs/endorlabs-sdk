@@ -9,7 +9,7 @@ cut → merge → one-dispatch publish path.
 |-------|----------|
 | Ordinary merge to `main` | Runs [CI](../../.github/workflows/ci-pr-main.yml) only. **Does not** bump version, create a tag, or publish. |
 | Release cut PR merge | Lands the already-bumped static version, changelog section, lockfile, and ship artifacts on `main`. Still **does not** publish. |
-| Production publish | One manual `workflow_dispatch` of [release-tag-publish.yml](../../.github/workflows/release-tag-publish.yml) from `main` with `publish: true`, then approve the `pypi` environment. |
+| Production publish | One manual `workflow_dispatch` of [release-tag-publish.yml](../../.github/workflows/release-tag-publish.yml) from `main` with `publish: true`, then a `pypi` approval from a reviewer other than the dispatcher. |
 
 **Do not** auto-bump on merge to `main`. Keep version identity in a reviewed cut PR
 so Endor supply-chain scans and PyPI metadata stay aligned with a human-owned
@@ -73,6 +73,8 @@ of TOML and break Endor scan identity.
      `MANIFEST.json` `sdk_version` matches.
    - Confirm OpenAPI / ship artifacts are current
      (`verify_ship_artifacts.py --fetch-spec --verify-changelog X.Y.Z`).
+   - README has no version matrix; per-release OpenAPI watermarks live in
+     changelog `Changed` footnotes and `registry_contract.py` provenance.
 3. **Review + merge** the cut to `main`. PR CI must be green.
 4. **Confirm** `main` tip is the intended release commit and `X.Y.Z` is not on PyPI:
    ```bash
@@ -170,6 +172,8 @@ API tokens). Pin `pypa/gh-action-pypi-publish` to a **release commit SHA**
 3. Set `[project].version = "X.Y.Z"` in the same PR.
 4. Run `sync_agent_knowledge.py` so `MANIFEST.json` matches.
 5. Grep removed CLI/API names; durable docs describe **current** behavior only.
+6. README does not carry a version-compatibility table; point consumers at
+   this changelog and `src/endorlabs/generated/registry_contract.py`.
 
 Intake while merging PRs: [`.github/pull_request_template.md`](../../.github/pull_request_template.md)
 and rule `endor-changelog`. Do not auto-generate the changelog from `git log`.

@@ -26,7 +26,7 @@ This creates:
 - `.endorlabs/_cache/openapi.json` — API spec (when requested)
 - `.endorlabs/_cache/context.json` — init manifest
 
-Options: `include_openapi=True/False`, `include_agent_knowledge=True/False`, `force=True`. See [AGENTS.md](../../AGENTS.md#bootstrap) and [CONTRIBUTORS.md](../../CONTRIBUTORS.md#optional-sdk-bootstrap-and-openapi).
+Options: `include_openapi=True/False`, `include_agent_knowledge=True/False`, `force=True`. See [AGENTS.md](../../AGENTS.md#bootstrap-repo--wheel) and [CONTRIBUTORS.md](../../CONTRIBUTORS.md#optional-sdk-bootstrap-and-openapi).
 
 ## Model sync workflow (CI and local)
 
@@ -122,5 +122,5 @@ uv run python devtools/codegen/model_sync.py --inventory-only
 - [Architecture](./architecture.md) — Generated client surface and overlay
 - [Integration resource tests](./integration-resource-tests.md) — Facade validation tests
 - [Troubleshooting](./troubleshooting.md) — Issue resolution
-- [AGENTS.md](../../AGENTS.md) — Agent bootstrap and API gotchas
+- [AGENTS.md](../../AGENTS.md) — Contributor agent guide (repo root; not the shipped consumer entrypoint)
 - [repository-layout.md](./repository-layout.md) — Full repo region map

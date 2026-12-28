@@ -214,4 +214,4 @@ The local pre-commit hook also refreshes these maintainer-only artifacts automat
 - `sync_skills` mirrors `.endorlabs/_cache/sdk/skills/`, not repo `agent-knowledge/skills/` (pip-safe)
 - changes under `src/endorlabs/context/` refresh the existing SDK bootstrap tree (OpenAPI when auth is available)
 
-See [AGENTS.md](AGENTS.md#bootstrap) for agent bootstrap. Full repo region map: [docs/contributing/repository-layout.md](docs/contributing/repository-layout.md).
+See [AGENTS.md](AGENTS.md#bootstrap-repo--wheel) for agent bootstrap. Full repo region map: [docs/contributing/repository-layout.md](docs/contributing/repository-layout.md).

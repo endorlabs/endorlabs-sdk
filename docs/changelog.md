@@ -27,6 +27,9 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 ### Changed
 
 - Align generated models and ship artifacts to endorctl 1.7.1344.
+- README version-compatibility table removed. SDK semver stays independent of
+  endorctl; per-release OpenAPI watermarks live in changelog `Changed`
+  footnotes and `src/endorlabs/generated/registry_contract.py` provenance.
 
 ### Fixed
 

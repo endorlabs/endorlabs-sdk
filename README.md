@@ -33,15 +33,7 @@ Type-safe, resource-oriented Python client for the Endor Labs REST API. List, ge
 
 ### Version compatibility
 
-The SDK wheel version (`endorlabs`) is **independent** of [endorctl](https://docs.endorlabs.com/endorctl/) semver. Each release documents the OpenAPI watermark it was built and tested against (see [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md) and the provenance header in `src/endorlabs/generated/registry_contract.py`).
-
-| PyPI `endorlabs` | OpenAPI watermark (endorctl) | Notes |
-| ---------------- | ---------------------------- | ----- |
-| **0.7.4** (latest) | 1.7.1184 | [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md#074) |
-| **0.7.3** | 1.7.1174 | [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md#073) |
-| **0.7.2** | 1.7.1158 | [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md#072) |
-| **0.7.1** | 1.7.1133 | [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md#071) |
-| `main` (unreleased) | 1.7.1184 | Integration branch — not on PyPI yet |
+The SDK wheel version (`endorlabs`) is **independent** of [endorctl](https://docs.endorlabs.com/endorctl/) semver. Each release documents the OpenAPI watermark it was built and tested against in the [changelog](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/changelog.md) and the provenance header in [`src/endorlabs/generated/registry_contract.py`](https://github.com/endorlabs/endorlabs-sdk/blob/main/src/endorlabs/generated/registry_contract.py).
 
 Refresh model-sync before publishing when live API has moved: `uv run python devtools/codegen/model_sync.py --verify-upstream-only`. Automated bot PRs: [model-sync-dispatch workflow](https://github.com/endorlabs/endorlabs-sdk/blob/main/.github/workflows/model-sync-dispatch.yml).
 
@@ -95,7 +87,7 @@ CSV export from `workflows.estate.analyze.cardinality.tabular` works without ext
 
 ## Quick start
 
-**SDK-only** — examples below do not call `endorlabs.init()`. For agent bootstrap, see [AGENTS.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/AGENTS.md).
+**SDK-only** — examples below do not call `endorlabs.init()`. For agent bootstrap, see [Agent bootstrap](#agent-bootstrap-discover-vs-init) and `discover().agents_guide` (shipped wheel `INDEX.md`).
 
 **Credentials:** Set env vars per [Configuration](#configuration) (API key for CI). For local or agent sessions, probe with `uv run endor-auth check` or use skill **endor-auth-setup** (shipped after `init()`).
 
@@ -195,7 +187,7 @@ Bearer sessions are **in-memory only**: load `ENDOR_TOKEN` once (or `token=` on 
 
 | Need | Approach |
 | ---- | -------- |
-| INDEX, contracts, traps, stub path — **no cwd writes** | `print(endorlabs.discover())` or `python -m endorlabs.examples.agent_bootstrap --dry-run` — then read every `bootstrap_paths` entry |
+| INDEX, contracts, traps, stub path — **no cwd writes** | `print(endorlabs.discover())` or `python -m endorlabs.examples.agent_bootstrap --dry-run` — then open shipped `INDEX.md` (`discover().agents_guide`) and the task skill for the job |
 | Skill playbooks on disk (call graph, scan RCA, bundles) | `endorlabs.init()` → `.endorlabs/_cache/sdk/skills/<id>/SKILL.md` |
 | Platform OpenAPI | `init(include_openapi=True)` (auth required). Product docs: [Docs MCP](https://docs.endorlabs.com/introduction/docs-mcp-server) (or [llms.txt](https://docs.endorlabs.com/llms.txt)) |
 
@@ -205,7 +197,7 @@ Runnable probe (paths only): `python -m endorlabs.examples.agent_bootstrap --dry
 
 ### AI agents
 
-Before `Client()`, run `print(endorlabs.discover())` (or `agent_bootstrap --dry-run`) and read every path in `bootstrap_paths`. Before **workflow** tasks (call graph, project bundle, scan RCA), run `endorlabs.init()` and open the relevant skill under `.endorlabs/_cache/sdk/skills/`.
+Before `Client()`, run `print(endorlabs.discover())` (or `agent_bootstrap --dry-run`), then open shipped `INDEX.md` and the task skill for the job. Load rules from `bootstrap_paths` when the task hits that concern. Before **workflow** tasks (call graph, project bundle, scan RCA), run `endorlabs.init()` and open the relevant skill under `.endorlabs/_cache/sdk/skills/`.
 
 Browser auth, SSO setup, and skill walkthroughs: [docs/guides/examples.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/guides/examples.md). Credential probe and refresh: `uv run endor-auth check` / `endor-auth refresh` (skill **endor-auth-setup**).
 
@@ -218,7 +210,7 @@ Guided tenant sessions use shipped agent skills — start with [docs/guides/exam
 - **SDK docs:** [docs/README.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/README.md) — contracts, guides, generated reference, errors
 - **API surfaces:** [docs/reference/api-surfaces.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/reference/api-surfaces.md)
 - **Architecture (contributors):** [docs/contributing/architecture.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/docs/contributing/architecture.md)
-- **Agents:** `discover().agents_guide` (shipped wheel) or repo [AGENTS.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/AGENTS.md) for contributors
+- **Agents:** `discover().agents_guide` / shipped `INDEX.md` (wheel); repo [AGENTS.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/AGENTS.md) is contributor-only
 - **Contribute:** [CONTRIBUTORS.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/CONTRIBUTORS.md) · [devtools/README.md](https://github.com/endorlabs/endorlabs-sdk/blob/main/devtools/README.md)
 
 ## License

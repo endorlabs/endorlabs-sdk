@@ -44,7 +44,7 @@ See skill **endor-auth-setup** and contract `errors-and-auth` (supported methods
 
 ### SSO / login investigations
 
-Use the **endor-troubleshoot-authlog** skill (see [AGENTS.md — Skills and handoffs](../../AGENTS.md#skills-and-handoffs)).
+Use the **endor-troubleshoot-authlog** skill: [SKILL.md](../../agent-knowledge/skills/endor-troubleshoot-authlog/SKILL.md). Composition and handoffs: [schema/README.md](../../agent-knowledge/schema/README.md#skill-composition-and-handoffs).
 
 ## 2. Discovery — namespaces and projects
 
@@ -77,12 +77,17 @@ Project → ScanResult → Finding hierarchy, namespace scoping, and filters.
 
 ## 3. Filters with `F()`
 
+Resolve a `Project` first, then list in that project's namespace:
+
 ```python
 from endorlabs import F  # not endorlabs.filters (MQL fragments only)
 
-critical = client.Finding.list(
+# namespace + project_uuid are inputs the caller already knows
+project_uuid = "00000000-0000-0000-0000-000000000000"
+project = client.Project.get(project_uuid)
+critical = client.Finding.list_by_project(
+    project,
     filter=F("spec.level") == "FINDING_LEVEL_CRITICAL",
-    traverse=True,
     max_pages=1,
 )
 print(f"Critical findings (first page): {len(critical)}")
@@ -91,18 +96,21 @@ print(f"Critical findings (first page): {len(critical)}")
 Use `F().matches(...)` on string fields and `F().contains(...)` on array fields only.
 See [contracts/list-parameters.md](../../agent-knowledge/contracts/list-parameters.md).
 
-## 4. Discovery, cross-resource joins, streaming
+## 4. Discovery and cross-resource joins
 
 ```python
-from endorlabs import F
-
-# Discovery by repo URL substring (bounded list; pick row or disambiguate)
-projects = client.Project.search_by_name(
-    "github.com/endorlabs/endorlabs-sdk",
+# Discovery by repo URL (bounded list of candidates; disambiguate before any write)
+candidates = client.Project.search_by_name(
+    "github.com/org/repo",
     traverse=True,
     max_pages=2,
 )
-project = projects[0] if projects else None
+for candidate in candidates[:5]:
+    print(candidate.meta.name if candidate.meta else candidate.uuid)
+
+# After selecting one project explicitly (UUID get or get_by_name in one namespace)
+project_uuid = "00000000-0000-0000-0000-000000000000"
+project = client.Project.get(project_uuid)
 
 # Prefer list_by_project — do not filter ScanResult on spec.project_uuid (400)
 scan_results = client.ScanResult.list_by_project(
@@ -112,11 +120,7 @@ scan_results = client.ScanResult.list_by_project(
     max_pages=1,
 )
 findings = client.Finding.list_by_project(project, max_pages=1)
-
-count = 0
-for row in client.Finding.list_iter(traverse=True, max_pages=1):
-    count += 1
-print(f"Findings streamed: {count}")
+print(f"Findings in this sample: {len(findings)}")
 ```
 
 **Skill:** [endor-retrieve-scan-results](../../agent-knowledge/skills/endor-retrieve-scan-results/SKILL.md)
@@ -184,8 +188,10 @@ status = endorlabs.init()  # materializes sdk/ by default
 uv run endor-context --sync-openapi
 ```
 
-See [AGENTS.md — Bootstrap](../../AGENTS.md#bootstrap)
-and [CONTRIBUTORS.md — Optional: SDK bootstrap and OpenAPI](../../CONTRIBUTORS.md#optional-sdk-bootstrap-and-openapi).
+See [README — Agent bootstrap](../../README.md#agent-bootstrap-discover-vs-init),
+shipped `INDEX.md` via `discover().agents_guide`,
+[AGENTS.md — Bootstrap (repo / wheel)](../../AGENTS.md#bootstrap-repo--wheel)
+(contributors), and [CONTRIBUTORS.md — Optional: SDK bootstrap and OpenAPI](../../CONTRIBUTORS.md#optional-sdk-bootstrap-and-openapi).
 
 ## Suggested order for a first tenant session
 
