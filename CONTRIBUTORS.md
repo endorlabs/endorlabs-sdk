@@ -31,6 +31,10 @@ If `uv sync` fails on version metadata, see [docs/contributing/release-publishin
 
 Human checklist (automation: [.pre-commit-config.yaml](.pre-commit-config.yaml); PR body: [.github/pull_request_template.md](.github/pull_request_template.md)).
 
+Work on the open next-version train `dev/<next>` and PR that train into `main`.
+A train PR may carry the release cut when it is the shipping PR. Publish only
+from `main`. See [docs/contributing/release-publishing.md](docs/contributing/release-publishing.md).
+
 ### Before commit
 
 - [ ] **Hooks installed** — `uv run pre-commit install` and `uv run pre-commit install --hook-type pre-push` (see [Setup](#setup)).

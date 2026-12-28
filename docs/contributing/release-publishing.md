@@ -15,6 +15,20 @@ cut → merge → one-dispatch publish path.
 so Endor supply-chain scans and PyPI metadata stay aligned with a human-owned
 semver decision.
 
+## Next-version train
+
+Day-to-day SDK work lands on **`dev/<next>`**, where `<next>` is the next
+unpublished version after the current public release. Open a PR from that train
+into `main`. When that train PR **is** the release PR, it may carry the cut
+(`[project].version`, changelog `## X.Y.Z`, lockfile, and `MANIFEST.json`
+`sdk_version`). Day-to-day train commits can keep the last shipped TOML version
+until that cut is intended.
+
+Publish only from **`main`**: `release-tag-publish.yml` with `publish: true`
+fails unless the checkout ref is `main` / `refs/heads/main`. The model-sync bot
+opens its refresh PR against the single open `dev/X.Y.Z` train when one exists;
+otherwise it targets `main`.
+
 ```mermaid
 flowchart LR
   cutPR["Cut PR: version + changelog + artifacts"] --> merge[Merge to main]
@@ -68,8 +82,10 @@ of TOML and break Endor scan identity.
    - `version`: `X.Y.Z`
    - `ref`: `main`
    - `publish`: `true`
-6. Confirm the build job checked out the intended merge SHA, then **approve** the
-   pending **`pypi`** environment deployment.
+6. Confirm the build job checked out the intended merge SHA, then have a
+   **different** required reviewer **approve** the pending **`pypi`**
+   environment deployment. The dispatcher cannot self-approve, and repository
+   admins cannot bypass the `pypi` protection rules.
 7. Confirm PyPI install, GitHub Release notes/assets, and tag `vX.Y.Z`.
 
 No second cut PR, required dry-run dispatch, TestPyPI upload, or pre-created tag.
@@ -111,8 +127,8 @@ uv run python devtools/ship/verify_wheel_contents.py --expect-version X.Y.Z
 - **Trigger:** `workflow_dispatch` (canonical) or push tag `v*` (build path only under current env policy).
 - **Classify:** final `X.Y.Z` builds; pre-releases skip build/publish.
 - **Build:** composite [release-build-gate](../../.github/actions/release-build-gate/action.yml) (ruff, pyright, unit tests, ship verify, changelog section, `uv build`, twine, wheel contents).
-- **Publish:** when `publish: true` — `environment: pypi` (required reviewers; **protected branches only**), OIDC upload, then GitHub Release with notes from `extract_release_notes.py`.
-- **Canonical cut:** `ref: main`, `publish: true`, approve `pypi`.
+- **Publish:** when `publish: true` — checkout ref must be `main`; `environment: pypi` (required reviewers; prevent self-review; admins cannot bypass; **protected branches only**), OIDC upload, then GitHub Release with notes from `extract_release_notes.py`.
+- **Canonical cut:** `ref: main`, `publish: true`, approve `pypi` as a reviewer other than the dispatcher.
 
 Tag-ref deployments are rejected by the `pypi` environment even when
 `PYPI_TAG_PUBLISH_ENABLED=true`. Do not rely on tag-push publish.
@@ -133,6 +149,7 @@ when debugging release tooling — **not** a required step before production.
 
 Opens `chore(model-sync-…)` PRs when live OpenAPI drifts. Triggers: cron every 6h,
 `workflow_dispatch`, and optional `repository_dispatch` (`platform-openapi-published`).
+Targets the single open `dev/X.Y.Z` train when one exists; otherwise `main`.
 Does **not** bump SDK semver. Merge sync PRs before publish if upstream verify fails.
 
 ## Trusted Publishing (one-time setup)
@@ -143,7 +160,7 @@ API tokens). Pin `pypa/gh-action-pypi-publish` to a **release commit SHA**
 
 | Index | Workflow | Environment |
 |-------|----------|-------------|
-| pypi.org (production) | `release-tag-publish.yml` | `pypi` (required reviewers; protected branches only) |
+| pypi.org (production) | `release-tag-publish.yml` | `pypi` (required reviewers; prevent self-review; admins cannot bypass; protected branches only) |
 | test.pypi.org (optional) | `release-testpypi.yml` | `testpypi` |
 
 ## Changelog at release cut
@@ -186,8 +203,7 @@ Do not copy platform GitOps, soak windows, or Argo promotion into this repo.
 
 Documented for a later workflow cleanup; do not block the current cut:
 
-1. Bind production build + GitHub Release tag to the same immutable merge SHA and
-   prefer `main`-only dispatch.
+1. Bind production build + GitHub Release tag to the same immutable merge SHA.
 2. Set `PYPI_TAG_PUBLISH_ENABLED=false` (or remove tag-triggered publish intent)
    while `pypi` stays protected-branches-only.
 3. Fix TestPyPI smoke checkout **or** retire `release-testpypi.yml` if unused.
