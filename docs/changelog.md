@@ -8,6 +8,16 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Breaking
+
+## 0.7.8
+
+### Added
+
 - `endor-scan-profiles sync-exclusions` — additive ScanProfile
   `excluded_paths` sync (`--from-profile` seed by default;
   `--from-all-profiles` concatenates/dedupes all profiles). Dry-run
@@ -15,6 +25,8 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
   `endorlabs.workflows.scan_profiles`.
 
 ### Changed
+
+- Align generated models and ship artifacts to endorctl 1.7.1344.
 
 ### Fixed
 
