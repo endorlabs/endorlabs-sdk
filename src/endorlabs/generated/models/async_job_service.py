@@ -190,12 +190,11 @@ class V1CryptographicAssetsMode(StrEnum):
      - CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED: Unset. The export behaves as with CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE.
      - CRYPTOGRAPHIC_ASSETS_MODE_EXCLUDE: The SBOM has no cryptographic assets. The output is the same as without
     this option.
-     - CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE: The SBOM also lists the cryptographic assets found in the first-party code
-    of the project, as CycloneDx cryptographic-asset components.
-     - CRYPTOGRAPHIC_ASSETS_MODE_ONLY: The export is a CBOM. It is a CycloneDx document whose metadata has the
-    root component of the project. Its components are only the cryptographic
-    assets found in the first-party code of the project. The document has no
-    package components and no dependency entries for packages.
+     - CRYPTOGRAPHIC_ASSETS_MODE_INCLUDE: The SBOM also lists the cryptographic assets of the export scope, as
+    CycloneDx cryptographic-asset components.
+     - CRYPTOGRAPHIC_ASSETS_MODE_ONLY: The export is a CBOM: a CycloneDx document with only the assets that
+    INCLUDE lists. With one package version, the root component is that
+    package version. With more, the root has the job name and nests each one.
     """
 
     CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED = 'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
@@ -697,11 +696,12 @@ class V1SBOMExportJobRequest(BaseModel):
         'CRYPTOGRAPHIC_ASSETS_MODE_UNSPECIFIED'
     )
     """
-    Controls whether the SBOM lists the cryptographic assets found in the
-    first-party code of the project, and whether it lists only them. INCLUDE
-    and ONLY are CycloneDx only and need spec version 1.6 or later. With
-    INCLUDE or ONLY and no spec version, the export uses CycloneDx 1.6.
-    INCLUDE and ONLY are supported for project exports only.
+    Controls whether the SBOM lists cryptographic assets, and whether it lists
+    only them. Every scope supports INCLUDE and ONLY. A package version scope
+    lists the assets that scans attributed to its package versions. Repository
+    scans attribute assets from endorctl v1.7.1318. Every scope also lists the
+    assets of public, non-approximate dependencies. INCLUDE and ONLY need
+    CycloneDx 1.6 or later.
     """
     cyclonedx_spec_version: V1CycloneDxSpecVersion | None = (
         'CYCLONE_DX_SPEC_VERSION_UNSPECIFIED'

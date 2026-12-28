@@ -485,6 +485,8 @@ class V1FindingTags(StrEnum):
      - FINDING_TAGS_POTENTIALLY_VALID_SECRET: Finding applies to a secret that has not been validated.
      - FINDING_TAGS_INFERRED: Finding applies to this package as it was forked from an upstream package
     that is vulnerable to this CVE.
+     - FINDING_TAGS_STALE: This finding is from an older scan.
+    This can happen if subsequent scans were unable to process the parent.
     """
 
     FINDING_TAGS_UNSPECIFIED = 'FINDING_TAGS_UNSPECIFIED'
@@ -532,6 +534,7 @@ class V1FindingTags(StrEnum):
     FINDING_TAGS_REACHABLE_BY_INCLUSION = 'FINDING_TAGS_REACHABLE_BY_INCLUSION'
     FINDING_TAGS_POTENTIALLY_VALID_SECRET = 'FINDING_TAGS_POTENTIALLY_VALID_SECRET'
     FINDING_TAGS_INFERRED = 'FINDING_TAGS_INFERRED'
+    FINDING_TAGS_STALE = 'FINDING_TAGS_STALE'
 
 
 class V1GroupAggregationValueResponse(BaseModel):

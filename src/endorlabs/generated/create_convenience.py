@@ -747,6 +747,7 @@ SCAN_RESULT_SPEC_FIELDS = (
     "ecosystem_dep_counts",
     "components_executed",
     "deleted_package_versions",
+    "ai_sast_cost",
     "provisioning_result",
 )
 SCAN_RESULT_SPEC_REQUIRED = ("status", "type")

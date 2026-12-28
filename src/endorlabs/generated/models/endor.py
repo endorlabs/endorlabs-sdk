@@ -11,6 +11,20 @@ from typing import Any, Dict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
+class QuotaScanTierOverride(BaseModel):
+    """
+    ScanTierOverride temporarily replaces the scan tier the scheduler works
+    out from the license plan. At most one kind of override is active.
+    """
+
+    boost_until: AwareDatetime | None = None
+    """
+    Until this time, the scheduler gives the tenant the BOOST scan
+    tier, a much larger share of the scan cluster than its plan tier,
+    for a short push such as a competitive evaluation.
+    """
+
+
 class SpecAILimit(BaseModel):
     """
     AILimit represents quota/threshold setup for AI-related features.
@@ -231,6 +245,11 @@ class SpecQuota(BaseModel):
     max_daily_pr_scans: int | None = None
     """
     The maximum number of cloud pr_scans per day.
+    """
+    scan_tier_override: QuotaScanTierOverride | None = None
+    """
+    A temporary change to the tenant's scan tier.
+    When unset, the tier comes from the license plan.
     """
 
 

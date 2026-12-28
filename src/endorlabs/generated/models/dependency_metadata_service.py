@@ -800,6 +800,12 @@ class DependencyMetadataDependencyData(BaseModel):
     """
     Dependency scope.
     """
+    stale: bool | None = None
+    """
+    True if this is a stale dependency from an older scan.
+    This can happen if subsequent scans were unable to process
+    the parent package version.
+    """
     unresolved_version: str | None = None
     """
     Unresolved dependency package version string. For example, "v2.0.0".
