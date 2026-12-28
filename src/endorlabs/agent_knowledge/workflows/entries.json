@@ -207,6 +207,19 @@
   },
   {
     "agent_visible": true,
+    "cli": "endor-scan-profiles",
+    "composition": "library_api",
+    "default_output": ".endorlabs/tasks/<slug>-<YYYY-MM-DD>/scan-profiles/",
+    "id": "scan-profiles",
+    "library_entrypoints": [
+      "endorlabs.workflows.scan_profiles.sync_excluded_paths",
+      "endorlabs.workflows.scan_profiles.merge_path_lists"
+    ],
+    "module": "endorlabs.workflows.scan_profiles.cli",
+    "skill": null
+  },
+  {
+    "agent_visible": true,
     "cli": "endor-semgrep-inventory",
     "default_output": ".endorlabs/tasks/inventory/semgrep_rule_metadata_inventory.json",
     "id": "semgrep-inventory",

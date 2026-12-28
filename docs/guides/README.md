@@ -8,6 +8,9 @@ SDK how-to and workflows for **consumers** of the package.
 - [facade-helpers.md](facade-helpers.md) — Identity lane (`search_by_*`), generated relationship accessors (`list_by_project`, `list_for_context`, `RouteResult`), wire helpers.
 - [license-export.md](license-export.md) — Scheduleable MAIN-context dependency + SPDX license join (`endor-license-export`).
 - [findings-export.md](findings-export.md) — Scheduleable MAIN-context Finding JSONL export (`endor-findings-export`).
+- [scan-profiles.md](scan-profiles.md) — Additive ScanProfile `excluded_paths` sync (`endor-scan-profiles sync-exclusions`; dry-run default).
+- `endor-log-export` — Full-row log dump (JSONL/CSV). Flags and sources: [changelog](../changelog.md) and `endor-log-export --help`.
+- `endor-sbom` — SBOM import / coverage / export. Playbook: [endor-sbom-management](../../agent-knowledge/skills/endor-sbom-management/SKILL.md); release notes: [changelog](../changelog.md).
 - [consumer-ux-list-update.md](consumer-ux-list-update.md) — Filter vs mask vs update_mask; flat kwargs; SDK consumer UX.
 - [retrieving-scan-results.md](retrieving-scan-results.md) — Project → ScanResult → Finding; traverse and field-mask.
 - [examples/via-shared-lib-exception/](examples/via-shared-lib-exception/) — Portable Rego exception for vulns whose leaf sits under a shared library (`graph.reachable` on `dependency_graph`).

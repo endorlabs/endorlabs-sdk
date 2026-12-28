@@ -31,6 +31,10 @@ If `uv sync` fails on version metadata, see [docs/contributing/release-publishin
 
 Human checklist (automation: [.pre-commit-config.yaml](.pre-commit-config.yaml); PR body: [.github/pull_request_template.md](.github/pull_request_template.md)).
 
+Work on the open next-version train `dev/<next>` and PR that train into `main`.
+A train PR may carry the release cut when it is the shipping PR. Publish only
+from `main`. See [docs/contributing/release-publishing.md](docs/contributing/release-publishing.md).
+
 ### Before commit
 
 - [ ] **Hooks installed** — `uv run pre-commit install` and `uv run pre-commit install --hook-type pre-push` (see [Setup](#setup)).
@@ -210,4 +214,4 @@ The local pre-commit hook also refreshes these maintainer-only artifacts automat
 - `sync_skills` mirrors `.endorlabs/_cache/sdk/skills/`, not repo `agent-knowledge/skills/` (pip-safe)
 - changes under `src/endorlabs/context/` refresh the existing SDK bootstrap tree (OpenAPI when auth is available)
 
-See [AGENTS.md](AGENTS.md#bootstrap) for agent bootstrap. Full repo region map: [docs/contributing/repository-layout.md](docs/contributing/repository-layout.md).
+See [AGENTS.md](AGENTS.md#bootstrap-repo--wheel) for agent bootstrap. Full repo region map: [docs/contributing/repository-layout.md](docs/contributing/repository-layout.md).

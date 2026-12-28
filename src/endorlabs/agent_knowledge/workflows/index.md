@@ -19,6 +19,7 @@ Thin index of SDK workflow entry points. See `MANIFEST.json` for machine-readabl
 | reachability-context | `endor-reachability-context` | `endorlabs.workflows.reachability.cli` | endor-reachability-provenance | .endorlabs/tasks/<slug>-<YYYY-MM-DD>/projects/<uuid>/reachability_context.json |
 | relationships-map | `—` | `endorlabs.workflows.estate.analyze.project_map.map` | endor-namespace-relationship-map | .endorlabs/tasks/<slug>-<YYYY-MM-DD>/relationships/<namespace>/ |
 | sbom-management | `endor-sbom` | `endorlabs.workflows.sbom.cli` | endor-sbom-management | .endorlabs/tasks/<slug>-<YYYY-MM-DD>/sbom/ |
+| scan-profiles | `endor-scan-profiles` | `endorlabs.workflows.scan_profiles.cli` | — | .endorlabs/tasks/<slug>-<YYYY-MM-DD>/scan-profiles/ |
 | semgrep-inventory | `endor-semgrep-inventory` | `endorlabs.workflows.semgrep.inventory` | endor-custom-sast-rules | `.endorlabs/tasks/inventory/semgrep_rule_metadata_inventory.json` (`SemgrepRule.list`) |
 | troubleshooting-scans | `—` | `endorlabs.workflows.troubleshooting_scans` | endor-troubleshooting-scans | .endorlabs/tasks/<slug>-<YYYY-MM-DD>/troubleshooting/ |
 | vector-query | `endor-vector-query` | `endorlabs.workflows.vector_search.cli` | — | stdout or caller path |

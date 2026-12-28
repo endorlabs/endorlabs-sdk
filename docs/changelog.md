@@ -14,6 +14,27 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Breaking
 
+## 0.7.8
+
+### Added
+
+- `endor-scan-profiles sync-exclusions` — additive ScanProfile
+  `excluded_paths` sync (`--from-profile` seed by default;
+  `--from-all-profiles` concatenates/dedupes all profiles). Dry-run
+  default; `--apply` writes. Library:
+  `endorlabs.workflows.scan_profiles`.
+
+### Changed
+
+- Align generated models and ship artifacts to endorctl 1.7.1344.
+- README version-compatibility table removed. SDK semver stays independent of
+  endorctl; per-release OpenAPI watermarks live in changelog `Changed`
+  footnotes and `src/endorlabs/generated/registry_contract.py` provenance.
+
+### Fixed
+
+### Breaking
+
 ## 0.7.7
 
 ### Changed

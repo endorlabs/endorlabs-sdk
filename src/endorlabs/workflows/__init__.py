@@ -29,4 +29,5 @@ Subpackages:
     log_export: Scheduleable PackageFirewallLog / AgentHookEvent file dumps.
     license_export: MAIN-context DependencyMetadata + SPDX license join for CI.
     findings_export: MAIN-context Finding JSONL export for CI.
+    scan_profiles: Additive ScanProfile excluded_paths sync (``endor-scan-profiles``).
 """

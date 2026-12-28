@@ -33,6 +33,6 @@ import endorlabs
 endorlabs.init(sync_skills="both")  # optional .agents + .claude skill mirrors
 ```
 
-See [AGENTS.md](../AGENTS.md#bootstrap) for agent bootstrap details.
+See [AGENTS.md](../AGENTS.md#bootstrap-repo--wheel) for agent bootstrap details.
 
 Model-sync internals: [`devtools/codegen/sync/README.md`](codegen/sync/README.md).

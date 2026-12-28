@@ -5,7 +5,8 @@ name: Model Sync Bot
 # - schedule fallback (every 6h) when dispatch is missed
 # - workflow_dispatch for manual replay
 #
-# Opens or updates a bot PR to main; does not bump SDK semver or cut a release.
+# Opens or updates a bot PR against the open origin/dev/X.Y.Z train when exactly
+# one such train exists; otherwise targets main. Does not bump SDK semver.
 
 on:
   repository_dispatch:
@@ -28,11 +29,35 @@ jobs:
     name: Regenerate and open PR
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
+      - name: Checkout repository
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
-          ref: main
-          fetch-depth: 1
+          fetch-depth: 0
+
+      - name: Select model-sync base
+        id: base
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git fetch origin 'refs/heads/dev/*:refs/remotes/origin/dev/*' || true
+          mapfile -t TRAINS < <(
+            git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/dev/*' \
+              | sed 's#^origin/##' \
+              | grep -E '^dev/[0-9]+\.[0-9]+\.[0-9]+$' \
+              || true
+          )
+          if [ "${#TRAINS[@]}" -gt 1 ]; then
+            echo "Multiple open trains: ${TRAINS[*]}" >&2
+            exit 1
+          fi
+          if [ "${#TRAINS[@]}" -eq 1 ]; then
+            BASE="${TRAINS[0]}"
+          else
+            BASE="main"
+          fi
+          echo "base=${BASE}" >> "$GITHUB_OUTPUT"
+          echo "Model-sync base: ${BASE}"
+          git checkout -B model-sync-base "origin/${BASE}"
 
       - name: Setup Python with UV
         uses: ./.github/actions/setup-python-uv
@@ -90,6 +115,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SPEC_SHA: ${{ steps.provenance.outputs.spec_sha256 }}
           ENDORCTL_VERSION: ${{ steps.provenance.outputs.endorctl_version }}
+          BASE: ${{ steps.base.outputs.base }}
         run: |
           set -euo pipefail
           BRANCH="chore/model-sync-${SPEC_SHA:0:12}"
@@ -107,17 +133,18 @@ jobs:
 
           - endorctl watermark: \`${ENDORCTL_VERSION}\`
           - spec SHA-256: \`${SPEC_SHA}\`
+          - base: \`${BASE}\`
 
           Does **not** bump \`[project].version\` or cut a release. Review facade/overlay follow-ups if \`resource_count\` changed.
 
           Trigger: \`${{ github.event_name }}\`"
           EXISTING=$(gh pr list --head "${BRANCH}" --json number --jq '.[0].number // empty')
           if [ -n "${EXISTING}" ]; then
-            gh pr edit "${EXISTING}" --body "${BODY}"
+            gh pr edit "${EXISTING}" --base "${BASE}" --body "${BODY}"
             echo "Updated PR #${EXISTING}"
           else
             gh pr create \
-              --base main \
+              --base "${BASE}" \
               --head "${BRANCH}" \
               --title "chore(model-sync): refresh OpenAPI (${ENDORCTL_VERSION})" \
               --body "${BODY}"

@@ -74,6 +74,7 @@ Generic entrypoints (no estate literals):
 - `endorlabs.workflows.log_export.export_logs` / `export_logs_for_namespaces` — full-row log dump (`endor-log-export`)
 - `endorlabs.workflows.license_export.run_license_export` / `collect_dependency_inventory` / `resolve_licenses` / `write_joined_export` — MAIN-context dependency + SPDX join via `PackageLicenseQuery` at the export namespace (`endor-license-export`)
 - `endorlabs.workflows.findings_export.run_findings_export` / `collect_findings_export` — MAIN-context Finding JSONL per project shard (`endor-findings-export`; optional `--mask`/`--filter`)
+- `endorlabs.workflows.scan_profiles.sync_excluded_paths` — additive ScanProfile `excluded_paths` sync (`endor-scan-profiles`; dry-run default)
 - `endorlabs.workflows.auth.verify_auth` / `refresh_token_to_dotenv` — credential probe and browser refresh (`endor-auth`)
 - `endorlabs.workflows.auth.probe_auth_logs` — tenant list-path auth-log RCA rows
 - `endorlabs.workflows.auth.count_logins_from_groups` — server-side login counts (`list_groups`)
