@@ -214,3 +214,13 @@ workflows:
       - endorlabs.workflows.findings_export.run_findings_export
       - endorlabs.workflows.findings_export.collect_findings_export
       - endorlabs.workflows.findings_export.compose_finding_filter
+  - id: scan-profiles
+    cli: endor-scan-profiles
+    module: endorlabs.workflows.scan_profiles.cli
+    skill: null
+    default_output: .endorlabs/tasks/<slug>-<YYYY-MM-DD>/scan-profiles/
+    agent_visible: true
+    composition: library_api
+    library_entrypoints:
+      - endorlabs.workflows.scan_profiles.sync_excluded_paths
+      - endorlabs.workflows.scan_profiles.merge_path_lists

@@ -81,7 +81,7 @@
       ]
     }
   ],
-  "generated_at": "2026-12-15T23:49:22.288396+00:00",
+  "generated_at": "2026-12-28T20:46:56.096328+00:00",
   "index": "INDEX.md",
   "references": [
     {
@@ -748,6 +748,19 @@
       ],
       "module": "endorlabs.workflows.sbom.cli",
       "skill": "endor-sbom-management"
+    },
+    {
+      "agent_visible": true,
+      "cli": "endor-scan-profiles",
+      "composition": "library_api",
+      "default_output": ".endorlabs/tasks/<slug>-<YYYY-MM-DD>/scan-profiles/",
+      "id": "scan-profiles",
+      "library_entrypoints": [
+        "endorlabs.workflows.scan_profiles.sync_excluded_paths",
+        "endorlabs.workflows.scan_profiles.merge_path_lists"
+      ],
+      "module": "endorlabs.workflows.scan_profiles.cli",
+      "skill": null
     },
     {
       "agent_visible": true,

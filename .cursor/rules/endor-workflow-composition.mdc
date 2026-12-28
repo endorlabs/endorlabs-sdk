@@ -10,7 +10,7 @@ globs:
 alwaysApply: false
 x-endor-generated: true
 x-endor-source: agent-knowledge/rules/endor-workflow-composition.md
-x-endor-source-sha256: 2351a0502f220d83704fc0b79bccf771566f048a8e85e715fc8b4799512fea49
+x-endor-source-sha256: 8e7c28843f1e3e2f1af6fd10e29db584be4b3ef3b253197585e7713130190e95
 ---
 
 # Workflow composition
@@ -79,6 +79,7 @@ Generic entrypoints (no estate literals):
 - `endorlabs.workflows.log_export.export_logs` / `export_logs_for_namespaces` — full-row log dump (`endor-log-export`)
 - `endorlabs.workflows.license_export.run_license_export` / `collect_dependency_inventory` / `resolve_licenses` / `write_joined_export` — MAIN-context dependency + SPDX join via `PackageLicenseQuery` at the export namespace (`endor-license-export`)
 - `endorlabs.workflows.findings_export.run_findings_export` / `collect_findings_export` — MAIN-context Finding JSONL per project shard (`endor-findings-export`; optional `--mask`/`--filter`)
+- `endorlabs.workflows.scan_profiles.sync_excluded_paths` — additive ScanProfile `excluded_paths` sync (`endor-scan-profiles`; dry-run default)
 - `endorlabs.workflows.auth.verify_auth` / `refresh_token_to_dotenv` — credential probe and browser refresh (`endor-auth`)
 - `endorlabs.workflows.auth.probe_auth_logs` — tenant list-path auth-log RCA rows
 - `endorlabs.workflows.auth.count_logins_from_groups` — server-side login counts (`list_groups`)

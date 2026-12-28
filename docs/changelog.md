@@ -8,6 +8,12 @@ User-facing **Added**, **Changed**, and **Breaking** entries for each release.
 
 ### Added
 
+- `endor-scan-profiles sync-exclusions` — additive ScanProfile
+  `excluded_paths` sync (`--from-profile` seed by default;
+  `--from-all-profiles` concatenates/dedupes all profiles). Dry-run
+  default; `--apply` writes. Library:
+  `endorlabs.workflows.scan_profiles`.
+
 ### Changed
 
 ### Fixed
